@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 01 recommendation** — keep the quest ledger independent and use Polestar for player-selected advisory guides. See [decision 001](decisions/001-integration.md), [traceability](REQUIREMENTS.md) and [verification](phases/01.md). Dispositions describe what the evidence supports for future work. No production code or upstream database is included.
+**Phases 01–02** — keep the quest ledger independent and use Polestar for player-selected advisory guides. See [decision 001](decisions/001-integration.md), [traceability](REQUIREMENTS.md) and [upstream research](phases/01.md) and [client audit](phases/02.md). Dispositions describe what the evidence supports for future work. No production code or upstream database is included.
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -24,6 +24,12 @@
 | S05, I05 | ForeverDB | BLOCKED | No qualifying field has exhausted suitable alternatives. No service access. |
 | R07, P04, P10, P15 | Coverage and loss policy | IMPLEMENT | [Existing warning filters](research/character-auction.md) suppress some irreversible losses. [Separate ledger and warnings](decisions/001-integration.md) remain necessary. |
 | I07–I09, S04 | Offline packaging | ADAPT | BigWigs release.sh:257 and README.md:362 document -d to skip upload. Target compatibility untested. No tooling decision. |
+| C01, C03, I04 | Forever reference | REUSE | [Matrix v1](research/forever-api.md) distinguishes 77 signatures, 15 inventory-only paths and three paths absent from both. The 50 event payloads are documented only. |
+| C02, S02 | Loader and environment | ADAPT | [Scaffolds and examples](research/forever-tooling.md) support interface 16001 at the pin. Test both TOC filenames. Product, Lua runtime and startup sequence remain open. |
+| C04, I02, P02–P14 | Player and world state | ADAPT | [Interpretation and live checks](research/forever-behavior.md) separate accessible state from partial logs, cached stock, unavailable prices, estimated transit and stale lockouts. |
+| C04, I11–I12 | Timing and profiling | REUSE | [Native callbacks and clocks](research/forever-behavior.md) are candidates. Budget, units and callback delivery require live evidence. |
+| C05, C06 | Compatibility evidence | IMPLEMENT | [Optional standalone probe](probe.md) records bounded observations without player records. Its mock results validate only probe behavior. |
+| C06, S02 | Live compatibility sign-off | BLOCKED | No target client capture. Keep mismatches and missing observations explicit. |
 
 ## Immutable source references
 
@@ -31,7 +37,7 @@
 - [Magic Magnat v1.5.15](https://github.com/Eldengrove/MagicMagnat_InSiteGuide/tree/f4dc7d8ddbe13bf97ee9daf46adef135341e7de8) • GPL-3.0-only.
 - QuestieDB [1.1.5](https://github.com/Questie/QuestieDB/tree/47a4756b775e8c73687fd3066d6c13f0bc43a55e) and [1.1.17](https://github.com/Questie/QuestieDB/tree/f310acfb7b5ab4b07231596264d84e75794ecbc8) • file-specific terms and unresolved historical rights.
 - [Polestar development](https://github.com/Polestar-Guides/polestar/tree/9f56f01aac0498f838c356a80ffac883a151de69) • LICENSE GPLv3, see LICENSE-EXCEPTION.md and THIRD_PARTY.md before reuse. addon/Polestar/Polestar.toc declares interface 16001.
-- [Atraeau](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758b56643d405c38959cd01a49f655) • docs/api.json metadata identifies wow_classic_beta 1.60.1 build 70790, interface 16001. No root license found. Reference only. No live build confirmed.
+- [Atraeau](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758b56643d405c38959cd01a49f655) • docs/api.json records 1.60.1 build 70790, interface 16001. The exporter sets the wow_classic_beta label literally. No root license found. Reference only. No live build confirmed.
 - [Every Quest](https://github.com/bmagic/every-quest/tree/9ced8e590eca24b54bc8b4a5c19095811a4d7410) • LICENSE GPLv3. Review NOTICE.md separately for data terms.
 - [BigWigs](https://github.com/BigWigsMods/packager/tree/e45e037683fa92761a836be9f35833248e813c16) • release.sh:12–28 contains an Unlicense dedication for the script.
 
