@@ -1,0 +1,54 @@
+# Requirements traceability
+
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+
+| ID | Obligation | Verification method and expected outcome | State |
+|---|---|---|---|
+| P01 | Standalone WoW Forever companion for Polestar, level 1 through endgame | Install beside unmodified Polestar and exercise fresh, midlevel and capped characters | PLANNED |
+| P02 | Both factions and all supported race/class pairs | Enumerate valid pairs from pinned build and require a passing eligibility fixture for each | PLANNED |
+| P03 | Maximize completion ahead of XP per hour | Compare two safe routes and require the one preserving more completions despite lower XP | PLANNED |
+| P04 | Account for every quest ID without silent omissions | Reconcile source ID union against output including unresolved IDs and report any set difference | PLANNED |
+| P05 | Separate current eligibility from lifetime potential | Replay unmet level and prerequisite then satisfy them and verify only current eligibility changes | PLANNED |
+| P06 | Preserve exclusive alternatives and player choices | Commit either branch in fixtures and show its excluded sibling with a reason | PLANNED |
+| P07 | Distinguish repeatable, missed, unavailable and unknown | Exercise reset, permanent loss, disabled content and missing data independently and check labels | PLANNED |
+| P08 | Include grey, hidden, class, racial and profession quests | Require an accounted entry for a verified fixture of each type even outside the quest log | PLANNED |
+| P09 | Include dungeon, raid, reputation, PvP and seasonal quests | Replay each category with gates open and closed and retain the IDs in both views | PLANNED |
+| P10 | Prevent irreversible loss before travel optimization | Offer a shorter lockout route and require a warning and safe alternative before commitment | PLANNED |
+| P11 | Prepare areas and instances and combine objectives | Simulate entry with missing pickups and shared targets and verify a single grouped checklist before entry | PLANNED |
+| P12 | Anticipate cross-zone chains and returns | Replay A to B to A and require the later visit to survive replanning | PLANNED |
+| P13 | Consider inventory, bank, vendors, auction house and trading | Vary each source independently and check deficits without double counting or assuming unseen stock | PLANNED |
+| P14 | Consider gathering and crafting while preserving professions | Test skilled and unskilled profiles and reject forced profession replacement | PLANNED |
+| P15 | Never automate protected actions | Inspect event paths and observe combat and out-of-combat runs for zero protected actions initiated by the addon | PLANNED |
+| I01 | Reuse before extending or implementing, prioritize Polestar for integration, quests and navigation | Compare each proposed module against pinned public interfaces and require a recorded gap for new logic | PLANNED |
+| I02 | Native APIs govern observable live state | Inject conflict with cached completion and require current client evidence to win | PLANNED |
+| I03 | Prefer supported calls, isolate unavoidable internals behind versioned adapters, never edit core | Diff upstream tree and test missing and incompatible versions for explicit degraded behavior | PLANNED |
+| I04 | Atraeau only for development, QuestieDB optional and licensed | Inspect dependency list and boot without both, require rights and utility evidence before optional use | PLANNED |
+| I05 | ForeverDB only for individual fields after alternatives fail | Reject proposed imports lacking field-specific Polestar comparison and failed suitable alternatives | PLANNED |
+| I06 | No unauthorized paid calls, subscriptions or redistribution, avoid unnecessary database copies | Audit cost approvals, licenses and field inventory against each packaged asset and build operation | PLANNED |
+| I07 | No runtime HTTP, secrets, external apps or paid dependencies | Inspect package and run offline with only supported client addons and no credentials | PLANNED |
+| I08 | Select offline tools after audit with no preset TypeScript, SQLite or Rust requirement | Review decision record for alternatives, evidence and justified prerequisites | PLANNED |
+| I09 | CurseForge-ready standalone packaging | Inspect local ZIP root, TOC, dependencies and fresh install without uploading | PLANNED |
+| I10 | enUS and deDE with numeric identifiers | Switch locales and compare ID sets and translations, reject name-based joins | PLANNED |
+| I11 | Low overhead through event-driven incremental planning | Replay idle time and a single quest change and measure zero idle rebuilds and localized invalidation | PLANNED |
+| I12 | Bound caches and frame work | Record numeric budgets before testing, stress event bursts and compare peak cache and frame cost to limits | PLANNED |
+| S01 | Pin Polestar repo and site and validate integration | Recheck source hashes, license, documented signatures and installed API version against a target build | PLANNED |
+| S02 | Pin Atraeau repository, docs and JSON and check Warcraft Wiki against client | Compare signatures, rights and build capture with reference versions and flag conflicts | UNKNOWN |
+| S03 | Inspect Magic Magnat and Every Quest for reuse | Compare versioned artifacts, licenses and planner behavior before adopting any pattern | PLANNED |
+| S04 | Verify BigWigs packager suitability | Check script revision and terms and inspect an upload-disabled local archive for target support | PLANNED |
+| S05 | Treat links as leads and conditionally verify ForeverDB | Review gap record before access, then check terms, schema, version and provenance or retain blocked state | PLANNED |
+| W01 | Read contract, status, decisions and relevant tests first and preserve edits | Compare preflight inventory and git diff against phase scope and record missing inputs | PLANNED |
+| W02 | Classify capabilities and retain paths, revisions, signatures and data provenance | Trace each capability and imported field to a source and flag missing evidence | PLANNED |
+| W03 | Limit scope and run applicable tests and lint | Compare changed paths with phase plan and replay recorded checks | PLANNED |
+| W04 | Update status, phase report and traceability with commands, results, changes, limitations and next phase | Cross-check both records against actual output and affected IDs | PLANNED |
+| W05 | Separate mock and live evidence, report blockers honestly and continue independent work | Remove a required capture and check gate stays open while unrelated checks still run | PLANNED |
+| W06 | No publishing, spending, credential exposure or commits without authorization, scope authorized commits | Review redacted logs, permissions, history and release actions for scope and explicit approval | PLANNED |
+| W07 | Reproducible fixtures, deterministic ties, explicit unknowns and regression tests | Shuffle equal-cost inputs and replay missing fields twice, compare stable results with saved expectations | PLANNED |
+| D01 | Preserve existing files and install permanent AGENTS.md | Compare bytes with original template and uploaded permanent section | VERIFIED |
+| D02 | Create status, scope, non-goals, glossary and acceptance gates | Inspect STATUS.md headings and gate evidence for documentation-only scope | VERIFIED |
+| D03 | Create decision and phase templates | Check both forms include affected IDs, evidence, uncertainty and next action | VERIFIED |
+| D04 | Inspect upstream and local work, update capability matrix | Review pinned references, local inventory and dispositions in CAPABILITIES.md | VERIFIED |
+| D05 | Plan minimal work with assumptions, dependencies, interfaces and failure behavior | Review phase report plan and status handoff rules against actual files | VERIFIED |
+| D06 | Add positive, negative, unknown and regression checks, use only verified quest IDs | Run documentation suite and inspect fixtures for absence of game IDs | VERIFIED |
+| D07 | Run checks and record exact results and changed paths | Replay STATUS.md commands and compare phase report and working tree | VERIFIED |
+| D08 | Give every requirement an ID and future verification method | Review source clauses against rows and test for missing IDs, duplicate IDs and empty methods | VERIFIED |
+| D09 | Stop after Phase 00, report evidence, blockers and readiness, no production code | Inspect untracked files and history and verify report contains handoff decision | VERIFIED |
