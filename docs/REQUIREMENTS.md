@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables and C identifies Phase 02 audit deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -59,3 +59,9 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | R05 | Audit character, quest, loss and auction behavior | Cross-check [client signatures](research/character-auction.md) against the export and inspect stock, warning and listing failure paths | VERIFIED |
 | R06 | Evaluate Magic Magnat, Every Quest and QuestieDB | Recheck tag, exclusions, contract differences and rights against the [pinned comparisons](CAPABILITIES.md) | VERIFIED |
 | R07 | Recommend minimal architecture and stop at research | Review [decision 001](decisions/001-integration.md) against classified capabilities and confirm a docs and tests only diff | VERIFIED |
+| C01 | Reconcile the API export, Lua declarations and luacheck globals | Verify pinned file digests, declaration order, namespaces and lint names with tests/verify_client.py | VERIFIED |
+| C02 | Audit export, compatibility checks, scaffolding, build, deployment and examples | Trace the [tooling paths](research/forever-tooling.md) and separate interface evidence from unresolved product, loader and Lua behavior | VERIFIED |
+| C03 | Version the selected API and event matrix | Regenerate the [matrix](research/forever-api.md) and match 95 paths and 50 events across 16 topics to probe targets | VERIFIED |
+| C04 | Identify safe reuse and unknowns across player state, travel and runtime APIs | Compare [documented calls and Polestar readers](research/forever-behavior.md) and specify missing live observations per area | VERIFIED |
+| C05 | Supply an opt-in compatibility probe | Load each TOC in tests/client_probe.lua and exercise startup, drift, missing calls, guarded values, counters, snapshots and clearing | VERIFIED |
+| C06 | Separate mock evidence from live results and stop at audit | Check the [capture protocol](probe.md), [phase report](phases/02.md) and unknown S02 state before handoff | VERIFIED |
