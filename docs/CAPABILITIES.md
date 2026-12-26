@@ -1,24 +1,36 @@
 # Capability matrix and provenance
 
-These are candidate dispositions from static inspection. No upstream code or databases were imported. Paths below are relative to the named revision. [Requirements](REQUIREMENTS.md) define future checks.
+**Phase 01 recommendation** — keep the quest ledger independent and use Polestar for player-selected advisory guides. See [decision 001](decisions/001-integration.md), [traceability](REQUIREMENTS.md) and [verification](phases/01.md). Dispositions describe what the evidence supports for future work. No production code or upstream database is included.
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
-| D01–D09, W01–W07 | Project workflow | REUSE | Local AGENTS-template.md at 4fa47cfe9dc940b520cbe361ffc69bb8e192ff08 supplies the full contract. Only tracked file at intake. |
-| I01, I03, P11 | Dynamic guides | EXTEND | Polestar docs/API.md and addon/Polestar/Lookup/Guide.lua:103 expose Polestar.Lookup.RegisterPlanner(kind, build). Check version and registration availability before offering a guide. |
-| P03, P10, P12, S01 | Travel | REUSE | Polestar addon/Polestar/Nav/Journey.lua:401–414 exposes Polestar.Nav.API v1 Estimate(fromMap, fromX, fromY, toMap, toX, toY) and Navigate(owner, map, x, y, title). Missing estimate with busy, invalid or unknown reason cannot rank as zero cost. |
-| P13–P14 | Item needs | ADAPT | Polestar addon/Polestar/Core/API.lua:14–19,41 and docs/API.md:207 document Polestar.API.IsItemNeeded(itemID). False can mean database absent. Preserve uncertainty and check additional sources before disposal advice. |
-| P04–P09, I01 | Complete quest universe | BLOCKED | Polestar.API.GetProgressSnapshot() in the same file at line 37 covers an active guide. Full enumeration, field coverage and exclusions remain unverified. |
-| P01–P02, I02, S02 | Live quest flags | REUSE | Atraeau types/WowForeverAPI.lua:23560–23562 declares C_QuestLog.IsQuestFlaggedCompleted(questID) returning boolean. Verify in target client. Missing observation stays unknown. |
-| P03–P12, W07, S03 | Planner comparison | ADAPT | Every Quest planner/Plan.lua:476,628,708 separates BuildInstance(env), Solve(inst, places, info, makeTick) and WriteRoute(result). Evaluate injected state for deterministic tests before considering code reuse. |
-| P10, P15 | Loss warnings | IMPLEMENT | Proposed policy if audit finds no suitable public feature. Require user choice and never invoke protected actions. |
-| I04–I06, S05 | Additional fields | OPTIONAL SUPPLEMENT | QuestieDB rights and need unresolved. ForeverDB remains BLOCKED and untouched because no qualifying field gap has been established. |
+| D01–D09, W01–W07 | Project workflow | REUSE | Contract and reporting forms established in [Phase 00](phases/00.md). |
+| R01, S01, I03 | Compatibility | ADAPT | [Two Polestar pins](research/release.md) share a version but disagree on snapshot and pack support. Check each callable. |
+| R02, P03–P09 | Free Mode | ADAPT | [Log-driven planner](research/quest-data.md) offers grouping and replan patterns. Its hint filters omit grey and unseen quests. Keep the existing tab intact. |
+| R02, P04–P09, I01 | QuestDB and Codex | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. Keep missing references and disagreements explicit. |
+| R02, I08 | Forge | ADAPT | [Build and validation stages](research/quest-data.md) demonstrate provenance and gate checks. No compiler requirement for dynamic guides. |
+| R03, I03 | RegisterPack | REUSE | [Separate pack contract](research/polestar-api.md) only if a compiled pack is needed. Skip for dynamic Lookup. |
+| R03, P11, I01 | RegisterGuide and Lookup | EXTEND | [Register a new planner kind](research/polestar-api.md) and submit a fresh guide. No core modification. |
+| R03, I03 | Guides and Pins.OnWorldClick | BLOCKED | [Internal tables and filters](research/polestar-api.md) lack public stability. Exclude from runtime dependencies. |
+| R03, P15 | Engine and API.ReplaceSteps | REUSE | [SetGuide and public refresh](research/polestar-api.md) only. Reject invalid inputs and defer busy requests. Advisory notes avoid action goals. |
+| R04, P03, P12 | Travel | REUSE | [Nav API v1](research/polestar-api.md) estimates and owner-scoped targets. Preserve other owners and unknown costs. |
+| R04, I11–I12 | Scheduler | ADAPT | [Public messages](research/polestar-api.md) and native timers. Coalesce locally and bound work. No public engine queue verified. |
+| R04, I10 | UI | REUSE | [Guide window](research/polestar-api.md) for playback. Supply localized companion text and separately retain unresolved work. |
+| R05, P01–P02, I02, S02 | Character state | REUSE | [Native ID, log, skill and reputation reads](research/character-auction.md). Build 70790 is a reference. Installed build unknown. |
+| R05, P13–P14 | Items, bank and auctions | ADAPT | [Demand and supply](research/character-auction.md) are separate. Public item checks cannot prove disposal safety. Native results may be incomplete. |
+| R06, S03, P13 | Magic Magnat | ADAPT | [Registration sequence](research/magic-magnat.md) is informative. Avoid internal hooks and distinguish API refusal from call failure. |
+| R06, S03, P03–P12 | Every Quest | ADAPT | [Injected planner state](research/every-quest.md) and exclusion reports. Its level-60 scope removes profession and repeatable content. |
+| R06, I04–I06 | QuestieDB | OPTIONAL SUPPLEMENT | [Contracts and rights](research/quest-data.md) differ across pins. Direct reuse and redistribution remain blocked pending a justified gap and clearance. |
+| S05, I05 | ForeverDB | BLOCKED | No qualifying field has exhausted suitable alternatives. No service access. |
+| R07, P04, P10, P15 | Coverage and loss policy | IMPLEMENT | [Existing warning filters](research/character-auction.md) suppress some irreversible losses. [Separate ledger and warnings](decisions/001-integration.md) remain necessary. |
 | I07–I09, S04 | Offline packaging | ADAPT | BigWigs release.sh:257 and README.md:362 document -d to skip upload. Target compatibility untested. No tooling decision. |
-| I10–I12 | Localization and performance | BLOCKED | Polestar addon/Polestar_deDE exists. Companion string coverage, workload and numeric limits require future evidence. |
 
 ## Immutable source references
 
-- [Polestar](https://github.com/Polestar-Guides/polestar/tree/9f56f01aac0498f838c356a80ffac883a151de69) • LICENSE GPLv3, see LICENSE-EXCEPTION.md and THIRD_PARTY.md before reuse. addon/Polestar/Polestar.toc declares interface 16001.
+- [Polestar release v0.5.1](https://github.com/Polestar-Guides/polestar/tree/79cbcf04f8bce5496ad9e2faecb8aca1255f2cab) • [artifact comparison](research/release.md).
+- [Magic Magnat v1.5.15](https://github.com/Eldengrove/MagicMagnat_InSiteGuide/tree/f4dc7d8ddbe13bf97ee9daf46adef135341e7de8) • GPL-3.0-only.
+- QuestieDB [1.1.5](https://github.com/Questie/QuestieDB/tree/47a4756b775e8c73687fd3066d6c13f0bc43a55e) and [1.1.17](https://github.com/Questie/QuestieDB/tree/f310acfb7b5ab4b07231596264d84e75794ecbc8) • file-specific terms and unresolved historical rights.
+- [Polestar development](https://github.com/Polestar-Guides/polestar/tree/9f56f01aac0498f838c356a80ffac883a151de69) • LICENSE GPLv3, see LICENSE-EXCEPTION.md and THIRD_PARTY.md before reuse. addon/Polestar/Polestar.toc declares interface 16001.
 - [Atraeau](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758b56643d405c38959cd01a49f655) • docs/api.json metadata identifies wow_classic_beta 1.60.1 build 70790, interface 16001. No root license found. Reference only. No live build confirmed.
 - [Every Quest](https://github.com/bmagic/every-quest/tree/9ced8e590eca24b54bc8b4a5c19095811a4d7410) • LICENSE GPLv3. Review NOTICE.md separately for data terms.
 - [BigWigs](https://github.com/BigWigsMods/packager/tree/e45e037683fa92761a836be9f35833248e813c16) • release.sh:12–28 contains an Unlicense dedication for the script.
@@ -32,7 +44,7 @@ SHA-256 identifies the fetched response. Dynamic pages may change. Public availa
 | [Polestar](https://polestar.guide/) | d531167b596c1402ae9b8cfbe441cac60c1a3d5acca11ab1ae35e1255a95bfbf | Leveling guide landing page |
 | [Atraeau](https://atraeau.github.io/WoW-Addons/) | 548267fb357a1e117d2979a00f6971f8c5f084c7c93acc7e469c1cd0db1c7c5f | Forever API reference |
 | [API export](https://atraeau.github.io/WoW-Addons/api.json) | 7eddf516c84021f5904723960075f0f184c70751c009e3ae8962c208518a15f2 | Byte hash matches pinned docs/api.json |
-| [Magic Magnat](https://www.curseforge.com/wow/addons/magic-magnat-for-polestar) | f71d093522df9e7b06d565caa84d113cf90ca1ceab057f5316f16abae29e27dc | Listing reports GPLv3. Implementation and version unverified, reuse BLOCKED |
+| [Magic Magnat](https://www.curseforge.com/wow/addons/magic-magnat-for-polestar) | f71d093522df9e7b06d565caa84d113cf90ca1ceab057f5316f16abae29e27dc | Listing reports GPLv3. Tagged source inspected, ZIP equivalence unverified |
 | [Warcraft Wiki](https://warcraft.wiki.gg/wiki/World_of_Warcraft_API) | 3348945447bdad508a057c12f42b799f7ad29f35d0871a7ffdc8726fd23991a7 | General API index, Forever compatibility unknown |
 
 For each future field record source, revision, path or signature, license, build, transformation, conflicts and validation fixture. Keep missing or conflicting data visible until resolved.

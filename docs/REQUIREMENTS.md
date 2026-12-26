@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | I12 | Bound caches and frame work | Record numeric budgets before testing, stress event bursts and compare peak cache and frame cost to limits | PLANNED |
 | S01 | Pin Polestar repo and site and validate integration | Recheck source hashes, license, documented signatures and installed API version against a target build | PLANNED |
 | S02 | Pin Atraeau repository, docs and JSON and check Warcraft Wiki against client | Compare signatures, rights and build capture with reference versions and flag conflicts | UNKNOWN |
-| S03 | Inspect Magic Magnat and Every Quest for reuse | Compare versioned artifacts, licenses and planner behavior before adopting any pattern | PLANNED |
+| S03 | Inspect Magic Magnat and Every Quest for reuse | Compare versioned sources, licenses and planner behavior in [Magic Magnat](research/magic-magnat.md) and [Every Quest](research/every-quest.md) | VERIFIED |
 | S04 | Verify BigWigs packager suitability | Check script revision and terms and inspect an upload-disabled local archive for target support | PLANNED |
 | S05 | Treat links as leads and conditionally verify ForeverDB | Review gap record before access, then check terms, schema, version and provenance or retain blocked state | PLANNED |
 | W01 | Read contract, status, decisions and relevant tests first and preserve edits | Compare preflight inventory and git diff against phase scope and record missing inputs | PLANNED |
@@ -52,3 +52,10 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | D07 | Run checks and record exact results and changed paths | Replay STATUS.md commands and compare phase report and working tree | VERIFIED |
 | D08 | Give every requirement an ID and future verification method | Review source clauses against rows and test for missing IDs, duplicate IDs and empty methods | VERIFIED |
 | D09 | Stop after Phase 00, report evidence, blockers and readiness, no production code | Inspect untracked files and history and verify report contains handoff decision | VERIFIED |
+| R01 | Establish immutable source, license and compatibility evidence | Recheck the [matrix](CAPABILITIES.md), compare seven packaged modules against the release tag and rerun both revision probes | VERIFIED |
+| R02 | Inspect actual Free Mode, QuestDB, Codex and Forge | Trace [load and filtering rules](research/quest-data.md), reconcile shipped names and records and reproduce differing prerequisite groups | VERIFIED |
+| R03 | Classify RegisterPack, RegisterGuide, Guides, API.ReplaceSteps, Pins.OnWorldClick and Engine | Compare [six candidates](research/polestar-api.md) to documented surfaces and definitions and replay registration and busy refusal | VERIFIED |
+| R04 | Audit navigation, scheduler and UI | Inspect [journey ownership, event dispatch and window redraws](research/polestar-api.md) and identify fallback for unsupported calls | VERIFIED |
+| R05 | Audit character, quest, loss and auction behavior | Cross-check [client signatures](research/character-auction.md) against the export and inspect stock, warning and listing failure paths | VERIFIED |
+| R06 | Evaluate Magic Magnat, Every Quest and QuestieDB | Recheck tag, exclusions, contract differences and rights against the [pinned comparisons](CAPABILITIES.md) | VERIFIED |
+| R07 | Recommend minimal architecture and stop at research | Review [decision 001](decisions/001-integration.md) against classified capabilities and confirm a docs and tests only diff | VERIFIED |
