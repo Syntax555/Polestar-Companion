@@ -1,0 +1,55 @@
+"""Documentation checks only. Run from the repository root."""
+import re
+import unittest
+from pathlib import Path
+
+EXPECTED = {f"{group}{n:02}" for group, count in
+            dict(P=15, I=12, S=5, W=7, D=9).items() for n in range(1, count+1)}
+TABLE = Path("docs/REQUIREMENTS.md").read_text().splitlines()
+
+
+def validate(lines):
+    states = {}
+    for line in lines:
+        if not line.startswith("|") or line.startswith(("| ID |", "|---")):
+            continue
+        key, need, method, state = (x.strip() for x in line.strip("|").split("|"))
+        if key in states or not need or not method or method.upper() in {"TODO", "TBD"}:
+            raise ValueError(line)
+        if state not in {"VERIFIED", "UNKNOWN", "PLANNED"}:
+            raise ValueError(state)
+        states[key] = state
+    if states.keys() != EXPECTED:
+        raise ValueError(EXPECTED.symmetric_difference(states))
+    return states
+
+
+class Contract(unittest.TestCase):
+    def test_gate(self):
+        results = validate(TABLE)
+        self.assertEqual({k for k, v in results.items() if v == "VERIFIED"},
+                         {k for k in EXPECTED if k.startswith("D")})
+
+    def test_invalid_rows(self):
+        rest = [line for line in TABLE if not line.startswith("| P01 ")]
+        for bad in (rest, TABLE + TABLE, rest + ["| P01 | Need | | PLANNED |"]):
+            with self.assertRaises(ValueError):
+                validate(bad)
+
+    def test_unknown_build(self):
+        self.assertEqual(validate(TABLE)["S02"], "UNKNOWN")
+
+    def test_original(self):
+        self.assertEqual(Path("AGENTS.md").read_bytes(),
+                         Path("AGENTS-template.md").read_bytes())
+
+    def test_docs(self):
+        for folder in ("decisions", "phases"):
+            form = Path("docs", folder, "TEMPLATE.md").read_text().lower()
+            for field in ("ids", "evidence", "unknown", "next action"):
+                self.assertIn(field, form)
+        for file in Path("docs").rglob("*.md"):
+            content = file.read_text()
+            self.assertFalse(re.search(r"[ \t]+$", content, re.M), file)
+            for link in re.findall(r"\]\(([^)]+\.md)\)", content):
+                self.assertTrue((file.parent / link).is_file(), link)
