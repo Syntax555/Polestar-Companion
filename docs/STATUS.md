@@ -35,6 +35,8 @@ The companion will help WoW Forever players preserve quest opportunities across 
 
 ## Handoff
 
+For authorized work on behalf of the owner, confirm the connected GitHub account is `Syntax555`. Use GitHub-signed commits on the working branch (for example, via `createCommitOnBranch`). Check that GitHub reports `author.login` as `Syntax555` and `commit.verification.verified` as true for each new commit before merging. Check the merge commit too. If signing is unavailable, keep changes local and report the blocker.
+
 Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first. The matrix takes contract clauses and produces stable IDs, checks and states. Missing IDs or methods fail the gate. The capability record ties IDs to source evidence. Record unresolved assumptions in the [decision form](decisions/TEMPLATE.md) and outcomes in a [phase report](phases/TEMPLATE.md). A missing observation cannot certify a feature.
 
 The [Phase 01 report](phases/01.md) records revisions, paths, commands, results and remaining blockers. Updated STATUS, CAPABILITIES, REQUIREMENTS and tests/test_contract.py. Added the Phase 01 report, decision 001, six research notes and tests/{test_research.py,verify_upstreams.py,polestar_probe.lua}.
