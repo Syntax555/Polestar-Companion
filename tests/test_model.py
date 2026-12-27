@@ -24,8 +24,13 @@ def pack(source, path):
 class Model(unittest.TestCase):
     def test_versioned_manifest(self):
         manifest = json.dumps(m.schema(), sort_keys=True, indent=2) + "\n"
-        self.assertEqual(Path("docs/model-v1.json").read_text(), manifest)
-        self.assertEqual(m.VERSION, 1)
+        self.assertEqual(Path("docs/model-v2.json").read_text(), manifest)
+        self.assertEqual(m.VERSION, 2)
+        old = json.loads(Path("docs/model-v1.json").read_text())
+        self.assertEqual(old["version"], 1)
+        for subject, specs in old["fields"].items():
+            for field, spec in specs.items():
+                self.assertEqual(m.schema()["fields"][subject][field], spec)
         self.assertEqual(set(m.FIELDS), set(get_args(m.Subject)))
 
     def test_group_dispute_and_trace_are_order_independent(self):
