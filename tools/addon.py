@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "PolestarCompletionist"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
-MODULES = ("Adapters.lua", "Status.lua")
+MODULES = ("Adapters.lua", "Status.lua", "Spike.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
 
@@ -106,6 +106,7 @@ def check():
         with ZipFile(artifact) as archive:
             archive.extractall(tmp)
         run("lua5.1", "tests/scaffold.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/spike.lua", str(Path(tmp) / NAME))
     return artifact
 
 

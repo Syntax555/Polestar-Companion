@@ -3,8 +3,9 @@
 ## Notes: Development build. Type /pcstatus to check client and Polestar interfaces.
 ## Notes-deDE: Entwicklungsversion. Mit /pcstatus die Schnittstellen von Client und Polestar prüfen.
 ## Author: Syntax555
-## Version: 0.1.0-dev
+## Version: 0.2.0-dev
 ## OptionalDeps: Polestar
 
 Adapters.lua
 Status.lua
+Spike.lua

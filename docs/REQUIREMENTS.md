@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. T identifies Phase 04 integration tests and their supporting implementation. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -73,3 +73,9 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | A06 | Set up lint and reproducible offline tests | Run the [local check](../README.md) for all Lua files, positive, negative, unknown and regression cases from a clean tree | VERIFIED |
 | A07 | Configure CI to run the local gate | Validate the read-only pull request and main workflow with actionlint and execute its check command locally | VERIFIED |
 | A08 | Review licenses, restrict secrets and stop after the scaffold | Compare [license inventory](LICENSING.md) with ZIP entries and test exclusion of private paths and unreviewed content | VERIFIED |
+| T01 | Guard both load orders and missing or incompatible interfaces | Run packaged TOCs with early and late hosts, absent login, mismatched builds and independently mismatched guide and navigation versions | VERIFIED |
+| T02 | Publish one optional manual guide via public APIs | Replay both pins and reject wrong IDs, registration failure, repeated opens and attempted use without a known return guide | VERIFIED |
+| T03 | Preserve player progress across replacement | Check one manual task in both real engines under stubs, replace steps, compare live step, title and tick, and exercise refusal and bounded busy retry | VERIFIED |
+| T04 | Exercise navigation without displacing other targets | Verify estimates, fractions, ownership, cancellation and invalid or busy results against the replay and negative fixtures | VERIFIED |
+| T05 | Return to a normal guide and coexist with Free Mode | Compare original progress on return, reopen the spike and confirm the Free tab, guide and exclusion survive refused commands on both pins | VERIFIED |
+| T06 | Separate evidence from live testing before planner work | Review the [offline scope](phases/04.md) and [live checklist](integration.md) with S02 still open | VERIFIED |

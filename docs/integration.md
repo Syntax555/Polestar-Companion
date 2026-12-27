@@ -1,0 +1,23 @@
+# Polestar integration test • live checklist
+
+**Live result pending.** This development test changes the active guide only at the player's request. Polestar can remember tabs and manual ticks. Use a test character, finish any navigation you want to keep and note the original guide, active step, ticks, other tabs and Free Mode selections. The companion saves nothing across reloads. No quest interaction is required.
+
+## Before opening
+
+- [ ] Record the installation channel, client version, interface, build, Lua version if available, locale, Polestar version and exact package or revision. Use the separate [probe](probe.md) for missing client evidence. Keep names and account details private.
+- [ ] Install the [development build](../README.md) beside unmodified Polestar. Start with Polestar disabled. `/pcstatus` should report unavailable guide and estimate APIs. `/pcspike open` should refuse without a Lua error.
+- [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
+- [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
+
+## One session
+
+1. **Establish a return point.** Choose an ordinary guide from a pack in Polestar. Use a step without a navigation target. If a target is active the spike deliberately refuses guide changes, even for an ownerless pin. Finish existing navigation first. Keep other tabs open.
+2. **Open.** Enter `/pcspike open`. Expect the Completionist test guide and two manual tasks. Repeat the command. No duplicate tab or progress reset should appear. If the test guide has existing ticks, note them and use a fresh test character for a clean run.
+3. **Check and update.** Manually check the first task. With the second task active, run `/pcspike update`. Its heading should change from revision 1 to 2. Verify that task one stays checked and task two remains current. Repeat the command. It should report revision 2 already applied. Leave the second task unchecked.
+4. **Navigate.** Use `/pcspike nav <uiMapID> <x> <y>` with an independently verified destination and decimal fractions from 0 to 1. For a test character on map 1429, `/pcspike nav 1429 0.3 0.8` requests the point at 30%, 80%. This is a coordinate test only. Do not travel there on the strength of the example. Expect an estimate and target or an explicit refusal. Record the observed result. Try `/pcspike back` with the target active and confirm the guide stays put. Run `/pcspike cancel` to release the test target.
+5. **Protect other targets.** With a player-set or another addon's target active, try navigation and cancellation again. The existing target must survive. Do not dismiss it unless it is yours. Unknown estimates and invalid coordinates must never set a target.
+6. **Return.** Once navigation is idle, run `/pcspike back`. The original guide, step and ticks should return. Check other tabs. Open the test guide again and confirm revision 2 and its tick remain. If the original guide is no longer available, expect a refusal. Select the desired guide manually through Polestar or its closed tabs.
+7. **Coexist.** While the test guide exists, open Free Mode in another tab. Record its order, exclusions and pins. Try `open`, `update` and `back` through `/pcspike` with Free Mode active. None may replace its guide, close its tab or change its settings. Select the existing test tab yourself. Verify both tabs and the saved checkmark, then return to the ordinary guide.
+8. **Reload and locales.** Reload from the ordinary guide. A fresh session must establish its own return point. No automatic test reopening or cross-session revision guarantee is provided. If Polestar restores saved progress, record it separately. Repeat on enUS and deDE where available.
+
+**Stop on unexpected behavior.** Record the command, build, locale, before and after state, and a redacted error. Use Polestar's own controls to select your guide if needed. Disable the companion and reload to unload its planner and listener. Do not reset Polestar settings. Mark each unobserved case unknown. Send no full SavedVariables, credentials or character identifiers.
