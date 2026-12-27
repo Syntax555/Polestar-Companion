@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. T identifies Phase 04 integration tests and their supporting implementation. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. T identifies Phase 04 integration tests and their supporting implementation. Q identifies Phase 05 inventory deliverables at the pinned release. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -79,3 +79,9 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | T04 | Exercise navigation without displacing other targets | Verify estimates, fractions, ownership, cancellation and invalid or busy results against the replay and negative fixtures | VERIFIED |
 | T05 | Return to a normal guide and coexist with Free Mode | Compare original progress on return, reopen the spike and confirm the Free tab, guide and exclusion survive refused commands on both pins | VERIFIED |
 | T06 | Separate evidence from live testing before planner work | Review the [offline scope](phases/04.md) and [live checklist](integration.md) with S02 still open | VERIFIED |
+| Q01 | Enumerate actual Polestar and Forge records and accessors | Check [catalog paths, signatures, schemas and builds](research/inventory.md) and verify all publication table digests and row counts | VERIFIED |
+| Q02 | Reconcile every identified quest ID, including removals and unknowns | Independently compare sorted output against packaged catalogs, Forge, corrections, new IDs, sightings and dangling references using tests/verify_inventory.py | VERIFIED |
+| Q03 | Compare starter, ender, objective and entity semantics | Check signs, entity namespaces, missing counts, event indexes, typed links and source-specific missing targets in the [coverage report](inventory-coverage.json) | VERIFIED |
+| Q04 | Preserve requirement, flag and availability distinctions | Compare masks, ALL and ANY sets, active parents, breadcrumbs, repeatability, reputation, search exclusions and explicit unknown server status | VERIFIED |
+| Q05 | Audit coordinates and dungeon associations | Reconcile world projections, cluster frames, outliers, marks, page duplicates, gear flags and separate chain and attunement links | VERIFIED |
+| Q06 | Produce a reproducible machine-readable master ledger and coverage report with no silent loss | Regenerate both JSONL hashes, reconcile input counts, run negative and unknown fixtures and check [scope and gaps](phases/05.md) | VERIFIED |

@@ -1,0 +1,1232 @@
+{
+  "availability": "unknown",
+  "codex": {
+    "clientBuild": "1.60.1.70888",
+    "schema": 1
+  },
+  "comparison": {
+    "codex-forge": {
+      "all": {
+        "absentBoth": 5690,
+        "different": 8,
+        "equal": 133,
+        "leftOnly": 30,
+        "rightOnly": 204
+      },
+      "any": {
+        "absentBoth": 2962,
+        "different": 32,
+        "equal": 2883,
+        "leftOnly": 128,
+        "rightOnly": 60
+      },
+      "choices": {
+        "absentBoth": 5248,
+        "different": 71,
+        "equal": 471,
+        "leftOnly": 218,
+        "rightOnly": 57
+      },
+      "classes": {
+        "different": 4,
+        "equal": 1069,
+        "leftOnly": 2,
+        "rightOnly": 4990
+      },
+      "end": {
+        "absentBoth": 116,
+        "different": 29,
+        "equal": 5874,
+        "leftOnly": 46
+      },
+      "level": {
+        "absentBoth": 8,
+        "equal": 6044,
+        "leftOnly": 13
+      },
+      "logArea": {
+        "absentBoth": 1413,
+        "different": 36,
+        "equal": 4420,
+        "leftOnly": 21,
+        "rightOnly": 175
+      },
+      "minLevel": {
+        "absentBoth": 107,
+        "different": 1,
+        "equal": 5944,
+        "leftOnly": 13
+      },
+      "money": {
+        "absentBoth": 1873,
+        "different": 7,
+        "equal": 684,
+        "leftOnly": 3377,
+        "rightOnly": 124
+      },
+      "objectiveTargets": {
+        "absentBoth": 2132,
+        "different": 83,
+        "equal": 3807,
+        "leftOnly": 20,
+        "rightOnly": 23
+      },
+      "objectives": {
+        "absentBoth": 2132,
+        "different": 121,
+        "equal": 3769,
+        "leftOnly": 20,
+        "rightOnly": 23
+      },
+      "races": {
+        "absentBoth": 1,
+        "different": 294,
+        "equal": 3640,
+        "leftOnly": 1,
+        "rightOnly": 2129
+      },
+      "repeatable": {
+        "absentBoth": 5138,
+        "equal": 906,
+        "rightOnly": 21
+      },
+      "rewards": {
+        "absentBoth": 4486,
+        "different": 18,
+        "equal": 923,
+        "leftOnly": 307,
+        "rightOnly": 331
+      },
+      "shared": 6065,
+      "side": {
+        "different": 36,
+        "equal": 6029
+      },
+      "start": {
+        "absentBoth": 109,
+        "different": 103,
+        "equal": 5724,
+        "leftOnly": 129
+      },
+      "title": {
+        "different": 3,
+        "equal": 6048,
+        "leftOnly": 14
+      },
+      "xp": {
+        "absentBoth": 1169,
+        "equal": 4843,
+        "leftOnly": 53
+      }
+    },
+    "questdb-codex": {
+      "all": {
+        "absentBoth": 6026,
+        "different": 1,
+        "equal": 147,
+        "rightOnly": 23
+      },
+      "any": {
+        "absentBoth": 3136,
+        "different": 1,
+        "equal": 3047,
+        "leftOnly": 13
+      },
+      "classes": {
+        "absentBoth": 5108,
+        "equal": 1089
+      },
+      "closedBy": {
+        "absentBoth": 5459,
+        "equal": 738
+      },
+      "end": {
+        "absentBoth": 245,
+        "equal": 5952
+      },
+      "level": {
+        "absentBoth": 22,
+        "equal": 6175
+      },
+      "minLevel": {
+        "absentBoth": 121,
+        "equal": 6076
+      },
+      "objectivePoints": {
+        "absentBoth": 4371,
+        "different": 29,
+        "equal": 87,
+        "leftOnly": 48,
+        "rightOnly": 1662
+      },
+      "objectiveTargets": {
+        "absentBoth": 2260,
+        "equal": 3937
+      },
+      "objectives": {
+        "absentBoth": 2260,
+        "different": 198,
+        "equal": 3739
+      },
+      "races": {
+        "absentBoth": 2246,
+        "different": 24,
+        "equal": 3927
+      },
+      "shared": 6197,
+      "side": {
+        "different": 26,
+        "equal": 6171
+      },
+      "skill": {
+        "absentBoth": 5965,
+        "equal": 232
+      },
+      "start": {
+        "absentBoth": 235,
+        "equal": 5962
+      },
+      "title": {
+        "equal": 6197
+      },
+      "zone": {
+        "absentBoth": 237,
+        "equal": 5960
+      }
+    },
+    "questdb-forge": {
+      "all": {
+        "absentBoth": 5710,
+        "different": 7,
+        "equal": 131,
+        "leftOnly": 10,
+        "rightOnly": 207
+      },
+      "any": {
+        "absentBoth": 2958,
+        "different": 31,
+        "equal": 2893,
+        "leftOnly": 132,
+        "rightOnly": 51
+      },
+      "classes": {
+        "different": 4,
+        "equal": 1069,
+        "leftOnly": 2,
+        "rightOnly": 4990
+      },
+      "end": {
+        "absentBoth": 116,
+        "different": 29,
+        "equal": 5874,
+        "leftOnly": 46
+      },
+      "level": {
+        "absentBoth": 8,
+        "equal": 6044,
+        "leftOnly": 13
+      },
+      "minLevel": {
+        "absentBoth": 107,
+        "different": 1,
+        "equal": 5944,
+        "leftOnly": 13
+      },
+      "objectiveTargets": {
+        "absentBoth": 2132,
+        "different": 83,
+        "equal": 3807,
+        "leftOnly": 20,
+        "rightOnly": 23
+      },
+      "objectives": {
+        "absentBoth": 2132,
+        "different": 290,
+        "equal": 3600,
+        "leftOnly": 20,
+        "rightOnly": 23
+      },
+      "races": {
+        "absentBoth": 1,
+        "different": 302,
+        "equal": 3632,
+        "leftOnly": 1,
+        "rightOnly": 2129
+      },
+      "shared": 6065,
+      "side": {
+        "different": 24,
+        "equal": 6041
+      },
+      "start": {
+        "absentBoth": 109,
+        "different": 103,
+        "equal": 5724,
+        "leftOnly": 129
+      },
+      "title": {
+        "different": 3,
+        "equal": 6048,
+        "leftOnly": 14
+      }
+    }
+  },
+  "distinctTypedTargets": 10875,
+  "entities": {
+    "codex": {
+      "item": {
+        "noSource": 5007,
+        "npcOrObjectLinks": 109347,
+        "records": 22313,
+        "unresolvedLinks": 12996
+      },
+      "npc": {
+        "eraPoints": 12440,
+        "instanceTagged": 1208,
+        "outOfBounds": 1,
+        "records": 10650,
+        "uiPoints": 20798,
+        "unmappedWorldPoints": 0,
+        "withUiPoints": 9115
+      },
+      "object": {
+        "eraPoints": 2839,
+        "instanceTagged": 146,
+        "outOfBounds": 0,
+        "records": 1517,
+        "uiPoints": 3555,
+        "unmappedWorldPoints": 0,
+        "withUiPoints": 1325
+      }
+    },
+    "forge": {
+      "item": {
+        "npcOrObjectLinks": 38105,
+        "records": 26039
+      },
+      "npc": {
+        "eraPoints": 0,
+        "instanceTagged": 0,
+        "outOfBounds": 0,
+        "records": 15310,
+        "uiPoints": 61577,
+        "unmappedWorldPoints": 0,
+        "withUiPoints": 9510
+      },
+      "object": {
+        "eraPoints": 0,
+        "instanceTagged": 0,
+        "outOfBounds": 0,
+        "records": 10917,
+        "uiPoints": 38153,
+        "unmappedWorldPoints": 15,
+        "withUiPoints": 7172
+      }
+    },
+    "questdb": {
+      "item": {
+        "npcOrObjectLinks": 6855,
+        "records": 3146,
+        "unresolvedLinks": 2
+      },
+      "npc": {
+        "eraPoints": 17712,
+        "instanceTagged": 0,
+        "outOfBounds": 0,
+        "records": 5864,
+        "uiPoints": 24043,
+        "unmappedWorldPoints": 0,
+        "withUiPoints": 5034
+      },
+      "object": {
+        "eraPoints": 18118,
+        "instanceTagged": 0,
+        "outOfBounds": 0,
+        "records": 1231,
+        "uiPoints": 20992,
+        "unmappedWorldPoints": 0,
+        "withUiPoints": 1086
+      }
+    }
+  },
+  "evidenceRows": {
+    "correction": 1308,
+    "escort": 66,
+    "gateGoal": 15,
+    "gearQuest": 1230,
+    "gearSource": 2389,
+    "guide": 8817,
+    "itemRewardLink": 3315,
+    "itemSourceGate": 1,
+    "journalEdit": 58,
+    "locale": 42437,
+    "mechanicEdit": 7,
+    "newQuest": 1859,
+    "noteEdit": 21,
+    "observed": 4698,
+    "observedEscort": 24,
+    "observedQuest": 2199,
+    "observedReward": 1211,
+    "publicMechanic": 105,
+    "removedGate": 2,
+    "rewardGate": 10,
+    "search": 6057,
+    "vendorGate": 1
+  },
+  "fieldCoverage": {
+    "codex": {
+      "kinds": {
+        "class": 773,
+        "dungeon": 383,
+        "event": 316,
+        "group-elite": 294,
+        "profession": 246,
+        "pvp": 254,
+        "raid": 311,
+        "repeatable": 440,
+        "unencoded": 3180
+      },
+      "objectiveFields": {
+        "count": 5842,
+        "elite": 168,
+        "id": 5781,
+        "kind": 6117,
+        "madeFrom": 17,
+        "point": 2632,
+        "reagent": 2,
+        "summon": 20,
+        "summonOn": 1,
+        "tame": 18,
+        "text": 6117,
+        "use": 30
+      },
+      "objectives": {
+        "event": 362,
+        "item": 4482,
+        "kill": 976,
+        "object": 115,
+        "talk": 182
+      },
+      "quests": 6197,
+      "questsWithObjectivePoint": 1778,
+      "side": {
+        "A": 2113,
+        "H": 1804,
+        "unspecified": 2280
+      },
+      "withField": {
+        "acceptGate": 293,
+        "acceptNote": 10,
+        "activePre": 1,
+        "all": 171,
+        "any": 3048,
+        "bring": 3,
+        "choices": 762,
+        "classes": 1089,
+        "closedBy": 738,
+        "direct": 776,
+        "end": 5952,
+        "endItem": 1,
+        "enterFirst": 1,
+        "excludedSpells": 3,
+        "how": 136,
+        "kind": 3017,
+        "letter": 1,
+        "level": 6175,
+        "logArea": 4537,
+        "logMap": 3813,
+        "minLevel": 6076,
+        "money": 4136,
+        "noRep": 1522,
+        "objectives": 3937,
+        "parent": 43,
+        "races": 3951,
+        "rank": 231,
+        "rep": 2614,
+        "repeatable": 906,
+        "requiredSpell": 3,
+        "rewardGate": 410,
+        "rewards": 1251,
+        "rotation": 4,
+        "seen": 4483,
+        "side": 6197,
+        "skill": 232,
+        "start": 5962,
+        "talkBefore": 2,
+        "timedObjective": 1,
+        "title": 6197,
+        "unseen": 67,
+        "xp": 4924,
+        "zone": 5960
+      }
+    },
+    "forge": {
+      "kinds": {},
+      "objectiveFields": {
+        "count": 5789,
+        "id": 5832,
+        "kind": 6114,
+        "n": 6114
+      },
+      "objectives": {
+        "event": 299,
+        "item": 4449,
+        "kill": 1022,
+        "object": 111,
+        "talk": 233
+      },
+      "quests": 6065,
+      "questsWithObjectivePoint": 0,
+      "side": {
+        "A": 2114,
+        "H": 1804,
+        "both": 2147
+      },
+      "withField": {
+        "all": 345,
+        "any": 2975,
+        "breadcrumb_all": 130,
+        "breadcrumb_any": 43,
+        "choices": 599,
+        "classes": 6063,
+        "end": 5903,
+        "level": 6044,
+        "logArea": 4631,
+        "mechanics": 2345,
+        "minLevel": 5945,
+        "money": 815,
+        "objectives": 3913,
+        "races": 6063,
+        "rep": 2485,
+        "repeatable": 927,
+        "rewards": 1272,
+        "side": 6065,
+        "start": 5827,
+        "step": 1649,
+        "title": 6051,
+        "type": 4527,
+        "xp": 4843
+      }
+    },
+    "questdb": {
+      "kinds": {},
+      "objectiveFields": {
+        "count": 5605,
+        "id": 5755,
+        "kind": 6117,
+        "point": 179
+      },
+      "objectives": {
+        "event": 362,
+        "item": 4482,
+        "kill": 976,
+        "object": 115,
+        "talk": 182
+      },
+      "quests": 6197,
+      "questsWithObjectivePoint": 164,
+      "side": {
+        "A": 2123,
+        "H": 1820,
+        "unspecified": 2254
+      },
+      "withField": {
+        "all": 148,
+        "any": 3061,
+        "classes": 1089,
+        "closedBy": 738,
+        "doneBy": 1,
+        "end": 5952,
+        "handsOver": 1408,
+        "highMask": 3951,
+        "holiday": 342,
+        "level": 6175,
+        "lowMask": 3951,
+        "minLevel": 6076,
+        "objectives": 3937,
+        "races": 3951,
+        "raisedBy": 2,
+        "side": 6197,
+        "skill": 232,
+        "start": 5962,
+        "timeLimit": 35,
+        "title": 6197,
+        "zone": 5960
+      }
+    }
+  },
+  "forge": {
+    "clientBuild": "1.60.1.71346",
+    "counts": {
+      "item": 26039,
+      "item_source": 38105,
+      "mechanic": 3290,
+      "note": 0,
+      "npc": 15310,
+      "object": 10917,
+      "quest": 6065,
+      "quest_end": 5990,
+      "quest_objective": 6114,
+      "quest_prereq": 4684,
+      "quest_reward": 6058,
+      "quest_start": 6053,
+      "spawn": 99745,
+      "step": 2345,
+      "ui_map": 59
+    },
+    "fieldRows": {
+      "item": {
+        "id": 26039,
+        "name": 26039,
+        "quest_item": 3697
+      },
+      "item_source": {
+        "chance": 26525,
+        "id": 38105,
+        "item": 38105,
+        "kind": 38105
+      },
+      "mechanic": {
+        "kind": 3290,
+        "params": 3290,
+        "quest": 3290
+      },
+      "note": {},
+      "npc": {
+        "faction_template": 10758,
+        "id": 15310,
+        "level_max": 12961,
+        "level_min": 12961,
+        "name": 15302,
+        "rank": 12036,
+        "subname": 3392
+      },
+      "object": {
+        "id": 10917,
+        "name": 10834,
+        "type": 10263
+      },
+      "quest": {
+        "classes": 6063,
+        "id": 6065,
+        "level": 6044,
+        "min_level": 5945,
+        "money_copper": 815,
+        "races": 6063,
+        "repeatable": 927,
+        "side": 6065,
+        "title": 6051,
+        "type": 4527,
+        "xp": 4843,
+        "zone_area": 4631
+      },
+      "quest_end": {
+        "id": 5990,
+        "kind": 5990,
+        "quest": 5990
+      },
+      "quest_objective": {
+        "count": 5789,
+        "kind": 6114,
+        "n": 6114,
+        "quest": 6114,
+        "target": 5832
+      },
+      "quest_prereq": {
+        "breadcrumb": 232,
+        "mode": 4684,
+        "pre": 4684,
+        "quest": 4684
+      },
+      "quest_reward": {
+        "count": 5768,
+        "id": 6058,
+        "kind": 6058,
+        "quest": 6058
+      },
+      "quest_start": {
+        "id": 6053,
+        "kind": 6053,
+        "quest": 6053
+      },
+      "spawn": {
+        "id": 99745,
+        "kind": 99745,
+        "map": 99745,
+        "n": 99745,
+        "x": 99745,
+        "y": 99745,
+        "z": 65206
+      },
+      "step": {
+        "action": 2345,
+        "count": 889,
+        "id": 2345,
+        "n": 2345,
+        "place": 99,
+        "quest": 2345,
+        "target": 1296,
+        "target_kind": 1317,
+        "text": 2345
+      },
+      "ui_map": {
+        "bottom": 59,
+        "left": 59,
+        "map": 59,
+        "right": 59,
+        "top": 59,
+        "ui_map": 59
+      }
+    },
+    "producerCommit": "5308aec7e79de87e0d6fcff13ac9e8c612c8cdbb",
+    "schemaVersion": 1,
+    "version": "2026.12.1"
+  },
+  "gaps": {
+    "installedBuild": "unknown",
+    "rawQuestFlags": "not published",
+    "serverDisableList": "not published",
+    "totalServerQuests": "unknown"
+  },
+  "indicators": {
+    "holidayFiltered": 342,
+    "missingEndInSomeSource": 291,
+    "missingStartInSomeSource": 364,
+    "noPrimaryRecord": 396,
+    "omittedFromSearch": 140,
+    "referenceOnly": 1,
+    "removedByForge": 83,
+    "seen": 4483,
+    "unresolvedEntities": 1237,
+    "unseen": 67
+  },
+  "inputAndAccounted": {
+    "codex": [
+      6197,
+      6197
+    ],
+    "forge": [
+      6065,
+      6065
+    ],
+    "item": [
+      26039,
+      26039
+    ],
+    "item_source": [
+      38105,
+      38105
+    ],
+    "journalPages": [
+      894,
+      894
+    ],
+    "mechanic": [
+      3290,
+      3290
+    ],
+    "note": [
+      0,
+      0
+    ],
+    "npc": [
+      15310,
+      15310
+    ],
+    "object": [
+      10917,
+      10917
+    ],
+    "quest_end": [
+      5990,
+      5990
+    ],
+    "quest_objective": [
+      6114,
+      6114
+    ],
+    "quest_prereq": [
+      4684,
+      4684
+    ],
+    "quest_reward": [
+      6058,
+      6058
+    ],
+    "quest_start": [
+      6053,
+      6053
+    ],
+    "questdb": [
+      6197,
+      6197
+    ],
+    "search": [
+      6057,
+      6057
+    ],
+    "spawn": [
+      99745,
+      99745
+    ],
+    "step": [
+      2345,
+      2345
+    ],
+    "ui_map": [
+      59,
+      59
+    ]
+  },
+  "instances": 35,
+  "journal": {
+    "attunementGoal": 13,
+    "attunementStep": 65,
+    "boss": 1757,
+    "chain": 640,
+    "distinctPageQuests": 820,
+    "finishNoId": 4,
+    "finishPoints": 1406,
+    "mark": 1624,
+    "outsideMap": 0,
+    "page": 894,
+    "startNoId": 4,
+    "startPoints": 1341
+  },
+  "ledgerRows": 6593,
+  "membership": {
+    "none": 396,
+    "questdb+codex": 132,
+    "questdb+codex+forge": 6065
+  },
+  "otherBuilds": {
+    "clientReference": "1.60.1.70790",
+    "itemDB": "1.60.1.70888",
+    "newQuestList": "1.60.1.70862"
+  },
+  "packCounts": {
+    "item": {
+      "codex": 22313,
+      "questdb": 3146
+    },
+    "npc": {
+      "codex": 10650,
+      "questdb": 5864
+    },
+    "object": {
+      "codex": 1517,
+      "questdb": 1231
+    },
+    "quest": {
+      "codex": 6197,
+      "questdb": 6197
+    }
+  },
+  "polestarCommit": "79cbcf04f8bce5496ad9e2faecb8aca1255f2cab",
+  "questdb": {
+    "clientBuild": null,
+    "schema": 2
+  },
+  "references": {
+    "codex.activePre": 1,
+    "codex.all": 396,
+    "codex.any": 3892,
+    "codex.closedBy": 2366,
+    "codex.parent": 43,
+    "correction.activePre": 1,
+    "correction.breadcrumbFor": 9,
+    "correction.breadcrumbs": 5,
+    "correction.doneBy": 1,
+    "correction.excl": 7,
+    "correction.next": 23,
+    "correction.pre": 182,
+    "correction.preAll": 20,
+    "correction.preAny": 272,
+    "forge.all": 589,
+    "forge.any": 3863,
+    "forge.breadcrumb_all": 177,
+    "forge.breadcrumb_any": 55,
+    "gate.preAny": 2,
+    "journal.after": 7,
+    "journal.afterAny": 49,
+    "journal.chain": 3429,
+    "journal.closedBy": 226,
+    "journal.mark": 368,
+    "mechanic.after": 2,
+    "observed.excl.gap": 3,
+    "observed.excl.stale": 2,
+    "observed.excl.trusted": 1,
+    "observed.notExcl.conflict": 2,
+    "observed.notExcl.gap": 8,
+    "observed.notExcl.stale": 37,
+    "observed.notExcl.trusted": 4,
+    "observed.notPre.conflict": 6,
+    "observed.notPre.gap": 1,
+    "observed.notPre.stale": 6,
+    "observed.notPre.trusted": 14,
+    "observed.notPreAny.conflict": 2,
+    "observed.notPreAny.stale": 9,
+    "observed.pre.conflict": 67,
+    "observed.pre.gap": 28,
+    "observed.pre.stale": 56,
+    "observed.pre.trusted": 546,
+    "observed.preAny.gap": 21,
+    "observed.preAny.stale": 237,
+    "observed.preAny.trusted": 328,
+    "questdb.all": 365,
+    "questdb.any": 3911,
+    "questdb.closedBy": 2366,
+    "questdb.doneBy": 1
+  },
+  "schema": 1,
+  "serverDisabled": "unknown",
+  "sha256": {
+    "entities.jsonl": "07ab9c20126bc85a6060082f181deb1c8cc51b321304d5ddd7ae1ce049bee9f8",
+    "master.jsonl": "3eb65a7ac0e2bc0f6bd4ed4faf8d04b3131ae16db1a8c0b7c54d2bb599e8c438"
+  },
+  "supplementary": {
+    "Polestar_Guides": {
+      "closedBy": 521,
+      "pre": 1473,
+      "preAll": 113,
+      "q": 879,
+      "quest": 3889
+    },
+    "Polestar_Guides_Alliance": {
+      "closedBy": 926,
+      "pre": 1810,
+      "preAll": 119,
+      "q": 1346,
+      "quest": 6684
+    },
+    "Polestar_Guides_Horde": {
+      "closedBy": 980,
+      "pre": 1663,
+      "preAll": 126,
+      "q": 1407,
+      "quest": 6210
+    },
+    "distinctIds": {
+      "correction": 1308,
+      "escort": 66,
+      "gateGoal": 15,
+      "gearQuest": 1230,
+      "gearSource": 1230,
+      "guide": 3961,
+      "itemRewardLink": 1884,
+      "itemSourceGate": 1,
+      "journalEdit": 58,
+      "locale": 5496,
+      "mechanicEdit": 7,
+      "newQuest": 1859,
+      "noteEdit": 21,
+      "observed": 4698,
+      "observedEscort": 24,
+      "observedQuest": 2199,
+      "observedReward": 1211,
+      "publicMechanic": 105,
+      "removedGate": 2,
+      "rewardGate": 6,
+      "search": 6057,
+      "vendorGate": 1
+    },
+    "gear": {
+      "codexDungeonOrRaid": 406,
+      "dungeonBit": 0
+    },
+    "localizedQuestIDs": {
+      "deDE": 4951,
+      "esES": 4653,
+      "esMX": 4811,
+      "frFR": 4730,
+      "koKR": 4624,
+      "ptBR": 4519,
+      "ruRU": 4811,
+      "zhCN": 4758,
+      "zhTW": 4580
+    },
+    "noPage": {
+      "class": 693,
+      "dungeon": 16,
+      "event": 316,
+      "group-elite": 283,
+      "profession": 242,
+      "pvp": 254,
+      "raid": 35,
+      "repeatable": 431,
+      "unencoded": 3107
+    },
+    "outsideByFirstMatch": {
+      "newQuest": 308,
+      "observed": 4,
+      "other": 1,
+      "removed": 83
+    },
+    "outsideCatalogs": {
+      "correction": 83,
+      "gateGoal": 2,
+      "locale": 77,
+      "newQuest": 312,
+      "observed": 9
+    },
+    "page": {
+      "class": 80,
+      "dungeon": 367,
+      "group-elite": 11,
+      "profession": 4,
+      "raid": 276,
+      "repeatable": 9,
+      "unencoded": 73
+    },
+    "recordedObjectives": {
+      "conflict": 31,
+      "gap": 358,
+      "points": 8328,
+      "stale": 71,
+      "trusted": 2265
+    }
+  },
+  "targetCatalogMatches": {
+    "codex": 8,
+    "codex+forge": 3652,
+    "forge": 181,
+    "none": 16,
+    "questdb": 1,
+    "questdb+codex": 6,
+    "questdb+codex+forge": 6980,
+    "questdb+forge": 31
+  },
+  "typedLinks": {
+    "codex.bring.item": {
+      "links": 3,
+      "withLocatedSource": 0
+    },
+    "codex.choices.item": {
+      "links": 2008,
+      "missing": 67,
+      "withLocatedSource": 49
+    },
+    "codex.end.npc": {
+      "links": 5784,
+      "withUiPoints": 5611
+    },
+    "codex.end.object": {
+      "links": 260,
+      "withUiPoints": 236
+    },
+    "codex.endItem.item": {
+      "links": 1,
+      "withLocatedSource": 0
+    },
+    "codex.journal.boss.item": {
+      "links": 1705,
+      "missing": 132,
+      "withLocatedSource": 419
+    },
+    "codex.journal.boss.npc": {
+      "links": 1742,
+      "withUiPoints": 6
+    },
+    "codex.journal.boss.object": {
+      "links": 15,
+      "missing": 2
+    },
+    "codex.journal.finish.npc": {
+      "links": 1536,
+      "withUiPoints": 1379
+    },
+    "codex.journal.finish.object": {
+      "links": 51,
+      "withUiPoints": 27
+    },
+    "codex.journal.objective.item": {
+      "links": 1979,
+      "missing": 13,
+      "withLocatedSource": 485
+    },
+    "codex.journal.objective.npc": {
+      "links": 217,
+      "withUiPoints": 113
+    },
+    "codex.journal.objective.object": {
+      "links": 25,
+      "withUiPoints": 11
+    },
+    "codex.journal.start.item": {
+      "links": 61,
+      "withLocatedSource": 7
+    },
+    "codex.journal.start.npc": {
+      "links": 1460,
+      "withUiPoints": 1305
+    },
+    "codex.journal.start.object": {
+      "links": 55,
+      "withUiPoints": 36
+    },
+    "codex.journal.startItem.item": {
+      "links": 74,
+      "withLocatedSource": 8
+    },
+    "codex.madeFrom.item": {
+      "links": 40,
+      "withLocatedSource": 27
+    },
+    "codex.objective.item": {
+      "links": 4482,
+      "missing": 39,
+      "withLocatedSource": 2210
+    },
+    "codex.objective.npc": {
+      "links": 1158,
+      "missing": 3,
+      "withUiPoints": 1051
+    },
+    "codex.objective.object": {
+      "links": 115,
+      "withUiPoints": 99
+    },
+    "codex.reagent.item": {
+      "links": 2,
+      "withLocatedSource": 0
+    },
+    "codex.reagentSource.npc": {
+      "links": 2,
+      "withUiPoints": 2
+    },
+    "codex.rewards.item": {
+      "links": 1450,
+      "missing": 76,
+      "withLocatedSource": 147
+    },
+    "codex.start.item": {
+      "links": 492,
+      "withLocatedSource": 110
+    },
+    "codex.start.npc": {
+      "links": 5415,
+      "withUiPoints": 5241
+    },
+    "codex.start.object": {
+      "links": 354,
+      "missing": 1,
+      "withUiPoints": 334
+    },
+    "codex.summon.item": {
+      "links": 20,
+      "withLocatedSource": 3
+    },
+    "codex.summonOn.npc": {
+      "links": 2,
+      "withUiPoints": 2
+    },
+    "codex.talkBefore.npc": {
+      "links": 2,
+      "withUiPoints": 2
+    },
+    "codex.use.item": {
+      "links": 30,
+      "withLocatedSource": 1
+    },
+    "forge.choices.item": {
+      "links": 1533,
+      "withLocatedSource": 12
+    },
+    "forge.end.npc": {
+      "links": 5730,
+      "withUiPoints": 5557
+    },
+    "forge.end.object": {
+      "links": 260,
+      "withUiPoints": 235
+    },
+    "forge.objective.item": {
+      "links": 4449,
+      "missing": 1,
+      "withLocatedSource": 1631
+    },
+    "forge.objective.npc": {
+      "links": 1251,
+      "missing": 15,
+      "withUiPoints": 1068
+    },
+    "forge.objective.object": {
+      "links": 111,
+      "missing": 6,
+      "withUiPoints": 89
+    },
+    "forge.rewards.item": {
+      "links": 1473,
+      "withLocatedSource": 23
+    },
+    "forge.start.item": {
+      "links": 399,
+      "withLocatedSource": 64
+    },
+    "forge.start.npc": {
+      "links": 5311,
+      "withUiPoints": 5140
+    },
+    "forge.start.object": {
+      "links": 343,
+      "withUiPoints": 322
+    },
+    "forge.step.item": {
+      "links": 610,
+      "withLocatedSource": 81
+    },
+    "forge.step.npc": {
+      "links": 605,
+      "withUiPoints": 430
+    },
+    "forge.step.object": {
+      "links": 81,
+      "withUiPoints": 64
+    },
+    "questdb.end.npc": {
+      "links": 5784,
+      "withUiPoints": 5610
+    },
+    "questdb.end.object": {
+      "links": 260,
+      "withUiPoints": 236
+    },
+    "questdb.handsOver.item": {
+      "links": 1582,
+      "missing": 1227,
+      "withLocatedSource": 174
+    },
+    "questdb.objective.item": {
+      "links": 4482,
+      "withLocatedSource": 2301
+    },
+    "questdb.objective.npc": {
+      "links": 1158,
+      "withUiPoints": 1053
+    },
+    "questdb.objective.object": {
+      "links": 115,
+      "withUiPoints": 99
+    },
+    "questdb.raisedBy.npc": {
+      "links": 5,
+      "withUiPoints": 5
+    },
+    "questdb.start.item": {
+      "links": 492,
+      "withLocatedSource": 120
+    },
+    "questdb.start.npc": {
+      "links": 5415,
+      "withUiPoints": 5240
+    },
+    "questdb.start.object": {
+      "links": 354,
+      "withUiPoints": 334
+    }
+  },
+  "unresolvedQuestReferences": {
+    "codex.any": 1
+  },
+  "zipSha256": "b0e25a8f6e8e354f6c16d5fda062148c34aa00df2f7819ff516dd3918150762b"
+}
