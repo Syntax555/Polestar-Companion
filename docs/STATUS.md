@@ -1,9 +1,10 @@
-# Polestar Completionist • Phase 06
+# Polestar Completionist • Phase 07
 
-**Phase 06 passed for offline data decisions.** The [register](research/gaps.md) covers 175 fields and review questions. Keep 135 as attributed evidence, defer 37 and omit three unreliable shortcuts. No external ForeverDB importer, API requests, subscription or redistributed records. The [requirements register](REQUIREMENTS.md) tracks 87 obligations, 52 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 07 passed for offline contracts and provenance.** The [data model](decisions/003-logical-model.md) compares typed fields, preserves evidence and retains unknowns. The [manifest](model-v1.json) describes 22 record types and 38 fields across 11 subject types. The [requirements register](REQUIREMENTS.md) tracks 93 obligations, 58 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 07](phases/07.md) retained 396 unresolved quests and 16 typed targets. Observed order cannot become a prerequisite. Eight optional goals and one revised hand-in remain proposals. No runtime database or live state was added.
 - [Phase 06](phases/06.md) traced four residual sightings and 16 globally missing typed targets. Server policy needs authoritative evidence. A session flag, NYI marker or removed row cannot settle it. Keep newer corrections separate from the published build.
 - [Phase 05](phases/05.md) found 6,065 IDs in all three catalogs, 132 in both addon catalogs alone and 396 without any primary record. Preserve 83 explicit removals, 140 search omissions and unresolved references. Neither live availability nor the upstream server disable list is known.
 - The [coverage report](inventory-coverage.json) separates Codex build 70888, Forge build 71346 and the client API reference. Gear flags miss dungeon associations. Query page membership and chains separately.
@@ -59,4 +60,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B -m tools.gaps generated/phase05` verified 175 decisions and both ledger hashes. Among 6,197 primary IDs, 235 lack an encoded starter everywhere, 245 lack an ender and 2,237 lack an objective list. These categories overlap.
 - `python3 -B tools/addon.py check` passed 42 Python tests, syntax and lint on 13 Lua files and all offline Lua fixtures. See the [phase report](phases/06.md) for additional replays, hashes and limits.
 
-Phase 07 can begin on independent offline work that preserves unknowns. Keep the denominator, build, [live checks](integration.md) and [distribution rights](LICENSING.md) open. No planner, publication or deployment in this phase.
+[Phase 07](phases/07.md) added tools/model.py, tests/{test_model,verify_model}.py, docs/model-v1.json, docs/decisions/003-logical-model.md and docs/phases/07.md. Updated tests/test_contract.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS}.md. Addon and Polestar unchanged.
+
+- `python3 -B -m tools.model | cmp - docs/model-v1.json` matched the manifest. `python3 -B tools/addon.py check` passed 53 Python tests, syntax and lint on 13 Lua files and all offline Lua fixtures.
+- `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_model.py ../scratch generated/phase05` verified selected fields across 6,593 IDs, 18,348 objective records, 2,811 UI points and nine proposals. See the [complete checks and limitations](phases/07.md).
+
+Phase 08 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md) and [distribution rights](LICENSING.md) open. No planner, publication or deployment in this phase.

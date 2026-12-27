@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 06** records [which quest data to use and where evidence is missing](docs/research/gaps.md). The addon needs no ForeverDB subscription or key. The two-step integration test remains available. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 07** adds an offline [data model](docs/decisions/003-logical-model.md) for comparing quest facts and tracing them to their sources. The addon needs no ForeverDB subscription or key. The two-step integration test remains available. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
 
 ## Try the companion
 
@@ -23,6 +23,12 @@ Commands use German on deDE and English otherwise. The companion stores no playe
 The [Phase 05 audit](docs/phases/05.md) accounts for 6,593 IDs in the pinned Polestar evidence. Of these, 396 have no primary quest record. The [reproduction guide](docs/research/inventory.md) explains how to generate and verify the local master ledger, inspect disagreements and trace missing fields. No database ships in the addon. Server availability and character completion totals remain unknown.
 
 The [Phase 06 register](docs/research/gaps.md) covers 175 fields and review questions. Run `python3 -B -m tools.gaps` to validate it against the [coverage report](docs/inventory-coverage.json). With the local ledgers available, `python3 -B -m tools.gaps generated/phase05` also verifies the missing records and the scope of the documentation review. Both commands work offline.
+
+## Logical data model
+
+The [version 1 field manifest](docs/model-v1.json) describes typed Polestar references, objectives, requirement groups, travel, supply and scoped availability. Each claim retains its source, build, confidence and evidence. Observed order stays separate from requirements. A proposed correction never replaces the original.
+
+Run `python3 -B -m tools.model` to print the manifest. The [Phase 07 report](docs/phases/07.md) includes tests and an optional replay against the pinned inventory. No database or player data is required for the standard checks.
 
 ## Development
 
