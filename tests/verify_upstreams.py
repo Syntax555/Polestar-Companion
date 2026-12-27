@@ -9,17 +9,13 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.catalogs import ARCHIVE, RELEASE, require
+
 NEXT = "9f56f01aac0498f838c356a80ffac883a151de69"
-RELEASE = "79cbcf04f8bce5496ad9e2faecb8aca1255f2cab"
-ARCHIVE = "b0e25a8f6e8e354f6c16d5fda062148c34aa00df2f7819ff516dd3918150762b"
 EXPORT = "7eddf516c84021f5904723960075f0f184c70751c009e3ae8962c208518a15f2"
 MODULES = ("Core/API", "Core/Guides", "Lookup/Guide", "Core/Engine", "Nav/Journey",
            "Quests/QuestDB", "Lookup/Codex")
-
-
-def require(ok, label):
-    if not ok:
-        raise ValueError(label)
 
 
 def records(text):

@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 04** adds a two-step integration test. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 05** adds an offline [quest inventory](docs/research/inventory.md) and [field coverage report](docs/inventory-coverage.json). The two-step integration test remains available. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
 
 ## Try the companion
 
@@ -17,6 +17,10 @@ A standalone WoW Forever companion for players who want to preserve quest opport
 | `/pcspike back` | Return to your previously observed guide while the test is active and navigation is idle. |
 
 Commands use German on deDE and English otherwise. The companion stores no player data and does not automate gameplay. The separate [diagnostic probe](docs/probe.md) stays outside the package.
+
+## Quest data inventory
+
+The [Phase 05 audit](docs/phases/05.md) accounts for 6,593 IDs in the pinned Polestar evidence. Of these, 396 have no primary quest record. The [reproduction guide](docs/research/inventory.md) explains how to generate and verify the local master ledger, inspect disagreements and trace missing fields. No database ships in the addon. Server availability and character completion totals remain unknown.
 
 ## Development
 

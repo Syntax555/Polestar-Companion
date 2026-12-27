@@ -1,13 +1,13 @@
 # Capability matrix and provenance
 
-**Phase 04** • [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 05** • [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
 | D01–D09, W01–W07 | Project workflow | REUSE | Contract and reporting forms established in [Phase 00](phases/00.md). |
 | R01, S01, I03 | Compatibility | ADAPT | [Two Polestar pins](research/release.md) share a version but disagree on snapshot and pack support. Check each callable. |
 | R02, P03–P09 | Free Mode | ADAPT | [Log-driven planner](research/quest-data.md) offers grouping and replan patterns. Its hint filters omit grey and unseen quests. Keep the existing tab intact. |
-| R02, P04–P09, I01 | QuestDB and Codex | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. Keep missing references and disagreements explicit. |
+| R02, P04–P09, I01 | Direct runtime use of QuestDB and Codex internals | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. Keep missing references and disagreements explicit. |
 | R02, I08 | Forge | ADAPT | [Build and validation stages](research/quest-data.md) demonstrate provenance and gate checks. No compiler requirement for dynamic guides. |
 | R03, I03 | RegisterPack | REUSE | [Separate pack contract](research/polestar-api.md) only if a compiled pack is needed. Skip for dynamic Lookup. |
 | R03, P11, I01 | RegisterGuide and Lookup | EXTEND | [Register a new planner kind](research/polestar-api.md) and submit a fresh guide. No core modification. |
@@ -43,6 +43,12 @@
 | T04, I01 | Test navigation | REUSE | [Public Nav v1](research/polestar-api.md) estimates an explicit point and sets a target only when idle. Cancellation requires matching ownership. |
 | T05, R02 | Return and Free Mode isolation | IMPLEMENT | [Session return point](phases/04.md) from GUIDE_CHANGED. Refuse active Lookup origins, preserve the separate Free tab. No persistence or private runtime calls. |
 | T06, S01–S02 | Live integration | BLOCKED | [Checklist](integration.md) supplied. Engine replay under stubs cannot certify client behavior. |
+| Q01, I01 | Forge publication | REUSE | [Polestar's checked-in JSONL](research/inventory.md) has 15 tables, field schemas and manifest hashes. Keep build 71346 separate from Codex 70888 and client reference 70790. |
+| Q02, P04 | Quest set union | IMPLEMENT | [6,593 IDs](phases/05.md) preserve 396 without primary rows, including explicit removals and unresolved links. No observed ID discarded. |
+| Q03, Q04 | Catalog readers | ADAPT | [Offline decoders](research/inventory.md) preserve source counts, typed endpoints, goal modifiers, gate direction, high masks and unencoded values. No runtime registration. |
+| Q05, P11 | Position and instance evidence | ADAPT | Match ToUiMap geometry, preserve unmatched points and compare all journal pages, marks, attunement steps and gear flags separately. |
+| Q06, W07 | Regression and accounting checks | EXTEND | Share release pins with Phase 01, compare [coverage](inventory-coverage.json), verify counts and independently reconstruct the output ID set. |
+| Q04, P04, S02 | Server disable list, full raw flags and character availability | BLOCKED | No complete upstream cache or live client. Record corrections and hidden entries with unknown server state. No new supplement or runtime dependency. |
 
 ## Immutable source references
 
