@@ -1,14 +1,22 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. The project is in **Phase 03**. This development build checks the client and optional Polestar interfaces. Quest tracking, planning and route guidance are future work.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 04** adds a two-step integration test. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
 
-## Try the scaffold
+## Try the companion
 
-1. Build the [development ZIP](#development) and close the client. Extract `dist/PolestarCompletionist.zip` into your installation's `Interface/AddOns` directory. The folder `PolestarCompletionist` should contain the two TOCs directly.
-2. Enable the addon and enter `/pcstatus` after login. The command reports whether the client matches the reference build and whether the guide and travel estimate APIs are present. It uses German on deDE and English otherwise.
-3. Polestar is optional. The command never opens a guide, changes a target or writes player data. If a check fails, the other results remain available. Disable the addon and remove only its folder to uninstall.
+1. Build the [development ZIP](#development) and close the client. Extract `dist/PolestarCompletionist.zip` into `Interface/AddOns`. Both TOCs should sit directly inside `PolestarCompletionist`.
+2. Run `/pcstatus` after login. Status works without Polestar. The test requires the [reference client](docs/research/forever-api.md) 1.60.1 build 70790, interface 16001, plus Polestar guide and navigation API v1. Live compatibility remains unverified.
+3. Use a test character. Select an ordinary pack guide with no navigation target. Polestar can persist guide ticks and tab choices. See the [live checklist](docs/integration.md) for setup, limits and recovery.
 
-The [reference export](docs/research/forever-api.md) reports version 1.60.1, build 70790 and interface 16001. A live installation has yet to be verified. Do not override a client incompatibility warning. The separate [diagnostic probe](docs/probe.md) can collect evidence and is excluded from this package.
+| Command | Expected result |
+|---|---|
+| `/pcspike open` | Open the test guide from a known normal guide. Active Lookup guides including Free Mode are protected. |
+| `/pcspike update` | After you check task one, update the second task to revision 2 in place. |
+| `/pcspike nav <uiMapID> <x> <y>` | Request an estimate, then a test target if navigation is idle. Use fractions from 0 to 1. |
+| `/pcspike cancel` | Clear only the target set by this test. |
+| `/pcspike back` | Return to your previously observed guide while the test is active and navigation is idle. |
+
+Commands use German on deDE and English otherwise. The companion stores no player data and does not automate gameplay. The separate [diagnostic probe](docs/probe.md) stays outside the package.
 
 ## Development
 
@@ -18,9 +26,9 @@ From the repository root, use Python 3.12+, Git, Lua 5.1 (`lua5.1` and `luac5.1`
 python3 -B tools/addon.py check
 ```
 
-This is the local and CI entry point. It runs lint, syntax checks, Python tests and the probe simulation, builds the ZIP, then loads each packaged TOC under simulated client conditions. Tests use disposable directories. The optional [source replay](docs/phases/01.md) and [client matrix comparison](docs/phases/02.md) require the separately pinned inputs.
+This is the local and CI entry point. It runs lint, syntax checks, Python tests and the probe simulation, builds the ZIP, then loads each packaged TOC under simulated client conditions. Tests use disposable directories. To replay the packaged addon against both real Polestar engines under their WoW stubs, see the [pinned integration replay](docs/phases/04.md). The optional [source replay](docs/phases/01.md) and [client matrix comparison](docs/phases/02.md) require the separately pinned inputs.
 
 - `python3 -B tools/addon.py build` rebuilds only the ZIP. Fixed file order, timestamps, permissions and uncompressed bytes make identical sources reproducible.
 - `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` builds the same package in memory and installs it into a new directory. Supply the actual existing AddOns directory with the client closed. The command refuses an existing installation. Move any prior copy aside yourself. No game path is discovered or recorded.
 
-See [current status](docs/STATUS.md), [architecture](docs/decisions/002-scaffold.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 03 evidence](docs/phases/03.md). This repository has no automatic publishing or live-client deployment.
+See [current status](docs/STATUS.md), [architecture](docs/decisions/002-scaffold.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.

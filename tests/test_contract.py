@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 EXPECTED = {f"{group}{n:02}" for group, count in
-            dict(P=15, I=12, S=5, W=7, D=9, R=7, C=6, A=8).items() for n in range(1, count+1)}
+            dict(P=15, I=12, S=5, W=7, D=9, R=7, C=6, A=8, T=6).items() for n in range(1, count+1)}
 TABLE = Path("docs/REQUIREMENTS.md").read_text().splitlines()
 
 
@@ -28,7 +28,7 @@ class Contract(unittest.TestCase):
     def test_gate(self):
         results = validate(TABLE)
         self.assertEqual({k for k, v in results.items() if v == "VERIFIED"},
-                         {k for k in EXPECTED if k.startswith(("D", "R", "C", "A"))
+                         {k for k in EXPECTED if k.startswith(("D", "R", "C", "A", "T"))
                           or k in {"S03", "I08"}})
 
     def test_invalid_rows(self):

@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 03** • The [standalone scaffold](decisions/002-scaffold.md) checks two optional Polestar surfaces. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md). Future features remain separate from the current status command.
+**Phase 04** • [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | R03, I03 | RegisterPack | REUSE | [Separate pack contract](research/polestar-api.md) only if a compiled pack is needed. Skip for dynamic Lookup. |
 | R03, P11, I01 | RegisterGuide and Lookup | EXTEND | [Register a new planner kind](research/polestar-api.md) and submit a fresh guide. No core modification. |
 | R03, I03 | Guides and Pins.OnWorldClick | BLOCKED | [Internal tables and filters](research/polestar-api.md) lack public stability. Exclude from runtime dependencies. |
-| R03, P15 | Engine and API.ReplaceSteps | REUSE | [SetGuide and public refresh](research/polestar-api.md) only. Reject invalid inputs and defer busy requests. Advisory notes avoid action goals. |
+| R03, P15 | Engine and API.ReplaceSteps | REUSE | [SetGuide and public refresh](research/polestar-api.md) only. Reject invalid inputs and defer busy requests. Manual test tasks provide checkmarks. Notes provide instructions only. |
 | R04, P03, P12 | Travel | REUSE | [Nav API v1](research/polestar-api.md) estimates and owner-scoped targets. Preserve other owners and unknown costs. |
 | R04, I11–I12 | Scheduler | ADAPT | [Public messages](research/polestar-api.md) and native timers. Coalesce locally and bound work. No public engine queue verified. |
 | R04, I10 | UI | REUSE | [Guide window](research/polestar-api.md) for playback. Supply localized companion text and separately retain unresolved work. |
@@ -37,6 +37,12 @@
 | C04, I11–I12 | Timing and profiling | REUSE | [Native callbacks and clocks](research/forever-behavior.md) are candidates. Budget, units and callback delivery require live evidence. |
 | C05, C06 | Compatibility evidence | IMPLEMENT | [Optional standalone probe](probe.md) records bounded observations without player records. Its mock results validate only probe behavior. |
 | C06, S02 | Live compatibility sign-off | BLOCKED | No target client capture. Keep mismatches and missing observations explicit. |
+| T01, I03 | Load and detect | ADAPT | [Optional host](phases/04.md), safe absence, API checks and a session listener for observed guide IDs. |
+| T02, R03 | Publish one chapter | EXTEND | [Lookup v1](research/polestar-api.md) builds our registered test guide. No direct registry writes. |
+| T03, R04 | Retain progress | REUSE | [Real ReplaceSteps replay](phases/04.md) keeps the first manual tick and second live step on both pins. One deferred busy retry. |
+| T04, I01 | Test navigation | REUSE | [Public Nav v1](research/polestar-api.md) estimates an explicit point and sets a target only when idle. Cancellation requires matching ownership. |
+| T05, R02 | Return and Free Mode isolation | IMPLEMENT | [Session return point](phases/04.md) from GUIDE_CHANGED. Refuse active Lookup origins, preserve the separate Free tab. No persistence or private runtime calls. |
+| T06, S01–S02 | Live integration | BLOCKED | [Checklist](integration.md) supplied. Engine replay under stubs cannot certify client behavior. |
 
 ## Immutable source references
 
