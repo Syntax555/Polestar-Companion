@@ -1,0 +1,19 @@
+# License review and exclusions
+
+**Phase 03 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+
+| Material | Basis and disposition |
+|---|---|
+| PolestarCompletionist | Original Adapters.lua, Status.lua and the two TOCs. These four files comprise the entire development ZIP. No media or external libraries. |
+| [Polestar release and development](research/release.md) | GPL-3.0-only code with scoped exceptions and distinct third-party data terms. Public compatibility checks only. The compiler exception does not clear a database, guide text or copied Lua. See [field-level caveats](research/quest-data.md). |
+| [Atraeau 3ac3338](research/forever-tooling.md) | No root redistribution grant confirmed. Development evidence only. No upstream scripts, exports, declarations or globals in the artifact. |
+| [BigWigs e45e037](https://github.com/BigWigsMods/packager/blob/e45e037683fa92761a836be9f35833248e813c16/release.sh#L5-L28) | Unlicense dedication for release.sh. Inspected for compatibility. No script copied or run. |
+| [Other source pins](CAPABILITIES.md) | Magic Magnat and Every Quest are references. QuestieDB would need a documented field gap and rights review. ForeverDB remains blocked. No paid services. |
+| [actions/checkout v7.0.1](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE) | MIT, pinned for CI. Python, Lua and Luacheck are development tools. None ships with the addon. |
+
+## Review before adding material
+
+1. Record the exact source, revision or digest, path, purpose, field scope, transformation, license and required notices. Check for a supported upstream equivalent before approving any supplement.
+2. Settle conflicting terms and confirm authority to distribute. Unknown rights block inclusion. Review the package allowlist in `tools/addon.py` and independent archive expectation in `tests/test_addon.py` together. Preserve required notices.
+3. Keep credentials, private captures, local exports and game directories outside the source tree. `.gitignore` excludes common paths. It cannot protect tracked files or secrets embedded in code. Inspect staged content and the final ZIP. The build rejects extra files in the addon directory.
+4. Check live loader behavior, both locales, performance and applicable platform rules before a release. This workflow has no upload step or deployment credentials.

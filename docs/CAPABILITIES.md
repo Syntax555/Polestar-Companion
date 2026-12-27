@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phases 01–02** — keep the quest ledger independent and use Polestar for player-selected advisory guides. See [decision 001](decisions/001-integration.md), [traceability](REQUIREMENTS.md) and [upstream research](phases/01.md) and [client audit](phases/02.md). Dispositions describe what the evidence supports for future work. No production code or upstream database is included.
+**Phase 03** • The [standalone scaffold](decisions/002-scaffold.md) checks two optional Polestar surfaces. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md). Future features remain separate from the current status command.
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -23,7 +23,14 @@
 | R06, I04–I06 | QuestieDB | OPTIONAL SUPPLEMENT | [Contracts and rights](research/quest-data.md) differ across pins. Direct reuse and redistribution remain blocked pending a justified gap and clearance. |
 | S05, I05 | ForeverDB | BLOCKED | No qualifying field has exhausted suitable alternatives. No service access. |
 | R07, P04, P10, P15 | Coverage and loss policy | IMPLEMENT | [Existing warning filters](research/character-auction.md) suppress some irreversible losses. [Separate ledger and warnings](decisions/001-integration.md) remain necessary. |
-| I07–I09, S04 | Offline packaging | ADAPT | BigWigs release.sh:257 and README.md:362 document -d to skip upload. Target compatibility untested. No tooling decision. |
+| A01, I08, S04 | Upstream build patterns | ADAPT | [Decision 002](decisions/002-scaffold.md) records BigWigs Forever recognition, Atraeau TOC checks and Forge limits. No external build stack selected. |
+| A02, I03, I10 | Standalone status | IMPLEMENT | [Read-only adapters](decisions/002-scaffold.md) check the reference build and public APIs independently. Both TOCs and locales tested in mocks. |
+| A03, I01, P04 | Logical model and supplemental indexes | IMPLEMENT | [Field, edge and manifest contracts](decisions/002-scaffold.md) preserve conflicts and dangling IDs. Generation waits for an approved gap. |
+| A04, I11–I12, P10 | Ledger, planner, scheduler and UI | IMPLEMENT | [Runtime contracts](decisions/002-scaffold.md) define priorities, bounded invalidation and deferred states. Design only. |
+| A05, I07, I09 | Packaging and local deploy | IMPLEMENT | [One ZIP workflow](../README.md) with an exact file list and fresh-directory deployment. No uploads or game installation tested. |
+| A06, W03 | Lint, fixtures and regression tests | EXTEND | [Source and packaged tests](phases/03.md) add Lua 5.1 checks and disposable filesystem fixtures to the Python suite. |
+| A07, W03 | CI | REUSE | [Local check command](../README.md) shared with the read-only workflow. No secrets or release job. |
+| A08, I06–I07 | License and secret exclusions | IMPLEMENT | [Rights review](LICENSING.md) and tests cover package boundaries and ignored paths. Distribution remains blocked. |
 | C01, C03, I04 | Forever reference | REUSE | [Matrix v1](research/forever-api.md) distinguishes 77 signatures, 15 inventory-only paths and three paths absent from both. The 50 event payloads are documented only. |
 | C02, S02 | Loader and environment | ADAPT | [Scaffolds and examples](research/forever-tooling.md) support interface 16001 at the pin. Test both TOC filenames. Product, Lua runtime and startup sequence remain open. |
 | C04, I02, P02–P14 | Player and world state | ADAPT | [Interpretation and live checks](research/forever-behavior.md) separate accessible state from partial logs, cached stock, unavailable prices, estimated transit and stale lockouts. |

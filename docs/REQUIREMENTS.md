@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables and C identifies Phase 02 audit deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | I05 | ForeverDB only for individual fields after alternatives fail | Reject proposed imports lacking field-specific Polestar comparison and failed suitable alternatives | PLANNED |
 | I06 | No unauthorized paid calls, subscriptions or redistribution, avoid unnecessary database copies | Audit cost approvals, licenses and field inventory against each packaged asset and build operation | PLANNED |
 | I07 | No runtime HTTP, secrets, external apps or paid dependencies | Inspect package and run offline with only supported client addons and no credentials | PLANNED |
-| I08 | Select offline tools after audit with no preset TypeScript, SQLite or Rust requirement | Review decision record for alternatives, evidence and justified prerequisites | PLANNED |
+| I08 | Select offline tools after audit with no preset TypeScript, SQLite or Rust requirement | Review [decision 002](decisions/002-scaffold.md) for alternatives, evidence and justified prerequisites | VERIFIED |
 | I09 | CurseForge-ready standalone packaging | Inspect local ZIP root, TOC, dependencies and fresh install without uploading | PLANNED |
 | I10 | enUS and deDE with numeric identifiers | Switch locales and compare ID sets and translations, reject name-based joins | PLANNED |
 | I11 | Low overhead through event-driven incremental planning | Replay idle time and a single quest change and measure zero idle rebuilds and localized invalidation | PLANNED |
@@ -65,3 +65,11 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | C04 | Identify safe reuse and unknowns across player state, travel and runtime APIs | Compare [documented calls and Polestar readers](research/forever-behavior.md) and specify missing live observations per area | VERIFIED |
 | C05 | Supply an opt-in compatibility probe | Load each TOC in tests/client_probe.lua and exercise startup, drift, missing calls, guarded values, counters, snapshots and clearing | VERIFIED |
 | C06 | Separate mock evidence from live results and stop at audit | Check the [capture protocol](probe.md), [phase report](phases/02.md) and unknown S02 state before handoff | VERIFIED |
+| A01 | Choose minimal development tools from existing evidence | Compare Forge, Atraeau, BigWigs and existing tools in [decision 002](decisions/002-scaffold.md) and run offline without an upstream checkout | VERIFIED |
+| A02 | Create an independently loadable Lua scaffold and adapter boundary | Load both packaged TOCs with and without Polestar and check version drift, missing members, enUS/deDE, fallback and no host calls | VERIFIED |
+| A03 | Define normalized evidence and generated supplemental indexes | Trace conflicting and dangling references through the [model and manifest](decisions/002-scaffold.md) and check the pinned fixtures | VERIFIED |
+| A04 | Define ledger, planner, scheduler and UI contracts | Inspect [data flow](decisions/002-scaffold.md) for revision handling, queue overflow, choice warnings, deterministic ordering and failure behavior | VERIFIED |
+| A05 | Use one deterministic package and local deployment workflow | Rebuild after metadata changes, compare ZIP and installed bytes and confirm rejection of overwrites, unsafe TOCs and links | VERIFIED |
+| A06 | Set up lint and reproducible offline tests | Run the [local check](../README.md) for all Lua files, positive, negative, unknown and regression cases from a clean tree | VERIFIED |
+| A07 | Configure CI to run the local gate | Validate the read-only pull request and main workflow with actionlint and execute its check command locally | VERIFIED |
+| A08 | Review licenses, restrict secrets and stop after the scaffold | Compare [license inventory](LICENSING.md) with ZIP entries and test exclusion of private paths and unreviewed content | VERIFIED |
