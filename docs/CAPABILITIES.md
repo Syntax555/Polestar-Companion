@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 06** • The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 07** • The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -54,6 +54,13 @@
 | G03, S02 | Resolve disputed records | BLOCKED | Keep the 31 prerequisite disputes, unknown availability and missing server facts visible. Require build-specific evidence for corrections. |
 | G04, G05, I06 | Provider evaluation | ADAPT | [Documentation, cost and notices](research/gaps.md) distinguish NYI, player observations and server policy. Conditional redistribution terms leave [clearance](LICENSING.md) open. |
 | G06, I07 | Offline independence | IMPLEMENT | Reject provider access in the register. Test the packaged TOCs without an importer, paid service or key. |
+| M01, A04 | Logical records and field vocabulary | IMPLEMENT | [Version 1](model-v1.json) describes the checked immutable records and fields. Compare deterministic output in CI. |
+| M02, Q02, Q03 | Typed Polestar references | REUSE | Read quest IDs, objective positions, actor and item namespaces, journal keys and UI maps from pinned evidence. Explicitly retain unresolved references. |
+| M03, G01 | Field provenance | EXTEND | Require source, revision, build or explicit absence, schema, rights, locator, transformation, basis and confidence. Keep scope and time for observations. |
+| M04, Q04 | Requirements and observed order | ADAPT | Preserve source-specific groups. Keep earlier observations, exclusions and breadcrumbs separate from blocking prerequisites. |
+| M05, Q05 | Coordinates and travel | ADAPT | Convert UI percentages to fractions. Check frame, map membership, finiteness and bounds. Preserve unknown cost. |
+| M06, G03 | Evidence and correction review | IMPLEMENT | [Conflict tests and replay](phases/07.md) keep contradictory groups and nine correction proposals with their original facts. |
+| M06, S02 | Apply disputed data to characters | BLOCKED | No target installation or authority to settle conflicting builds. No player ledger or eligibility decisions. |
 
 ## Immutable source references
 
