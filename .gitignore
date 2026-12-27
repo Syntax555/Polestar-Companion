@@ -1,0 +1,34 @@
+# Build and local tooling
+/dist/
+/build/
+__pycache__/
+*.py[cod]
+.venv/
+.luacheckcache
+.vscode/
+.idea/
+.DS_Store
+
+# Local installs, observations and unreviewed sources
+Interface/
+WTF/
+SavedVariables/
+PolestarCompletionistProbe.lua
+PolestarCompletionistDB.lua
+*.lua.bak
+*.zip
+/local/
+/private/
+/generated/
+/upstream/
+
+# Credentials and machine-specific settings
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.*
+secrets.*
+*.local.*

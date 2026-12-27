@@ -1,6 +1,6 @@
-# Polestar Completionist • Phase 02
+# Polestar Completionist • Phase 03
 
-**Client API audit gate passed. Live compatibility remains open.** See the [API matrix](research/forever-api.md), [opt-in probe](probe.md), [phase report](phases/02.md) and [capability decisions](CAPABILITIES.md). The [requirements register](REQUIREMENTS.md) tracks 61 obligations, 23 verified, 37 planned and one unknown target-build comparison (S02).
+**Local scaffold gate passed.** The [development build](../README.md) supports `/pcstatus` in enUS and deDE. [Decision 002](decisions/002-scaffold.md) defines the architecture and [Phase 03](phases/03.md) records the checks. The [requirements register](REQUIREMENTS.md) tracks 69 obligations, 32 verified, 36 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
@@ -12,7 +12,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The only addon in this phase is an optional development probe. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The scaffold detects optional interfaces on request. The [diagnostic probe](probe.md) stays separate. There is no quest planner or player storage yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -41,13 +41,12 @@ For authorized work on behalf of the owner, confirm the connected GitHub account
 
 Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first. The matrix takes contract clauses and produces stable IDs, checks and states. Missing IDs or methods fail the gate. The capability record ties IDs to source evidence. Record unresolved assumptions in the [decision form](decisions/TEMPLATE.md) and outcomes in a [phase report](phases/TEMPLATE.md). A missing observation cannot certify a feature.
 
-[Phase 00](phases/00.md) established the contract. [Phase 01](phases/01.md) documented upstreams. [Phase 02](phases/02.md) updated docs/{STATUS,CAPABILITIES,REQUIREMENTS}.md and tests/test_contract.py. It added docs/phases/02.md, docs/probe.md, docs/research/{forever-api,forever-tooling,forever-behavior}.md, tests/{verify_client.py,test_client.py,client_probe.lua} and the six files in tools/PolestarCompletionistProbe/.
+[Phase 00](phases/00.md) established the contract. [Phase 01](phases/01.md) documented upstreams. [Phase 02](phases/02.md) audited client APIs. [Phase 03](phases/03.md) added README.md, .gitattributes, .gitignore, .luacheckrc, .github/workflows/check.yml, tools/addon.py, the four files in addon/PolestarCompletionist/, tests/{fixtures/host.lua,scaffold.lua,test_addon.py}, docs/LICENSING.md, decision 002 and the phase report. Updated tests/test_contract.py and docs/{STATUS,CAPABILITIES,REQUIREMENTS}.md.
 
-- `python3 -B -m unittest discover -s tests -v` passed 15 tests.
-- `python3 -B tests/verify_client.py ../scratch/WoW-Addons` passed the three pinned inputs and exact matrix comparison.
-- `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_upstreams.py ../scratch` passed both Polestar probes and artifact comparisons.
-- `luac5.1 -p tools/PolestarCompletionistProbe/*.lua tests/client_probe.lua` and `lua5.1 tests/client_probe.lua` passed both manifests offline.
-- `luacheck tools/PolestarCompletionistProbe tests/client_probe.lua --no-config --std lua51 --no-max-line-length` reported zero warnings or errors.
-- `cmp AGENTS-template.md AGENTS.md`, `git diff --cached --check` and `unzip -t ../PolestarCompletionistProbe.zip` passed. The phase report includes the environment and archive commands.
+- `python3 -B tools/addon.py check` passed 22 Python tests, syntax and lint on 10 Lua files, both probe simulations and both packaged TOCs.
+- `python3 -B tools/addon.py build` and `unzip -t dist/PolestarCompletionist.zip` passed. `python3 -B tools/addon.py deploy "$trial/Interface/AddOns"` matched the ZIP and refused a repeat install. See the phase report for the disposable directory setup.
+- `../scratch/check03/actionlint .github/workflows/check.yml` passed locally.
+- `python3 -B tests/verify_client.py ../scratch/WoW-Addons` and `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_upstreams.py ../scratch` passed the pinned comparisons and isolated probes.
+- `cmp AGENTS-template.md AGENTS.md` and `git diff --cached --check` passed.
 
-The next phase may begin with independent work. Keep live integrations unverified until there is a target capture and context-specific evidence. Catalog coverage, rights and performance remain open. No deployment or release.
+The next phase may begin on independent work. The [capability matrix](CAPABILITIES.md) and [license review](LICENSING.md) document limits. Installed client behavior, catalog completeness, performance and release rights remain open. No publication or installation in a game client.
