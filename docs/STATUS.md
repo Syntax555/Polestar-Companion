@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 07
+# Polestar Completionist • Phase 08
 
-**Phase 07 passed for offline contracts and provenance.** The [data model](decisions/003-logical-model.md) compares typed fields, preserves evidence and retains unknowns. The [manifest](model-v1.json) describes 22 record types and 38 fields across 11 subject types. The [requirements register](REQUIREMENTS.md) tracks 93 obligations, 58 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 08 passed its offline and simulated checks.** The [dependency graph](decisions/004-dependency-graph.md) uses [schema v2](model-v2.json) for eligibility and risk checks. The development addon offers `/pcchoice <ID> [ID]` in English and German. The [requirements register](REQUIREMENTS.md) tracks 100 obligations, 65 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 08](phases/08.md) distinguishes 1,014 reciprocal pairs from 338 one-way closures. Taking 287 may close 282. The converse is absent. A single-ID check cannot see every outgoing closure. Use a pair to compare both directions. Keep 13 additional breadcrumb risks in the offline graph.
+- The private 0.5.1 Codex reader is isolated in Choices.lua. It needs matching loaded data, reads at most 13 records on request and declines on incompatibility. No automatic warnings, gameplay interception or live guarantee.
 - [Phase 07](phases/07.md) retained 396 unresolved quests and 16 typed targets. Observed order cannot become a prerequisite. Eight optional goals and one revised hand-in remain proposals. No runtime database or live state was added.
 - [Phase 06](phases/06.md) traced four residual sightings and 16 globally missing typed targets. Server policy needs authoritative evidence. A session flag, NYI marker or removed row cannot settle it. Keep newer corrections separate from the published build.
 - [Phase 05](phases/05.md) found 6,065 IDs in all three catalogs, 132 in both addon catalogs alone and 396 without any primary record. Preserve 83 explicit removals, 140 search omissions and unresolved references. Neither live availability nor the upstream server disable list is known.
@@ -65,4 +67,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B -m tools.model | cmp - docs/model-v1.json` matched the manifest. `python3 -B tools/addon.py check` passed 53 Python tests, syntax and lint on 13 Lua files and all offline Lua fixtures.
 - `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_model.py ../scratch generated/phase05` verified selected fields across 6,593 IDs, 18,348 objective records, 2,811 UI points and nine proposals. See the [complete checks and limitations](phases/07.md).
 
-Phase 08 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md) and [distribution rights](LICENSING.md) open. No planner, publication or deployment in this phase.
+[Phase 08](phases/08.md) added tools/{graph,graph_audit,cycles}.py, tests/{test_graph,test_cycles,verify_choices}.py, tests/choices.lua, addon/PolestarCompletionist/Choices.lua, docs/model-v2.json, docs/decisions/004-dependency-graph.md and docs/phases/08.md. Updated both TOCs, tools/{model,addon}.py, tests/{test_model,test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `python3 -B -m tools.graph_audit generated/phase05 --quest 555` retained all 6,593 IDs and 18,025 primary-source links. No structural cycles were found in the unambiguous positive groups. Indexed changes matched full reevaluation.
+- `python3 -B tests/verify_choices.py ../scratch/Polestar-0.5.1.zip` matched the independently decoded expectations for all 6,197 Codex records under both manifests and both simulated host languages.
+- `python3 -B tools/addon.py check` passed 78 Python tests, syntax and lint on 15 Lua files, and all packaged fixtures. See the [complete checks and limitations](phases/08.md).
+
+Phase 09 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md), server-specific loss rules and [distribution rights](LICENSING.md) open. No planner, publication or live deployment in this phase.

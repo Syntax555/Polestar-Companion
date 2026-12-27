@@ -9,6 +9,12 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Read-only choice checks
+
+- [ ] With Polestar disabled or its Codex unavailable, enter `/pcchoice 555`. Expect an unknown result. Confirm the command loads no packs and leaves the guide, navigation and quest log alone.
+- [ ] Once Polestar 0.5.1 has loaded its matching Codex and resolved the language, compare `/pcchoice 555` and `/pcchoice 7321 555`. Expect a possible mutual exclusion. Try `/pcchoice 287 282` and expect a warning for 282 in one direction only. `/pcchoice 533 535` should flag the active parent window. No quest acceptance or hand-in is needed.
+- [ ] On enUS and deDE check the warning and unknown messages, including `/pcchoice 2955`. Check repeated requests, frame cost and memory separately. Record unavailable cases. These checks cover what the reader displays. Actual server consequences remain unknown.
+
 ## One session
 
 1. **Establish a return point.** Choose an ordinary guide from a pack in Polestar. Use a step without a navigation target. If a target is active the spike deliberately refuses guide changes, even for an ownerless pin. Finish existing navigation first. Keep other tabs open.

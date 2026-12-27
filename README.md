@@ -1,12 +1,20 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 07** adds an offline [data model](docs/decisions/003-logical-model.md) for comparing quest facts and tracing them to their sources. The addon needs no ForeverDB subscription or key. The two-step integration test remains available. The development addon can register a guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. Quest tracking and planning remain future work.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 08** adds an on-demand quest choice check and an [offline dependency graph](docs/decisions/004-dependency-graph.md). The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
 1. Build the [development ZIP](#development) and close the client. Extract `dist/PolestarCompletionist.zip` into `Interface/AddOns`. Both TOCs should sit directly inside `PolestarCompletionist`.
-2. Run `/pcstatus` after login. Status works without Polestar. The test requires the [reference client](docs/research/forever-api.md) 1.60.1 build 70790, interface 16001, plus Polestar guide and navigation API v1. Live compatibility remains unverified.
-3. Use a test character. Select an ordinary pack guide with no navigation target. Polestar can persist guide ticks and tab choices. See the [live checklist](docs/integration.md) for setup, limits and recovery.
+2. Run `/pcstatus` after login. Status works without Polestar. Live compatibility remains unverified.
+3. Before accepting a quest, try `/pcchoice 555` to see whether another quest could close it. Use `/pcchoice 287 282` to check both directions for a specific pair. In the reviewed Codex, 555 and 7321 exclude each other. Taking 287 may close 282, with no reverse closure listed.
+
+**Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
+
+**Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Optional guide test
+
+The test requires the [reference client](docs/research/forever-api.md) 1.60.1 build 70790, interface 16001, plus Polestar guide and navigation API v1. Use a test character. Select an ordinary pack guide with no navigation target. Polestar can persist guide ticks and tab choices. See the [live checklist](docs/integration.md) for setup, limits and recovery.
 
 | Command | Expected result |
 |---|---|
@@ -24,11 +32,11 @@ The [Phase 05 audit](docs/phases/05.md) accounts for 6,593 IDs in the pinned Pol
 
 The [Phase 06 register](docs/research/gaps.md) covers 175 fields and review questions. Run `python3 -B -m tools.gaps` to validate it against the [coverage report](docs/inventory-coverage.json). With the local ledgers available, `python3 -B -m tools.gaps generated/phase05` also verifies the missing records and the scope of the documentation review. Both commands work offline.
 
-## Logical data model
+## Dependency graph and logical model
 
-The [version 1 field manifest](docs/model-v1.json) describes typed Polestar references, objectives, requirement groups, travel, supply and scoped availability. Each claim retains its source, build, confidence and evidence. Observed order stays separate from requirements. A proposed correction never replaces the original.
+The [version 2 field manifest](docs/model-v2.json) describes typed Polestar references, objectives, requirement groups, travel, supply and scoped availability. Each claim retains its source, build, confidence and evidence. Observed order stays separate from requirements. A proposed correction never replaces the original.
 
-Run `python3 -B -m tools.model` to print the manifest. The [Phase 07 report](docs/phases/07.md) includes tests and an optional replay against the pinned inventory. No database or player data is required for the standard checks.
+Run `python3 -B -m tools.model` to print the manifest. The [Phase 07 report](docs/phases/07.md) covers the original evidence contracts. With the local Phase 05 ledger, `python3 -B -m tools.graph_audit generated/phase05 --quest 555` verifies relationship counts and previews risks for the supplied ID. It assumes no character state. The [Phase 08 report](docs/phases/08.md) includes the optional replay against the actual 0.5.1 reader. No database or player data is required for standard checks.
 
 ## Development
 

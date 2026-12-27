@@ -9,7 +9,7 @@ from typing import Annotated, Literal, get_args, get_origin
 
 from .catalogs import positive, require
 
-VERSION = 1
+VERSION = 2
 ID = Annotated[int, "positive"]
 Count = Annotated[int, "nonnegative"]
 Fraction = Annotated[float, "fraction"]
@@ -137,7 +137,7 @@ class Supply(Record):
 class Requirement(Record):
     quest: Quest
     predicate: Literal["all", "any", "activePre", "parent", "closedBy", "doneBy",
-                       "breadcrumb_all", "breadcrumb_any"]
+                       "breadcrumb_all", "breadcrumb_any", "notActive", "notCompleted"]
     group: ID = 1
 
 
@@ -189,8 +189,8 @@ class Goal(Record):
 @dataclass(frozen=True, slots=True)
 class Gate(Record):
     quest: Quest
-    kind: Literal["skill", "reputation", "requiredSpell", "excludedSpell", "holiday"]
-    id: ID  # native skill line, faction, spell or holiday ID, scoped by kind
+    kind: Literal["skill", "reputation", "requiredSpell", "excludedSpell", "holiday", "world"]
+    id: ID  # native skill line, faction, spell, holiday or world state ID, scoped by kind
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,7 +240,8 @@ class Scope(Record):
 # An unencoded group is Unknown, never an empty set or a negative assertion.
 FIELDS = {
     Quest: {"start": tuple[Actor | Item, ...], "end": tuple[Actor, ...],
-            "level": int, "minLevel": ID, "races": Count, "classes": Count,
+            "level": int, "minLevel": ID, "maxLevel": ID, "zone": UiMap,
+            "races": Count, "classes": Count,
             "side": Literal["A", "H", "both", "unspecified"], "repeatable": bool,
             "timeLimit": ID, "instances": tuple[Instance, ...]},
     Objective: {"goal": Goal, "count": ID, "point": Location, "optional": bool},
@@ -249,7 +250,7 @@ FIELDS = {
     Supply: {"count": Count, "unitCopper": Count, "available": bool},
     Instance: {"entrance": Location, "pages": tuple[Quest, ...], "chain": tuple[Quest, ...]},
     Requirement: {"members": tuple[Quest, ...]},
-    Gate: {"minimum": int, "maximum": int, "required": bool},
+    Gate: {"minimum": int, "maximum": int, "points": Count, "required": bool},
     ObservedOrder: {"observed": bool},
     Travel: {"seconds": Seconds, "available": bool},
     Availability: {"eligibleNow": bool, "lifetimePotential": bool, "exclusive": bool,
@@ -259,7 +260,7 @@ FIELDS = {
 
 Reference = Quest | Actor | Item | Instance | UiMap | Objective | Gate
 Subject = Quest | Objective | Actor | Item | Supply | Instance | Requirement | Gate | ObservedOrder | Travel | Availability
-Value = bool | int | float | str | Goal | Location | Instance | tuple | Unknown
+Value = bool | int | float | str | Goal | Location | Instance | UiMap | tuple | Unknown
 
 
 def _wire(value):
@@ -310,7 +311,8 @@ class Fact(Record):
             require(self.scope.kind != "catalog", "stock needs player scope")
         if isinstance(subject, Gate):
             threshold = subject.kind in ("skill", "reputation")
-            require(threshold == (field in ("minimum", "maximum")), "wrong gate field")
+            require(threshold == (field != "required"), "wrong gate field")
+            require(field != "points" or subject.kind == "reputation", "unexpected reputation points")
         if isinstance(value, Unknown):
             return
         _check(value, spec, f"invalid {type(subject).__name__}.{field}")
@@ -324,6 +326,8 @@ class Fact(Record):
             require(value is True, "order requires an observation")
         if isinstance(subject, Gate) and subject.kind == "skill":
             require(value >= 0, "negative rank")
+        if isinstance(subject, Gate) and subject.kind == "reputation" and field != "points":
+            require(1 <= value <= 8, "invalid standing")
         if field == "level":
             require(value == -1 or value > 0, "invalid nominal level")
 

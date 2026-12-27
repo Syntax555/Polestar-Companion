@@ -1,0 +1,137 @@
+-- Explicit advisory only. No login work, event subscriptions or character state.
+local enabled = true -- Build-time switch for the private 0.5.1 reader.
+local messages = {
+    enUS = {
+        usage = "Use /pcchoice <ID> [ID] with one or two different quest IDs.",
+        unknown = "Choice unknown. Quest data missing or incompatible. This check needs the Polestar 0.5.1 Codex and language data ready.",
+        mutual = "Quest %d may be mutually exclusive with %s. Choose before accepting.",
+        incoming = "Quest %d may close if you accept any of these quests — %s. No reverse closure listed.",
+        held = "Check quest %d before turning in %d. The Codex lists %d as required in your log.",
+        none = "No matching choice or active quest requirement found.",
+        single = "Other risks unknown. To see what %d might close, compare it with another quest using /pcchoice %d <ID>.",
+        pair = "Other risks unknown.",
+    },
+    deDE = {
+        usage = "Verwende /pcchoice <ID> [ID] mit einer Quest-ID oder zwei verschiedenen Quest-IDs.",
+        unknown = "Entscheidung unklar. Questdaten fehlen oder sind inkompatibel. Codex und Sprachdaten von Polestar 0.5.1 müssen bereit sein.",
+        mutual = "Quest %d und die folgenden Quests können sich gegenseitig ausschließen — %s. Entscheide dich vor der Annahme.",
+        incoming = "Quest %d kann durch die Annahme einer dieser Quests gesperrt werden — %s. Umgekehrt ist keine Sperre verzeichnet.",
+        held = "Prüfe Quest %d vor der Abgabe von %d. Laut Codex muss %d im Questlog stehen.",
+        none = "Keine passende Alternative oder aktive Voraussetzung gefunden.",
+        single = "Weitere Risiken unbekannt. Prüfe mit /pcchoice %d <ID>, ob Quest %d eine andere Quest sperren könnte.",
+        pair = "Weitere Risiken unbekannt.",
+    },
+}
+
+local function valid(id)
+    return type(id) == "number" and id > 0 and id <= 2147483647 and id % 1 == 0
+end
+
+-- Keep only validated IDs. Never sort or modify shared Codex records.
+local function references(list, owner, limit)
+    local ids = {}
+    if list == nil then return ids end
+    assert(type(list) == "table")
+    local count, seen = 0, {}
+    for key, id in next, list do
+        assert(valid(key) and key <= limit and valid(id) and id ~= owner and not seen[id])
+        count = count + 1
+        ids[key], seen[id] = id, true
+    end
+    assert(count > 0)
+    for i = 1, count do assert(ids[i]) end
+    return ids
+end
+
+-- Quest() may load the pack itself unless IsLoaded() succeeds. Reject name-only
+-- fallbacks and fail the whole query if even one needed record is incompatible.
+local function reader()
+    local host = _G.Polestar
+    assert(enabled and type(host) == "table" and host.version == "0.5.1")
+    assert(type(host.API) == "table" and host.API.version == 1)
+    -- On localized clients even the reader's Names.Cached() can load a pack.
+    -- Ready() is true by default in English and final after a pack decision.
+    local names = host.Names
+    assert(names == nil or type(names) == "table" and type(names.Ready) == "function" and names.Ready() == true)
+    local codex = host.Codex
+    assert(type(codex) == "table" and type(codex.IsLoaded) == "function" and codex.IsLoaded() == true)
+    assert(type(codex.Meta) == "function" and type(codex.Quest) == "function")
+    local meta = codex.Meta()
+    assert(type(meta) == "table" and meta.schema == 1 and meta.build == "1.60.1.70888"
+        and meta.builtAt == "2026-12-21T10:01:28.000Z" and meta.localExtras == false
+        and type(meta.counts) == "table" and meta.counts.quest == 6197)
+    return function(id)
+        local q = codex.Quest(id)
+        assert(type(q) == "table" and q.id == id and type(q.objectives) == "table"
+            and type(q.start) == "table" and type(q["end"]) == "table")
+        assert(q.parent == nil or valid(q.parent) and q.parent ~= id)
+        return {
+            id = id, closedBy = references(q.closedBy, id, 12),
+            parent = q.parent, active = references(q.activePre, id, 1)[1],
+        }
+    end
+end
+
+local function blockedBy(q, id)
+    for _, other in ipairs(q.closedBy) do
+        if id == other then return true end
+    end
+    return false
+end
+
+local function report(text, first, second)
+    local read = reader()
+    local q = read(first)
+    local lines, mutual, incoming = {}, {}, {}
+    local function window(quest, other)
+        local function held(id)
+            if id and (not other or id == other) then
+                lines[#lines + 1] = text.held:format(quest.id, id, id)
+            end
+        end
+        held(quest.parent)
+        if quest.active ~= quest.parent then held(quest.active) end
+    end
+    -- A single quest exposes incoming closures only. A pair checks exactly two
+    -- records, including outgoing closures that a single-ID lookup cannot see.
+    for _, id in ipairs(second and { second } or q.closedBy) do
+        local other = read(id)
+        local closesFirst, closesOther = blockedBy(q, id), blockedBy(other, first)
+        if closesFirst and closesOther then
+            mutual[#mutual + 1] = id
+        elseif closesFirst then
+            incoming[#incoming + 1] = id
+        elseif closesOther then
+            lines[#lines + 1] = text.incoming:format(id, first)
+        end
+        if second then window(other, first) end
+    end
+    window(q, second)
+    local function list(ids, template)
+        if #ids > 0 then
+            table.sort(ids)
+            lines[#lines + 1] = template:format(first, table.concat(ids, ", "))
+        end
+    end
+    list(mutual, text.mutual)
+    list(incoming, text.incoming)
+    if #lines == 0 then lines[1] = text.none end
+    lines[#lines + 1] = second and text.pair or text.single:format(first, first)
+    return lines
+end
+
+local function command(input)
+    local ok, locale = pcall(_G.GetLocale)
+    local text = ok and messages[locale] or messages.enUS
+    if type(input) ~= "string" or #input > 32 then return print(text.usage) end
+    local first, second = input:match("^%s*(%d+)%s+(%d+)%s*$")
+    first = tonumber(first or input:match("^%s*(%d+)%s*$"))
+    second = tonumber(second)
+    if not valid(first) or second and (not valid(second) or first == second) then return print(text.usage) end
+    local success, lines = pcall(report, text, first, second)
+    if not success then return print(text.unknown) end
+    for _, line in ipairs(lines) do print(line) end
+end
+
+_G.SLASH_POLESTARCOMPLETIONISTCHOICE1 = "/pcchoice"
+_G.SlashCmdList.POLESTARCOMPLETIONISTCHOICE = command

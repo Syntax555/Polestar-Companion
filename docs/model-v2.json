@@ -1,0 +1,253 @@
+{
+  "fields": {
+    "Actor": {
+      "instance": "Instance",
+      "points": "tuple[Location]"
+    },
+    "Availability": {
+      "completed": "bool",
+      "eligibleNow": "bool",
+      "exclusive": "bool",
+      "lifetimePotential": "bool",
+      "missed": "bool",
+      "serverDisabled": "bool",
+      "sessionDisabled": "bool",
+      "unavailable": "bool"
+    },
+    "Gate": {
+      "maximum": "int",
+      "minimum": "int",
+      "points": "int (nonnegative)",
+      "required": "bool"
+    },
+    "Instance": {
+      "chain": "tuple[Quest]",
+      "entrance": "Location",
+      "pages": "tuple[Quest]"
+    },
+    "Item": {
+      "questItem": "bool"
+    },
+    "Objective": {
+      "count": "int (positive)",
+      "goal": "Goal",
+      "optional": "bool",
+      "point": "Location"
+    },
+    "ObservedOrder": {
+      "observed": "bool"
+    },
+    "Quest": {
+      "classes": "int (nonnegative)",
+      "end": "tuple[Actor]",
+      "instances": "tuple[Instance]",
+      "level": "int",
+      "maxLevel": "int (positive)",
+      "minLevel": "int (positive)",
+      "races": "int (nonnegative)",
+      "repeatable": "bool",
+      "side": [
+        "A",
+        "H",
+        "both",
+        "unspecified"
+      ],
+      "start": "tuple[Actor | Item]",
+      "timeLimit": "int (positive)",
+      "zone": "UiMap"
+    },
+    "Requirement": {
+      "members": "tuple[Quest]"
+    },
+    "Supply": {
+      "available": "bool",
+      "count": "int (nonnegative)",
+      "unitCopper": "int (nonnegative)"
+    },
+    "Travel": {
+      "available": "bool",
+      "seconds": "float (seconds)"
+    }
+  },
+  "records": {
+    "Actor": {
+      "id": "int (positive)",
+      "kind": [
+        "npc",
+        "object"
+      ]
+    },
+    "Availability": {
+      "quest": "Quest"
+    },
+    "Correction": {
+      "original": "Fact",
+      "proposed": "Fact",
+      "rationale": "str"
+    },
+    "Event": {
+      "marker": "int | Unknown"
+    },
+    "Evidence": {
+      "basis": [
+        "catalog",
+        "native",
+        "order",
+        "supplement",
+        "correction"
+      ],
+      "confidence": [
+        "confirmed",
+        "reported",
+        "inferred",
+        "unknown"
+      ],
+      "locator": "str",
+      "observed_at": "int | NoneType",
+      "source": "Source",
+      "transform": "str"
+    },
+    "Fact": {
+      "evidence": "Evidence",
+      "field": "str",
+      "scope": "Scope",
+      "subject": "Quest | Objective | Actor | Item | Supply | Instance | Requirement | Gate | ObservedOrder | Travel | Availability",
+      "value": "bool | int | float | str | Goal | Location | Instance | UiMap | tuple | Unknown"
+    },
+    "Finding": {
+      "corrections": "tuple[Correction]",
+      "facts": "tuple[Fact]",
+      "state": [
+        "known",
+        "incomplete",
+        "unknown",
+        "conflict"
+      ],
+      "unresolved": "tuple[Quest | Actor | Item | Instance | UiMap | Objective | Gate]"
+    },
+    "Gate": {
+      "id": "int (positive)",
+      "kind": [
+        "skill",
+        "reputation",
+        "requiredSpell",
+        "excludedSpell",
+        "holiday",
+        "world"
+      ],
+      "quest": "Quest"
+    },
+    "Goal": {
+      "kind": [
+        "kill",
+        "talk",
+        "item",
+        "object",
+        "event"
+      ],
+      "target": "Actor | Item | Event | Unknown"
+    },
+    "Instance": {
+      "key": "str"
+    },
+    "Item": {
+      "id": "int (positive)"
+    },
+    "Location": {
+      "frame": [
+        "live",
+        "era"
+      ],
+      "map": "UiMap",
+      "x": "float (fraction)",
+      "y": "float (fraction)"
+    },
+    "Objective": {
+      "position": "int (positive)",
+      "quest": "Quest"
+    },
+    "ObservedOrder": {
+      "earlier": "Quest",
+      "later": "Quest"
+    },
+    "Quest": {
+      "id": "int (positive)"
+    },
+    "Requirement": {
+      "group": "int (positive)",
+      "predicate": [
+        "all",
+        "any",
+        "activePre",
+        "parent",
+        "closedBy",
+        "doneBy",
+        "breadcrumb_all",
+        "breadcrumb_any",
+        "notActive",
+        "notCompleted"
+      ],
+      "quest": "Quest"
+    },
+    "Scope": {
+      "key": "str | NoneType",
+      "kind": [
+        "catalog",
+        "character",
+        "account",
+        "session"
+      ]
+    },
+    "Source": {
+      "build": "str | NoneType",
+      "provider": "str",
+      "revision": "str",
+      "rights": [
+        "review-only",
+        "blocked"
+      ],
+      "schema": "str"
+    },
+    "Supply": {
+      "channel": [
+        "drop",
+        "container",
+        "vendor",
+        "bag",
+        "bank",
+        "auction",
+        "trade",
+        "gather",
+        "craft"
+      ],
+      "item": "Item",
+      "via": "Actor | Item | NoneType"
+    },
+    "Travel": {
+      "destination": "Location",
+      "mode": [
+        "polestar",
+        "walk",
+        "flight",
+        "boat",
+        "portal",
+        "hearth"
+      ],
+      "origin": "Location"
+    },
+    "UiMap": {
+      "id": "int (positive)"
+    },
+    "Unknown": {
+      "reason": [
+        "absent",
+        "restricted",
+        "stale",
+        "unresolved",
+        "unsupported",
+        "unknown"
+      ]
+    }
+  },
+  "version": 2
+}

@@ -1,13 +1,13 @@
 # Capability matrix and provenance
 
-**Phase 07** • The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 08** • The [dependency graph](decisions/004-dependency-graph.md) separates offline loss previews from a bounded [player command](phases/08.md). The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
 | D01–D09, W01–W07 | Project workflow | REUSE | Contract and reporting forms established in [Phase 00](phases/00.md). |
 | R01, S01, I03 | Compatibility | ADAPT | [Two Polestar pins](research/release.md) share a version but disagree on snapshot and pack support. Check each callable. |
 | R02, P03–P09 | Free Mode | ADAPT | [Log-driven planner](research/quest-data.md) offers grouping and replan patterns. Its hint filters omit grey and unseen quests. Keep the existing tab intact. |
-| R02, P04–P09, I01 | Direct runtime use of QuestDB and Codex internals | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. Keep missing references and disagreements explicit. |
+| R02, P04–P09, I01 | Runtime catalog enumeration or unrestricted private access | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. H06 covers one isolated read-only exception. |
 | R02, I08 | Forge | ADAPT | [Build and validation stages](research/quest-data.md) demonstrate provenance and gate checks. No compiler requirement for dynamic guides. |
 | R03, I03 | RegisterPack | REUSE | [Separate pack contract](research/polestar-api.md) only if a compiled pack is needed. Skip for dynamic Lookup. |
 | R03, P11, I01 | RegisterGuide and Lookup | EXTEND | [Register a new planner kind](research/polestar-api.md) and submit a fresh guide. No core modification. |
@@ -54,13 +54,20 @@
 | G03, S02 | Resolve disputed records | BLOCKED | Keep the 31 prerequisite disputes, unknown availability and missing server facts visible. Require build-specific evidence for corrections. |
 | G04, G05, I06 | Provider evaluation | ADAPT | [Documentation, cost and notices](research/gaps.md) distinguish NYI, player observations and server policy. Conditional redistribution terms leave [clearance](LICENSING.md) open. |
 | G06, I07 | Offline independence | IMPLEMENT | Reject provider access in the register. Test the packaged TOCs without an importer, paid service or key. |
-| M01, A04 | Logical records and field vocabulary | IMPLEMENT | [Version 1](model-v1.json) describes the checked immutable records and fields. Compare deterministic output in CI. |
+| M01, A04 | Logical records and field vocabulary | IMPLEMENT | [Version 1](model-v1.json) describes the checked immutable records and fields. Compare the [current version](model-v2.json) in CI and check original field types. |
 | M02, Q02, Q03 | Typed Polestar references | REUSE | Read quest IDs, objective positions, actor and item namespaces, journal keys and UI maps from pinned evidence. Explicitly retain unresolved references. |
 | M03, G01 | Field provenance | EXTEND | Require source, revision, build or explicit absence, schema, rights, locator, transformation, basis and confidence. Keep scope and time for observations. |
 | M04, Q04 | Requirements and observed order | ADAPT | Preserve source-specific groups. Keep earlier observations, exclusions and breadcrumbs separate from blocking prerequisites. |
 | M05, Q05 | Coordinates and travel | ADAPT | Convert UI percentages to fractions. Check frame, map membership, finiteness and bounds. Preserve unknown cost. |
 | M06, G03 | Evidence and correction review | IMPLEMENT | [Conflict tests and replay](phases/07.md) keep contradictory groups and nine correction proposals with their original facts. |
 | M06, S02 | Apply disputed data to characters | BLOCKED | No target installation or authority to settle conflicting builds. No player ledger or eligibility decisions. |
+| H01, M02–M04 | Source predicates | REUSE | Read the [normalized Phase 05 groups](research/inventory.md). Preserve original evidence, unsupported fields and source-specific omissions through the Phase 07 review. |
+| H01, H02 | Gate evaluation | ADAPT | [Decision 004](decisions/004-dependency-graph.md) maps QuestDB.CheckAvailable and Codex.Quest to three-valued predicates. Use standing and points separately. Omitted player signals stay unknown. |
+| H03, H04 | Cycles and unlocks | IMPLEMENT | Resolve satisfiable branches before identifying cyclic components. Recompute affected statuses from observation differences and reverse indexes across zones. |
+| H05, P06–P07 | Loss warnings | EXTEND | Preserve risky branches skipped by upstream hint filters. Check accept and turn-in separately, including held windows, directional exclusions, downstream links and repeatability. |
+| H06, I03, I10 | Player-requested choice check | ADAPT | Private 0.5.1 Codex.IsLoaded(), Meta(), Quest(id) and Names.Ready() guards. Two reads for a pair or at most 13 for a single quest. [Replay both locales](phases/08.md) and degrade to unknown. |
+| H07, G03 | Relationship audit | EXTEND | Verify the master digest, predicate counts, directional closures, separate breadcrumbs and unknowns. Keep unreviewed sources outside the graph. |
+| H02, H05–H07, S02 | Live loss guarantees | BLOCKED | No target client, authoritative server gates or comprehensive in-game reverse index. The advisory command cannot prevent a manual or automated action. |
 
 ## Immutable source references
 
