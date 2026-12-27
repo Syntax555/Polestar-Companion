@@ -1,9 +1,10 @@
-# Polestar Completionist • Phase 05
+# Polestar Completionist • Phase 06
 
-**Offline inventory gate passed.** The [master ledger and field audit](research/inventory.md) reconcile 6,593 distinct IDs. An independent comparison found zero missing and zero extra IDs. The [requirements register](REQUIREMENTS.md) tracks 81 obligations, 44 verified, 36 planned and one unknown target-build comparison (S02).
+**Phase 06 passed for offline data decisions.** The [register](research/gaps.md) covers 175 fields and review questions. Keep 135 as attributed evidence, defer 37 and omit three unreliable shortcuts. No external ForeverDB importer, API requests, subscription or redistributed records. The [requirements register](REQUIREMENTS.md) tracks 87 obligations, 52 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 06](phases/06.md) traced four residual sightings and 16 globally missing typed targets. Server policy needs authoritative evidence. A session flag, NYI marker or removed row cannot settle it. Keep newer corrections separate from the published build.
 - [Phase 05](phases/05.md) found 6,065 IDs in all three catalogs, 132 in both addon catalogs alone and 396 without any primary record. Preserve 83 explicit removals, 140 search omissions and unresolved references. Neither live availability nor the upstream server disable list is known.
 - The [coverage report](inventory-coverage.json) separates Codex build 70888, Forge build 71346 and the client API reference. Gear flags miss dungeon associations. Query page membership and chains separately.
 - `/pcspike` is opt-in. The companion listens for a previous ordinary guide, protects active Lookup and Free Mode tabs and requires idle navigation before guide changes. `/pcstatus` remains available without Polestar.
@@ -53,4 +54,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_inventory.py ../scratch generated/phase05` passed 6,593 IDs, 83 removals, 10,875 typed targets and both Phase 01 prerequisite comparisons.
 - `python3 -B tools/addon.py check` passed 34 Python tests, syntax and lint on 13 Lua files, and all packaged Lua fixtures. See the [full check log](phases/05.md) for prior upstream, client and integration replays.
 
-Independent Phase 06 work can begin using attributed offline facts. Keep the denominator unknown and leave [live checks](integration.md) and [distribution rights](LICENSING.md) open. No full planner or release.
+[Phase 06](phases/06.md) added tools/gaps.py, tests/test_gaps.py, docs/research/gaps.md and docs/phases/06.md. Updated README.md, docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS}.md and tests/test_contract.py. The addon ZIP remains byte-identical.
+
+- `python3 -B -m tools.gaps generated/phase05` verified 175 decisions and both ledger hashes. Among 6,197 primary IDs, 235 lack an encoded starter everywhere, 245 lack an ender and 2,237 lack an objective list. These categories overlap.
+- `python3 -B tools/addon.py check` passed 42 Python tests, syntax and lint on 13 Lua files and all offline Lua fixtures. See the [phase report](phases/06.md) for additional replays, hashes and limits.
+
+Phase 07 can begin on independent offline work that preserves unknowns. Keep the denominator, build, [live checks](integration.md) and [distribution rights](LICENSING.md) open. No planner, publication or deployment in this phase.

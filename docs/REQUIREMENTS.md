@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. T identifies Phase 04 integration tests and their supporting implementation. Q identifies Phase 05 inventory deliverables at the pinned release. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
+Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supplied Phase 00 task, execution and gate (D). R identifies Phase 01 research deliverables, C identifies Phase 02 audit deliverables and A identifies Phase 03 scaffold deliverables. T identifies Phase 04 integration tests and their supporting implementation. Q identifies Phase 05 inventory deliverables at the pinned release. G identifies Phase 06 field decisions and provider review. Research verification covers evidence at pinned revisions only. It leaves product requirements and live validation open. IDs remain stable. PLANNED means a future check, UNKNOWN means missing evidence, VERIFIED applies only to the stated deliverable. See [capabilities](CAPABILITIES.md) for evidence and dependencies.
 
 | ID | Obligation | Verification method and expected outcome | State |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | I02 | Native APIs govern observable live state | Inject conflict with cached completion and require current client evidence to win | PLANNED |
 | I03 | Prefer supported calls, isolate unavoidable internals behind versioned adapters, never edit core | Diff upstream tree and test missing and incompatible versions for explicit degraded behavior | PLANNED |
 | I04 | Atraeau only for development, QuestieDB optional and licensed | Inspect dependency list and boot without both, require rights and utility evidence before optional use | PLANNED |
-| I05 | ForeverDB only for individual fields after alternatives fail | Reject proposed imports lacking field-specific Polestar comparison and failed suitable alternatives | PLANNED |
+| I05 | ForeverDB only for individual fields after alternatives fail | Review the [prior gap record](phases/06.md) and reject any import outside the reviewed scope or without justification and approval | VERIFIED |
 | I06 | No unauthorized paid calls, subscriptions or redistribution, avoid unnecessary database copies | Audit cost approvals, licenses and field inventory against each packaged asset and build operation | PLANNED |
 | I07 | No runtime HTTP, secrets, external apps or paid dependencies | Inspect package and run offline with only supported client addons and no credentials | PLANNED |
 | I08 | Select offline tools after audit with no preset TypeScript, SQLite or Rust requirement | Review [decision 002](decisions/002-scaffold.md) for alternatives, evidence and justified prerequisites | VERIFIED |
@@ -35,7 +35,7 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | S02 | Pin Atraeau repository, docs and JSON and check Warcraft Wiki against client | Compare signatures, rights and build capture with reference versions and flag conflicts | UNKNOWN |
 | S03 | Inspect Magic Magnat and Every Quest for reuse | Compare versioned sources, licenses and planner behavior in [Magic Magnat](research/magic-magnat.md) and [Every Quest](research/every-quest.md) | VERIFIED |
 | S04 | Verify BigWigs packager suitability | Check script revision and terms and inspect an upload-disabled local archive for target support | PLANNED |
-| S05 | Treat links as leads and conditionally verify ForeverDB | Review gap record before access, then check terms, schema, version and provenance or retain blocked state | PLANNED |
+| S05 | Treat links as leads and conditionally verify ForeverDB | Check the [documented field semantics, versions, provenance and terms](research/gaps.md) against the recorded gap and retain blocks without evidence | VERIFIED |
 | W01 | Read contract, status, decisions and relevant tests first and preserve edits | Compare preflight inventory and git diff against phase scope and record missing inputs | PLANNED |
 | W02 | Classify capabilities and retain paths, revisions, signatures and data provenance | Trace each capability and imported field to a source and flag missing evidence | PLANNED |
 | W03 | Limit scope and run applicable tests and lint | Compare changed paths with phase plan and replay recorded checks | PLANNED |
@@ -85,3 +85,9 @@ Source keys refer to AGENTS.md lines 3 (P), 5 (I), 7 (S) and 9 (W), and the supp
 | Q04 | Preserve requirement, flag and availability distinctions | Compare masks, ALL and ANY sets, active parents, breadcrumbs, repeatability, reputation, search exclusions and explicit unknown server status | VERIFIED |
 | Q05 | Audit coordinates and dungeon associations | Reconcile world projections, cluster frames, outliers, marks, page duplicates, gear flags and separate chain and attunement links | VERIFIED |
 | Q06 | Produce a reproducible machine-readable master ledger and coverage report with no silent loss | Regenerate both JSONL hashes, reconcile input counts, run negative and unknown fixtures and check [scope and gaps](phases/05.md) | VERIFIED |
+| G01 | Decide each inventoried field and proposed fallback | Match the [register](research/gaps.md) against quest, objective, evidence and gap keys. Reject missing, duplicate and unclassified fields | VERIFIED |
+| G02 | Quantify residual gaps without dropping IDs | Replay pinned ledgers, confirm all-source absence and distinguish local join failures from global gaps | VERIFIED |
+| G03 | Protect unknown and disputed facts | Keep corrections separate and test overlaps, conflict examples, session scope and unknown server state | VERIFIED |
+| G04 | Limit the provider comparison to an exhausted field | Verify the four residual sightings, document failed alternatives and compare build and provenance with the published quest contract | VERIFIED |
+| G05 | Check cost, redistribution and importer justification | Review [terms and notices](LICENSING.md), calculate actual and hypothetical requests and reject every unapproved provider action | VERIFIED |
+| G06 | Retain service-independent operation | Inspect the five packaged files, compare ZIP bytes and run both TOCs under offline fixtures without a provider | VERIFIED |

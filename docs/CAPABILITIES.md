@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 05** • [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 06** • The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -21,7 +21,7 @@
 | R06, S03, P13 | Magic Magnat | ADAPT | [Registration sequence](research/magic-magnat.md) is informative. Avoid internal hooks and distinguish API refusal from call failure. |
 | R06, S03, P03–P12 | Every Quest | ADAPT | [Injected planner state](research/every-quest.md) and exclusion reports. Its level-60 scope removes profession and repeatable content. |
 | R06, I04–I06 | QuestieDB | OPTIONAL SUPPLEMENT | [Contracts and rights](research/quest-data.md) differ across pins. Direct reuse and redistribution remain blocked pending a justified gap and clearance. |
-| S05, I05 | ForeverDB | BLOCKED | No qualifying field has exhausted suitable alternatives. No service access. |
+| S05, I05, G04, G05 | External ForeverDB importer | BLOCKED | [Four residual sightings](phases/06.md) warranted public documentation review only. No documented server rule for the target build. No API call, paid plan or export. |
 | R07, P04, P10, P15 | Coverage and loss policy | IMPLEMENT | [Existing warning filters](research/character-auction.md) suppress some irreversible losses. [Separate ledger and warnings](decisions/001-integration.md) remain necessary. |
 | A01, I08, S04 | Upstream build patterns | ADAPT | [Decision 002](decisions/002-scaffold.md) records BigWigs Forever recognition, Atraeau TOC checks and Forge limits. No external build stack selected. |
 | A02, I03, I10 | Standalone status | IMPLEMENT | [Read-only adapters](decisions/002-scaffold.md) check the reference build and public APIs independently. Both TOCs and locales tested in mocks. |
@@ -49,6 +49,11 @@
 | Q05, P11 | Position and instance evidence | ADAPT | Match ToUiMap geometry, preserve unmatched points and compare all journal pages, marks, attunement steps and gear flags separately. |
 | Q06, W07 | Regression and accounting checks | EXTEND | Share release pins with Phase 01, compare [coverage](inventory-coverage.json), verify counts and independently reconstruct the output ID set. |
 | Q04, P04, S02 | Server disable list, full raw flags and character availability | BLOCKED | No complete upstream cache or live client. Record corrections and hidden entries with unknown server state. No new supplement or runtime dependency. |
+| G01, I01 | Data reuse | REUSE | [Field decisions](research/gaps.md) distinguish Q/C/F evidence, native observations, derivations, optional sources and manual review. |
+| G02, Q02 | Reconcile gaps | EXTEND | Recheck ledger digests, absent fields across catalogs and all 16 unmatched targets in tools/gaps.py. |
+| G03, S02 | Resolve disputed records | BLOCKED | Keep the 31 prerequisite disputes, unknown availability and missing server facts visible. Require build-specific evidence for corrections. |
+| G04, G05, I06 | Provider evaluation | ADAPT | [Documentation, cost and notices](research/gaps.md) distinguish NYI, player observations and server policy. Conditional redistribution terms leave [clearance](LICENSING.md) open. |
+| G06, I07 | Offline independence | IMPLEMENT | Reject provider access in the register. Test the packaged TOCs without an importer, paid service or key. |
 
 ## Immutable source references
 
@@ -62,7 +67,7 @@
 
 ## Web observations
 
-SHA-256 identifies the fetched response. Dynamic pages may change. Public availability alone grants no redistribution rights. Website terms remain unverified.
+SHA-256 identifies the fetched response. Dynamic pages may change. Public availability alone grants no redistribution rights. The [Phase 06 review](research/gaps.md) pins three additional public pages and examines ForeverDB terms. Other website terms remain unverified.
 
 | Source | SHA-256 | Observation |
 |---|---|---|
