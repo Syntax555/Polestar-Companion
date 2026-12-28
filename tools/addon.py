@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "PolestarCompletionist"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
-MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Status.lua", "Spike.lua", "Choices.lua")
+MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Character.lua", "Observations.lua",
+           "Status.lua", "Spike.lua", "Choices.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
 RUNTIME_MANIFEST = ROOT / "docs" / "runtime-manifest.json"
@@ -56,13 +57,15 @@ def sources(folder):
         raise ValueError("TOCs disagree")
     lines = files[TOCS[0]].decode().splitlines()
     headers = [line for line in lines if line.startswith("##")]
-    required = ("## Interface: 16001", "## Title: Polestar Completionist", "## OptionalDeps: Polestar")
+    required = ("## Interface: 16001", "## Title: Polestar Completionist", "## OptionalDeps: Polestar",
+                "## SavedVariablesPerCharacter: PolestarCompletionistCharDB")
     if any(line not in headers for line in required) or not any(
             h.startswith("## Version: ") and h.partition(":")[2].strip() for h in headers):
         raise ValueError("invalid interface, title, version or optional host")
     keys = [line.partition(":")[0] for line in headers]
     if len(keys) != len(set(keys)) or set(keys) != {
-        "## Interface", "## Title", "## Notes", "## Notes-deDE", "## Author", "## Version", "## OptionalDeps"
+        "## Interface", "## Title", "## Notes", "## Notes-deDE", "## Author", "## Version", "## OptionalDeps",
+        "## SavedVariablesPerCharacter"
     }:
         raise ValueError("unexpected or repeated TOC metadata")
     if [line for line in lines if line and not line.startswith("##")] != list(MODULES):
@@ -128,6 +131,7 @@ def check():
         run("lua5.1", "tests/quest_data.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/scheduler_bursts.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/scheduler.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/character.lua", str(Path(tmp) / NAME))
     return artifact
 
 

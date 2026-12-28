@@ -24,6 +24,10 @@ local function client()
     return "different"
 end
 
+function ns.ClientBuild()
+    return read(client, "unknown")
+end
+
 local function version(api)
     if api == nil then return "missing" end
     if type(api) ~= "table" or type(api.version) ~= "number" then return "unknown" end
@@ -57,7 +61,7 @@ end
 function ns.Inspect()
     return {
         locale = read(locale, "enUS"),
-        client = read(client, "unknown"),
+        client = ns.ClientBuild(),
         guides = read(guides, "unknown"),
         estimates = read(estimates, "unknown"),
     }

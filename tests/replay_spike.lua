@@ -41,6 +41,18 @@ end
 stub.addonLoaded(addon)
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
+-- Exercise real Compat v1 functions against the pinned engine's simulated character.
+local read = companion.Character.Read
+local who = read("identity")
+assert(who.level == stub.world.level and who.classID == stub.world.classID and who.storage == "ready")
+local originalFlag = stub.world.completed[555]
+stub.world.completed[555] = true
+stub.fire("QUEST_LOG_UPDATE")
+local observed = read("quest", 555)
+assert(observed.completed and observed.polestar.completed)
+stub.world.completed[555] = originalFlag
+stub.fire("QUEST_LOG_UPDATE")
+assert(not companion.Character.Current(observed) and read("quest", 555).completed == false)
 local engine, nav = host.Engine, host.Nav.API
 local function active()
     local tabs, index = engine.GetTabs()
@@ -107,4 +119,4 @@ assert(#tabs == 2 and selected == 2 and tabs[1].guideId == spike)
 engine.SelectTab(1)
 stub.advance(0.25)
 assert(progress() == after and free.IsOn() and stub.serialize(free.State()) == state)
-report(pin, "PASS: real Polestar registration, tick, replacement, navigation, return and Free Mode (stub client)")
+report(pin, "PASS: real Polestar quest flags, registration, tick, replacement, navigation, return and Free Mode (stub client)")

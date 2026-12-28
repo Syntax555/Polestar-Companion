@@ -1,0 +1,272 @@
+-- Character scope, persistence and event revisions. No polling or world scans.
+local addon, ns = ...
+local character, readers = {}, {}
+ns.Character = character
+local LIMIT = 128
+local owner, store, storage, bankCount, bankOpen, savesAt
+local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
+local untracked = {}
+local active, session = false, {}
+
+local function readable(v)
+    local guard = _G.issecretvalue
+    if not guard or guard(v) == false then return v end
+    return nil
+end
+
+local function integer(v, minimum)
+    v = readable(v)
+    if type(v) == "number" and v >= (minimum or 0) and v <= 9007199254740991 and v % 1 == 0 then return v end
+end
+
+local function id(v)
+    v = integer(v, 1)
+    if v and v <= 2147483647 then return v end
+end
+
+local function clock()
+    return integer(_G.GetServerTime(), 1)
+end
+
+local function player()
+    if readable(_G.IsLoggedIn()) ~= true then return nil end
+    local guid = readable(_G.UnitGUID("player"))
+    if type(guid) == "string" and guid ~= "" then return guid end
+end
+
+-- v1 is a migration fixture for a single timestamp shared by the bank.
+-- Validate the whole bounded input before changing the SavedVariables root.
+local function mount(guid, now)
+    local old = _G.PolestarCompletionistCharDB
+    if old == nil then
+        old = { version = 2, owner = guid, bank = {}, turnedIn = {} }
+    end
+    if type(old) ~= "table" or old.owner ~= guid then return nil, "owner" end
+    if old.version ~= 1 and old.version ~= 2 then return nil, "version" end
+    if type(old.bank) ~= "table" then return nil, "invalid" end
+    local legacy = old.version == 1
+    if legacy then
+        for field in pairs(old) do
+            if field ~= "version" and field ~= "owner" and field ~= "bankAt" and field ~= "bank" then
+                return nil, "invalid"
+            end
+        end
+    end
+    if not legacy and type(old.turnedIn) ~= "table" then return nil, "invalid" end
+    local count, migrated = 0, {}
+    for item, sample in pairs(old.bank) do
+        count = count + 1
+        if legacy then sample = { at = old.bankAt, count = sample } end
+        if count > LIMIT or not id(item) or type(sample) ~= "table" or not integer(sample.count)
+            or not integer(sample.at, 1) or sample.at > now then return nil, "invalid" end
+        if legacy then migrated[item] = sample end
+    end
+    if legacy then
+        old = { version = 2, owner = guid, bank = migrated, turnedIn = {} }
+    end
+    _G.PolestarCompletionistCharDB = old
+    bankCount = count
+    return old, "ready"
+end
+
+local function reset()
+    session = {}
+    serial = serial + 1
+    epoch, changes, keyed = serial, {}, {}
+    owner, store, storage, bankCount, bankOpen, savesAt = nil, nil, "unavailable", 0, false, nil
+end
+
+local function connect()
+    if not active then return nil, "offline" end
+    local guid = player()
+    if owner and owner ~= guid then reset() end
+    if not guid then return nil, "identity" end
+    local now = clock()
+    if not now then return nil, "time" end
+    if not owner then
+        if ns.ClientBuild() ~= "match" then return nil, "build" end
+        owner = guid
+        local ok, db, reason = pcall(mount, guid, now)
+        if ok then store, storage = db, reason else storage = "invalid" end
+    end
+    return now
+end
+
+local function invalidate(domain, key)
+    if key then
+        local bucket = keyed[domain] or { count = 0 }
+        if not bucket[key] then bucket.count = bucket.count + 1 end
+        if bucket.count <= LIMIT then
+            bucket[key], keyed[domain] = serial, bucket
+            return
+        end
+    end
+    -- A malformed ID or too many distinct IDs invalidates the entire domain.
+    changes[domain], keyed[domain] = serial, nil
+end
+
+local function revision(domain, key)
+    local bucket = keyed[domain]
+    return (bucket and bucket[key]) or changes[domain] or epoch
+end
+
+local signals = {
+    PLAYER_LEVEL_UP = "identity", NEUTRAL_FACTION_SELECT_RESULT = "identity", PLAYER_MONEY = "money",
+    QUEST_LOG_UPDATE = "log quest history", QUEST_ACCEPTED = "log", QUEST_REMOVED = "log",
+    QUEST_TURNED_IN = "log history", QUEST_WATCH_UPDATE = "", QUEST_DATA_LOAD_RESULT = "",
+    BAG_UPDATE_DELAYED = "bags bank quest", ITEM_LOCK_CHANGED = "bags",
+    BANKFRAME_OPENED = "bank", BANKFRAME_CLOSED = "bank", PLAYERBANKSLOTS_CHANGED = "bank",
+    BANK_TABS_CHANGED = "bank", SKILL_LINES_CHANGED = "skills recipes",
+    LEARNED_SPELL_IN_SKILL_LINE = "skills recipes", NEW_RECIPE_LEARNED = "recipes",
+    TRADE_SKILL_SHOW = "recipes", TRADE_SKILL_CLOSE = "recipes",
+    TRADE_SKILL_LIST_UPDATE = "recipes", TRADE_SKILL_DATA_SOURCE_CHANGED = "recipes",
+    UPDATE_FACTION = "reputation", FACTION_STANDING_CHANGED = "",
+    GROUP_ROSTER_UPDATE = "group", GROUP_JOINED = "group", GROUP_LEFT = "group",
+    PLAYER_MAP_CHANGED = "map travel", ZONE_CHANGED = "map travel", ZONE_CHANGED_INDOORS = "map travel",
+    ZONE_CHANGED_NEW_AREA = "map travel instance", PLAYER_STARTED_MOVING = "map",
+    PLAYER_STOPPED_MOVING = "map", PLAYER_CONTROL_LOST = "travel", PLAYER_CONTROL_GAINED = "travel",
+    TAXIMAP_OPENED = "travel", TAXIMAP_CLOSED = "travel", TAXI_NODE_STATUS_CHANGED = "travel", HEARTHSTONE_BOUND = "travel",
+    UPDATE_INSTANCE_INFO = "locks", PLAYER_DIFFICULTY_CHANGED = "locks instance", ENCOUNTER_END = "locks",
+}
+local lifecycle = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_ENTERING_WORLD = true,
+    PLAYER_LEAVING_WORLD = true, PLAYER_LOGOUT = true }
+local questEvents = { QUEST_ACCEPTED = true, QUEST_REMOVED = true, QUEST_TURNED_IN = true,
+    QUEST_WATCH_UPDATE = true, QUEST_DATA_LOAD_RESULT = true }
+
+local function affected(event, apply, arg)
+    for domain in signals[event]:gmatch("%S+") do apply(domain) end
+    if questEvents[event] then apply("quest", id(arg)) end
+    if event == "FACTION_STANDING_CHANGED" then apply("reputation", id(arg)) end
+end
+
+local function handle(event, arg)
+    if lifecycle[event] then
+        if event == "ADDON_LOADED" and (readable(arg) ~= addon or readable(_G.IsLoggedIn()) ~= true) then return end
+        reset()
+        active = event ~= "PLAYER_LOGOUT" and event ~= "PLAYER_LEAVING_WORLD"
+        if active then connect() end
+        return
+    end
+    if not active or not signals[event] then return end
+    serial = serial + 1
+    affected(event, invalidate, arg)
+    if event == "QUEST_TURNED_IN" then
+        local q, now = id(arg), connect()
+        if q and now and store then store.turnedIn[q] = now end
+    elseif event == "BANKFRAME_OPENED" then
+        bankOpen = connect() ~= nil
+    elseif event == "BANKFRAME_CLOSED" then
+        bankOpen = false
+    elseif event == "UPDATE_INSTANCE_INFO" then
+        savesAt = connect()
+    elseif event == "PLAYER_DIFFICULTY_CHANGED" or event == "ENCOUNTER_END" then
+        savesAt = nil
+    end
+end
+
+local function listen()
+    local frame = _G.CreateFrame("Frame")
+    frame:SetScript("OnEvent", function(_, event, arg)
+        if not pcall(handle, event, arg) then reset() end
+    end)
+    local function register(event)
+        local result = frame:RegisterEvent(event)
+        return result == true or (result == nil and frame:IsEventRegistered(event) == true)
+    end
+    local complete = true
+    for _, events in ipairs({ lifecycle, signals }) do
+        for event in pairs(events) do
+            local ok, accepted = pcall(register, event)
+            if not ok or not accepted then
+                if lifecycle[event] then
+                    complete = false
+                else
+                    affected(event, function(domain) untracked[domain] = true end)
+                end
+            end
+        end
+    end
+    registrations = complete
+end
+
+-- No character state is read until login or a late load.
+if _G.CreateFrame and _G.IsLoggedIn then pcall(listen) end
+
+local function unknown(reason)
+    return { state = "unknown", reason = reason }
+end
+
+local function read(kind, key, a, b)
+    local spec = readers[kind]
+    if not spec then return unknown("field") end
+    if spec.key then
+        if not id(key) and not (kind == "bag" and integer(key) == 0) then return unknown("id") end
+    else
+        key = nil
+    end
+    local now, why = connect()
+    if not now then return unknown(why) end
+    local rev = revision(spec.domain, key)
+    local result = { kind = kind, key = key, revision = rev, session = session, at = now, source = "native",
+        scope = "character", storage = storage, events = registrations and not untracked[spec.domain] }
+    spec.read(result, key, a, b)
+    if rev ~= revision(spec.domain, key) or player() ~= owner then return unknown("changed") end
+    if not result.state then result.state = "known" end
+    return result
+end
+
+function character.Read(...)
+    local ok, result = pcall(read, ...)
+    if ok then return result end
+    return unknown("unreadable")
+end
+
+-- A revision is an invalidation guard, never a promise that a location is stationary.
+local function current(result)
+    local spec = readers[result.kind]
+    if not spec or not result.events or result.session ~= session
+        or (result.state ~= "known" and result.state ~= "partial") then return false end
+    local now = connect()
+    return now and result.session == session and now >= result.at and now - result.at <= (spec.ttl or 30)
+        and revision(spec.domain, result.key) == result.revision
+end
+
+function character.Current(result)
+    local ok, valid = pcall(current, result)
+    return ok and valid == true
+end
+
+local function bank(result, item, count)
+    if count ~= nil then
+        result.count = count
+        if store and player() == owner and result.revision == revision("bank", item) then
+            if store.bank[item] or bankCount < LIMIT then
+                if not store.bank[item] then bankCount = bankCount + 1 end
+                store.bank[item] = { at = result.at, count = count }
+            else
+                result.storage = "full"
+            end
+        end
+        return
+    end
+    local sample = store and store.bank[item]
+    if sample and sample.at <= result.at then
+        result.state, result.source, result.count, result.at = "stale", "snapshot", sample.count, sample.at
+    else
+        result.state = "unknown"
+    end
+end
+
+-- Private installation surface, consumed once by Observations.lua.
+ns.CharacterInputs = {
+    readable = readable, integer = integer, id = id, bank = bank,
+    bankOpen = function() return bankOpen end,
+    savesAt = function() return savesAt end,
+    handIn = function(q, now)
+        local at = store and integer(store.turnedIn[q], 1)
+        if at and at <= now then return at end
+    end,
+    register = function(kind, domain, key, fn, ttl)
+        readers[kind] = { domain = domain, key = key, read = fn, ttl = ttl }
+    end,
+}
