@@ -1,0 +1,237 @@
+-- One private planning lane. No frame or event subscriptions until a worker starts.
+local _, ns = ...
+local scheduler = {}
+ns.Scheduler = scheduler
+
+local TARGET_MS, STEP_LIMIT, ID_LIMIT = 0.75, 64, 128
+local events = {
+    QUEST_ACCEPTED = "quest", QUEST_REMOVED = "quest", QUEST_TURNED_IN = "quest",
+    QUEST_WATCH_UPDATE = "quest", QUEST_LOG_UPDATE = "log", BAG_UPDATE_DELAYED = "bags",
+    ZONE_CHANGED = "zone", ZONE_CHANGED_INDOORS = "zone", ZONE_CHANGED_NEW_AREA = "zone",
+    PLAYER_STARTED_MOVING = "position", PLAYER_STOPPED_MOVING = "position", PARTY_KILL = "kills",
+    PLAYER_REGEN_DISABLED = "pause", PLAYER_REGEN_ENABLED = "resume",
+}
+
+local frame, worker, armed, running, combat
+local pending, job, published
+local generation, state = 0, "stopped"
+local lastSteps, lastMs = 0, nil
+
+-- Borrowed read-only result. The old plan remains visible during work as stale.
+function scheduler.Plan()
+    if not published then return nil, nil, false end
+    return published.plan, published.token, published.token == generation
+end
+
+function scheduler.Status()
+    return {
+        state = state, generation = generation, count = pending and pending.count or 0,
+        reconcile = pending and pending.reconcile or false, steps = lastSteps, elapsedMs = lastMs,
+    }
+end
+
+local function readable(value)
+    local guard = _G.issecretvalue
+    return not guard or guard(value) == false
+end
+
+local function validID(id)
+    return readable(id) and type(id) == "number" and id > 0 and id <= 2147483647 and id % 1 == 0
+end
+
+local function stamp()
+    local t = _G.debugprofilestop()
+    if readable(t) and type(t) == "number" and t >= 0 and t < math.huge then return t end
+end
+
+local function fighting()
+    local value = _G.UnitAffectingCombat("player")
+    if readable(value) and type(value) == "boolean" then return value end
+end
+
+local function sleep(reason)
+    state = reason
+    if armed then
+        armed = nil
+        -- Invalidate the handle first. Retry a refused detach once, never poll.
+        if not pcall(frame.SetScript, frame, "OnUpdate", nil)
+            and not pcall(frame.SetScript, frame, "OnUpdate", nil) then state = "frameUnknown" end
+    end
+end
+
+-- Keep the union of invalidations until successful publication. An interrupted
+-- worker may already have consumed part of the batch in its private draft.
+local function discard(reason)
+    job = nil
+    generation = generation + 1
+    sleep(reason)
+end
+
+local function snapshot()
+    local quests = {}
+    for id in pairs(pending.ids) do quests[#quests + 1] = id end
+    table.sort(quests)
+    return {
+        quests = quests, log = pending.log, bags = pending.bags, zone = pending.zone,
+        position = pending.position, kills = pending.kills, reconcile = pending.reconcile,
+    }
+end
+
+local function slice(token)
+    lastSteps, lastMs = 0, nil
+    local ok, locked = pcall(fighting)
+    if not ok or locked == nil then return sleep("combatUnknown") end
+    if locked then
+        combat = true
+        return sleep("combat")
+    end
+    local timed, start = pcall(stamp)
+    if not timed or not start then return sleep("clockUnknown") end
+    if generation ~= token then return end
+    if not job then job = { changes = snapshot(), draft = {} } end
+    local previous = start
+    for i = 1, STEP_LIMIT do
+        local success, done = pcall(worker, job.changes, job.draft, token)
+        -- Even the final step can cancel itself, stop, or invalidate another ID.
+        if generation ~= token then return end
+        lastSteps = i
+        if not success then return discard("workerError") end
+        local measured, now = pcall(stamp)
+        if generation ~= token then return end
+        if not measured or not now or now < previous then
+            lastMs = nil
+            return discard("clockUnknown")
+        end
+        previous, lastMs = now, now - start
+        if done ~= false then
+            if done ~= true and done ~= "reconciled" then return discard("workerError") end
+            if pending.reconcile and done ~= "reconciled" then return discard("incomplete") end
+            published = { plan = job.draft, token = token }
+            job, pending = nil, nil
+            return sleep("idle")
+        end
+        if lastMs >= TARGET_MS then break end
+    end
+end
+
+-- One transient OnUpdate instead of a polling driver or a chain of zero-delay
+-- timers. A detached callback cannot consume a replacement generation.
+local function wake()
+    if armed or not pending then return end
+    if combat then return sleep("combat") end
+    local token = generation
+    local function tick()
+        if running or armed ~= tick or token ~= generation then return end
+        running = true
+        local ok = pcall(slice, token)
+        running = false
+        if not ok and generation == token then discard("unknown") end
+    end
+    state, armed = "scheduled", tick
+    if not pcall(frame.SetScript, frame, "OnUpdate", tick) then
+        state, armed = "frameUnknown", nil
+    end
+end
+
+local function mark(kind, id)
+    if not pending then
+        generation = generation + 1
+        pending = { ids = {}, count = 0 }
+    elseif job then
+        discard("superseded")
+    end
+    if kind ~= "quest" then
+        pending[kind] = true
+    elseif not pending.reconcile then
+        local ok, valid = pcall(validID, id)
+        if not ok or not valid or (not pending.ids[id] and pending.count == ID_LIMIT) then
+            -- Lost precision requires an explicit staged reconciliation by the worker.
+            pending.ids, pending.count, pending.reconcile = {}, 0, true
+        elseif not pending.ids[id] then
+            pending.ids[id], pending.count = true, pending.count + 1
+        end
+    end
+    wake()
+    return generation
+end
+
+local function onEvent(_, event, id)
+    if not worker then return end
+    local kind = events[event]
+    if kind == "pause" then
+        combat = true
+        if running then discard("combat")
+        elseif armed then sleep("combat") end
+    elseif kind == "resume" then
+        combat = false
+        if state == "combat" or state == "combatUnknown" then wake() end
+    elseif kind then
+        mark(kind, id)
+    end
+end
+
+local function listen()
+    frame = frame or _G.CreateFrame("Frame")
+    frame:SetScript("OnEvent", onEvent)
+    for event in pairs(events) do
+        local registered = frame:RegisterEvent(event)
+        if registered ~= true and not (registered == nil and frame:IsEventRegistered(event) == true) then
+            return false
+        end
+    end
+    return true
+end
+
+local function detach()
+    if frame then
+        pcall(frame.SetScript, frame, "OnUpdate", nil)
+        pcall(frame.UnregisterAllEvents, frame)
+        pcall(frame.SetScript, frame, "OnEvent", nil)
+    end
+end
+
+function scheduler.Start(step)
+    if worker or type(step) ~= "function" then return false end
+    local ok, ready = pcall(listen)
+    if not ok or not ready then
+        detach()
+        state = "eventsUnknown"
+        return false
+    end
+    worker, state, combat = step, "idle", false
+    lastSteps, lastMs = 0, nil
+    return true
+end
+
+function scheduler.Invalidate(kind, id)
+    if not worker then return nil end
+    if kind == "quest" or kind == "log" or kind == "bags" or kind == "zone"
+        or kind == "position" or kind == "kills" then
+        return mark(kind, id)
+    end
+end
+
+function scheduler.Cancel(token)
+    if not pending or token ~= generation then return false end
+    discard("cancelled")
+    return true
+end
+
+function scheduler.Resume()
+    if not pending or armed then return false end
+    -- Recover from a missed combat-end event only after an affirmative check.
+    if combat then
+        local ok, locked = pcall(fighting)
+        if not ok or locked ~= false then return false end
+        combat = false
+    end
+    wake()
+    return armed ~= nil
+end
+
+function scheduler.Stop()
+    if not worker then return end
+    worker, pending, published = nil, nil, nil
+    discard("stopped")
+    detach()
+end

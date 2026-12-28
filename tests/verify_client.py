@@ -68,6 +68,26 @@ def index(api, lua, lint):
     return named, events
 
 
+def check_scheduler(globals_, named, events):
+    """Verify scheduler inputs independently of the unchanged Phase 02 probe list."""
+    for path, inputs, outputs in (
+            ("debugprofilestop", "", "elapsedMilliseconds:number"),
+            ("UnitAffectingCombat", "unit:UnitToken", "result:bool"),
+            ("issecretvalue", "value:LuaValueReference", "isSecret:bool")):
+        signatures = [(fields(f["arguments"]), fields(f["returns"])) for _, f, _ in named.get(path, ())]
+        if not inventory(globals_, path) or signatures != [(inputs, outputs)]:
+            raise ValueError(f"unverified scheduler API {path}")
+    expected = dict.fromkeys(("QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
+                              "ZONE_CHANGED_NEW_AREA", "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING",
+                              "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED"), "")
+    expected.update(QUEST_ACCEPTED="questId:number", QUEST_REMOVED="questID:number, wasReplayQuest:bool",
+                    QUEST_TURNED_IN="questID:number, xpReward:number, moneyReward:number",
+                    QUEST_WATCH_UPDATE="questID:number", PARTY_KILL="attackerGUID:WOWGUID, targetGUID:WOWGUID")
+    for event, signature in expected.items():
+        if event not in events or fields(events[event]) != signature:
+            raise ValueError(f"unverified scheduler event {event}")
+
+
 def render(folder):
     files = {}
     for path, digest in DIGESTS.items():
@@ -77,6 +97,7 @@ def render(folder):
         files[path] = data.decode("utf-8-sig")
     api = json.loads(files["docs/api.json"])
     named, events = index(api, files["types/WowForeverAPI.lua"], files["types/luacheck-globals.lua"])
+    check_scheduler(api["globals"], named, events)
     meta = api["meta"]
     out = [
         f"# Forever {meta['version']} • build {meta['build']} • interface {meta['interface']}", "",
@@ -117,4 +138,4 @@ if __name__ == "__main__":
         MATRIX.write_text(result)
     elif MATRIX.read_text() != result:
         sys.exit("Matrix differs from export. Review inputs before regenerating.")
-    print("PASS: verified inputs, Lua declarations, lint globals and matrix")
+    print("PASS: verified inputs, Lua declarations, lint globals, matrix and scheduler calls and events")

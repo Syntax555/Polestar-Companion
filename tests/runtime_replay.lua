@@ -137,6 +137,7 @@ local function hostReplay()
     bench("guarded hot", 30000, function() assert(access.Lookup(555).id == 555) end)
     bench("guarded miss", 10000, function() assert(not access.Lookup(2955)) end)
     bench("guarded sweep", #ids, function(i) assert(access.Lookup(ids[i])) end)
+    dofile("tests/scheduler_bench.lua")(ns, env, ids)
     ids, hold = nil, nil
     local retained = memory() - after
     assert(next(store.cache.quests) == nil)
