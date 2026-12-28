@@ -179,6 +179,13 @@ local function classify(id, rule, read, prior)
     result.lifetimeReason = ever and "credit" or (r.disabled and "server") or first.ineligible or first.missed
         or first.unknown or first.choice or first.exclusive or first.deferred or first.locked or "open"
 
+    -- Expose only a single necessary blocker for a preparation preview.
+    -- An OR group with several members cannot establish which one to pursue.
+    if result.current == "locked" and r.complete and not disputed and #reasons == 1 then
+        if result.reason == "any" and #r.any == 1 then result.prerequisite = r.any[1]
+        else result.prerequisite = tonumber(result.reason:match("^all/(%d+)$")) end
+    end
+
     -- A disjoint accounting partition. Choice families have no inferred size.
     if r.disabled then result.bucket = "disabled"
     elseif first.ineligible then result.bucket = "ineligible"

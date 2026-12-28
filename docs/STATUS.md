@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 16
+# Polestar Completionist • Phase 17
 
-**Phase 16 passed the action feasibility gate in both packaged simulations.** All 13 action kinds were checked. An inactive quest cannot earn objective credit and a full log blocks a pickup. The [requirements register](REQUIREMENTS.md) tracks 153 obligations, 118 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 17 passed the mine fixture gate in both packaged simulations.** Fargodeep consolidated five objectives after observed pickups. Jasperlode preserved a committed visit and recorded a return for quest 76. The [requirements register](REQUIREMENTS.md) tracks 160 obligations, 125 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Area readiness](decisions/013-readiness.md) distinguishes prepared objectives, nearby and external unlocks, later conditions and uncertain work. Compare preparation against one shared return. A fixed cutoff, commitment or departure closes the preparation window. Recheck actual quest state before credit.
+- [Phase 17](phases/17.md) replayed 111 area keys. Keep 85 conflicting groups uncertain. The five-objective mine visit and cost comparisons use synthetic observations. No background planner, automatic detours or live recommendations run.
 - [Decision 012](decisions/012-actions.md) checks one immediate advisory at the end of a scheduler job. A worker supplies the request. An independent provider must confirm external facts. Missing or stale evidence withholds the action and preserves the previous result as stale. Only observed changes can support subsequent steps.
 - [Phase 16](phases/16.md) checks carried items, compatible space, money, time, profession and loss evidence. An unknown duration cannot satisfy a deadline. No protected operations, automatic guides or planner were added. The log limits, inventory fit and method-specific facts still need live confirmation.
 - Use `/pcledger 555` to check one quest in English or German. [Decision 011](decisions/011-ledger.md) separates present start conditions from lifetime credit. Positive character observations survive a profession change. An NPC offer indicates current visibility only. No profession changes or quest actions run.
@@ -131,4 +133,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `lua5.1 tests/actions.lua addon/PolestarCompletionist` passed all 13 advisory types and refusal tests in both manifests. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified four quest targets and replayed all 6,593 IDs. `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` verified the supply fixtures and all 189,639 source assertions.
 - `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 32 Lua files and all simulations. A clean export reproduced the twelve-file, 94,090-byte `0.8.0-dev` ZIP. See the [complete checks and timing limits](phases/16.md).
 
-Phase 17 can begin with the advisory contract and explicit unknowns. Keep the installed build, [live checks](integration.md), complete evidence provider, frame costs, reset windows, full quest universe, server rules, market evidence, unverified entrances, raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 16.
+[Phase 17](phases/17.md) added addon/PolestarCompletionist/Readiness.lua, tests/{readiness.lua,readiness_replay.lua,verify_readiness.py}, docs/decisions/013-readiness.md and docs/phases/17.md. Updated both TOCs, Character.lua, Ledger.lua, tools/addon.py, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/readiness.lua addon/PolestarCompletionist` verified five readiness states, single-trip pricing, the fixed horizon, changing observations and both mine visits. `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_readiness.py ../scratch generated/phase05` verified 13,769 readings, 13,683 distinct groups and nine assigned mine objectives in three catalogs.
+- `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 35 Lua files and all simulations. A clean export reproduced the thirteen-file, 106,208-byte `0.9.0-dev` ZIP. See the [complete checks and timing limits](phases/17.md).
+
+Phase 18 can begin on independent work that keeps uncertainty and observed boundaries explicit. Keep the installed build, [live checks](integration.md), access and travel evidence, real worker timing, server rules, reset windows, full quest universe, market evidence, unverified entrances, raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 17.
