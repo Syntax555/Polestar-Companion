@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "PolestarCompletionist"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
-MODULES = ("Adapters.lua", "QuestData.lua", "Status.lua", "Spike.lua", "Choices.lua")
+MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Status.lua", "Spike.lua", "Choices.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
 RUNTIME_MANIFEST = ROOT / "docs" / "runtime-manifest.json"
@@ -126,6 +126,8 @@ def check():
         run("lua5.1", "tests/spike.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/choices.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/quest_data.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/scheduler_bursts.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/scheduler.lua", str(Path(tmp) / NAME))
     return artifact
 
 

@@ -15,6 +15,14 @@
 - [ ] When Polestar loads the matching 0.5.1 data, check `/pcstatus` again. Expect ready only after the load finishes and the feature is enabled. Check Lite Mode or a disabled feature with an already loaded pack. Expect disabled. Leave missing, incompatible and restricted cases unresolved.
 - [ ] Repeat on enUS and deDE. Record load order, errors, memory and frame times on the target build. The [offline replay](phases/12.md) measures a separate Lua process.
 
+## Scheduler checks for a future worker
+
+The [scheduler](decisions/009-scheduler.md) has no worker in `0.5.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+
+- [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
+- [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
+- [ ] Enter combat mid-job, change a quest and leave combat. Verify zero planning steps in combat, one current plan after the burst settles and no partial result. Record any stalled work or missing events.
+
 ## Read-only choice checks
 
 - [ ] With Polestar disabled or its Codex unavailable, enter `/pcchoice 555`. Expect an unknown result. Confirm the command loads no packs and leaves the guide, navigation and quest log alone.

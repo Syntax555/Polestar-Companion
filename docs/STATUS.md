@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 12
+# Polestar Completionist • Phase 13
 
-**Phase 12 passed the deterministic build, lookup benchmark, package size and memory gate in Lua 5.1.** The [runtime reader](decisions/008-runtime-access.md) reuses the loaded QuestDB. The [requirements register](REQUIREMENTS.md) tracks 124 obligations, 89 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 13 passed the offline scheduler gate.** Both manifests coalesced 20,000 simulated events into one wake and removed the update handler at idle. The [requirements register](REQUIREMENTS.md) tracks 130 obligations, 95 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [scheduler](decisions/009-scheduler.md) starts only with an internal worker. It stages up to 128 distinct quest IDs, pauses in combat and replaces the last plan only on successful completion. A worker must explicitly reconcile overflow. No planner starts in this build.
+- [Phase 13](phases/13.md) measured median callback times of 0.705 and 0.762 ms with a 0.75 ms target and 64-step cap. Three of 258 heavier callbacks exceeded 1 ms. The maximum was 1.781 ms. These are Lua CPU times with simulated client events. Sustained changes can postpone publication.
 - [Phase 12](phases/12.md) verified 6,197 QuestDB rows and 396 unresolved IDs with both packaged manifests. `/pcstatus` checks pack readiness without starting a load. Use one guarded record at a time. Cold host reverse lookups took 13.7–14.6 ms in the offline replay.
 - The [runtime manifest](runtime-manifest.json) keeps the QuestDB build unknown, pins the reviewed inputs and blocks shipping supplemental data. Two local indexes represent 78 additional Codex edges over 57 keys. No new cache runs in the addon.
 - [Instance coverage](instance-coverage.md) reconciles all 28 dungeons and seven raids in the journal. Two further raid references have no pages.
@@ -103,4 +105,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B -m tools.runtime_index ../scratch generated/phase05 | cmp - docs/runtime-manifest.json` matched. Two seeds gave identical local indexes and development ZIP. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified the real release loader and data under simulated client calls. The idle companion used 54.63 KiB of Lua heap in this harness.
 - `python3 -B tools/addon.py check` passed 126 Python tests, syntax and lint on 19 Lua files and all simulations. The 0.4.0-dev ZIP is 24,482 bytes. See the [complete checks and measurements](phases/12.md).
 
-Phase 13 can begin on independent work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 12.
+[Phase 13](phases/13.md) added addon/PolestarCompletionist/Scheduler.lua, tests/{scheduler,scheduler_bursts,scheduler_bench}.lua, docs/decisions/009-scheduler.md and docs/phases/13.md. Updated both TOCs, tools/addon.py, tests/runtime_replay.lua, tests/{test_addon,test_contract,verify_client}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked three scheduler inputs and 14 event signatures against the pinned client reference. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` replayed all 6,197 QuestDB IDs and tested a 129-ID overflow. Previous phase replays passed. See the [commands, timing distribution and limits](phases/13.md).
+- `python3 -B tools/addon.py check` passed 126 Python tests, lint and syntax checks on 23 Lua files and all simulations. A clean export reproduced the eight-file, 32,622-byte `0.5.0-dev` ZIP.
+
+Phase 14 can begin on independent work that preserves unknowns. Recheck timing and progress under sustained events with any actual planning worker. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 13.
