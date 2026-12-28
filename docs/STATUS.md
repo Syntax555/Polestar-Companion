@@ -1,9 +1,12 @@
-# Polestar Completionist • Phase 10
+# Polestar Completionist • Phase 11
 
-**Phase 10 passed the offline item lookup gate.** The [item index](decisions/006-acquisition.md) covers 26,156 IDs and preserves separate acquisition methods, conditions and uses. Of 2,841 distinct quest-objective items, 268 still lack a reported acquisition method. The [requirements register](REQUIREMENTS.md) tracks 112 obligations, 77 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 11 passed the offline instance coverage and readiness fixture gate.** The [coverage report](instance-coverage.md) reconciles all 28 dungeons and seven raids in the journal. Two further raid references have no pages. The [requirements register](REQUIREMENTS.md) tracks 118 obligations, 83 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 11](phases/11.md) found 11 conditional re-entry paths and 78 direct indoor handoffs. Three Dire Maul paths can share an exit. Actual resets, raid opening and boss availability require fresh game evidence. [Decision 007](decisions/007-instances.md) keeps the 51 dungeon or raid IDs absent from pages visible.
+- The [Deadmines and Stockade audit](instance-audit.md) follows 373 to 389 and 391 in Stormwind. The leveling run includes 377 from Duskwood but omits three other Stockade quests. Check 2041 before taking 2040.
+- The [item index](decisions/006-acquisition.md) covers 26,156 IDs. Of 2,841 distinct quest-objective items, 268 still lack a reported acquisition method.
 - [Phase 10](phases/10.md) found 115 craftable items with a vendor or quest reward that lists no skill requirement. Keep those options visible to unskilled characters. Check binding, trade restrictions and the specific offered copy separately. The tests use simulated observations.
 - Four items have conflicting reputation terms at one seller. Keep them unresolved. Preserve explicit reagent spending separately from ordinary quest objectives. No live market prices, stock or character state were collected.
 - [Phase 09](phases/09.md) replayed four guide walks for six objectives. Jasperlode has another verified start at a different height. Two other navigation starts shifted horizontally and remain rejected. A shared UI position cannot establish a floor.
@@ -87,4 +90,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` verified 189,639 source assertions and 17,632 uses across all indexed items. Binding and offer checks use fixtures. All 13 targeted tests passed under two hash seeds.
 - `python3 -B -m tools.item_sources ../scratch generated/phase05 --item 733` produced identical JSON under both seeds. `python3 -B tools/addon.py check` passed 105 Python tests, lint and syntax checks on 15 Lua files and all offline fixtures. The addon ZIP remains byte-identical. See the [full checks](phases/10.md).
 
-Phase 11 can begin on independent offline work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, specialization coverage, unverified route endpoints, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 10.
+[Phase 11](phases/11.md) added tools/{instances,visits}.py, tests/{test_visits,verify_instances}.py, docs/{instance-audit,instance-coverage}.md, docs/decisions/007-instances.md and docs/phases/11.md. Updated tools/spatial.py, tests/test_contract.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS}.md.
+
+- `python3 -B tests/verify_instances.py ../scratch generated/phase05` verified 894 page entries covering 820 quest IDs, 408 boss rows, 49 door records and 21 access rules. `python3 -B -m tools.instances ../scratch generated/phase05 --report | cmp - docs/instance-coverage.md` matched. Thirteen targeted tests and three JSON comparisons passed across two hash seeds.
+- `python3 -B tools/addon.py check` passed 118 Python tests, lint and syntax checks on 15 Lua files and all packaged simulations. The development ZIP remains byte-identical. See the [full replay commands and limits](phases/11.md).
+
+Phase 12 can begin on independent offline work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 11.

@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 10** adds [offline item source checks](docs/decisions/006-acquisition.md) alongside [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 11** adds [dungeon and raid coverage](docs/instance-coverage.md) with a [Deadmines and Stockade audit](docs/instance-audit.md). It builds on [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -66,6 +66,18 @@ python3 -B tests/verify_acquisition.py ../scratch generated/phase05
 Westfall Stew (733) has both a recipe and a reward from quest 38. Bernice's Necklace (981) has a quest-item flag and three different reported drop rates for the same NPC. Inspect `methods` for alternatives, `uses` for demand and `recipes` for spell links. Repeated evidence adds no stock. `candidate` means the listed checks found no blocker. Current availability remains unverified.
 
 The CLI assumes no player observations. [Decision 006](docs/decisions/006-acquisition.md) explains how to check a character snapshot, owned counts and individual offers in Python. The [Phase 10 report](docs/phases/10.md) records the gaps. No live inventory scan, transactions or profession changes.
+
+### Inspect dungeons and raids offline
+
+Use the [Phase 05 inputs](docs/phases/05.md) with the pinned Polestar checkout and release ZIP in `../scratch`. Keep the detailed results local.
+
+```sh
+python3 -B -m tools.instances ../scratch generated/phase05 --report
+python3 -B -m tools.instances ../scratch generated/phase05 --instance deadmines --side A
+python3 -B -m tools.instances ../scratch generated/phase05 --instance stormwind-stockade --side A
+```
+
+Omit the options for coverage JSON including off-page quests. Use the [instance key](docs/instance-coverage.md) for doors, actors, objectives, external chains, return paths and access rules. `--side A` or `--side H` adds a checklist with only faction known. [Decision 007](docs/decisions/007-instances.md) explains how to pass a character snapshot and fresh lockout observations in Python. A possible shared visit does not guarantee a single clear.
 
 ## Development
 

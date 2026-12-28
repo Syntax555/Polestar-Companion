@@ -27,6 +27,8 @@ class ActorData:
     wing: str | None = None
     # Raw outliers stay outside the normalizable map points, with their spawn offset.
     outside: tuple[tuple[int, int, str, float, float, float | None], ...] = ()
+    boss: bool = False
+    elite: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +57,8 @@ def actor_data(kind, fields):
             points.append(Spot(Location.from_percent(key, frame, x, y), z))
         else:
             outside.append((i, key, frame, x, y, z))
-    return ActorData(tuple(points), row.get("instance"), wing, tuple(outside))
+    flags = fields[3] if kind == "npc" else ""
+    return ActorData(tuple(points), row.get("instance"), wing, tuple(outside), "b" in flags, "e" in flags)
 
 
 def item_sources(fields):
