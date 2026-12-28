@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 09
+# Polestar Completionist • Phase 10
 
-**Phase 09 passed the offline geography gate.** The [mine report](cluster-inspection.md) shows the Fargodeep and Jasperlode entrances, objectives and replayed walking paths. The [geography index](decisions/005-geography.md) retains coordinates, source alternatives and missing evidence separately. The [requirements register](REQUIREMENTS.md) tracks 106 obligations, 71 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 10 passed the offline item lookup gate.** The [item index](decisions/006-acquisition.md) covers 26,156 IDs and preserves separate acquisition methods, conditions and uses. Of 2,841 distinct quest-objective items, 268 still lack a reported acquisition method. The [requirements register](REQUIREMENTS.md) tracks 112 obligations, 77 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 10](phases/10.md) found 115 craftable items with a vendor or quest reward that lists no skill requirement. Keep those options visible to unskilled characters. Check binding, trade restrictions and the specific offered copy separately. The tests use simulated observations.
+- Four items have conflicting reputation terms at one seller. Keep them unresolved. Preserve explicit reagent spending separately from ordinary quest objectives. No live market prices, stock or character state were collected.
 - [Phase 09](phases/09.md) replayed four guide walks for six objectives. Jasperlode has another verified start at a different height. Two other navigation starts shifted horizontally and remain rejected. A shared UI position cannot establish a floor.
 - The [offline inspection tool](../README.md) covers 54 UI map keys, four world maps, 35 instance keys and nine wings with work. Smaller named groups are curated examples. Keep candidate drops separate from required stops and exterior spawns separate from wing membership.
 - [Phase 08](phases/08.md) distinguishes 1,014 reciprocal pairs from 338 one-way closures. Taking 287 may close 282. The converse is absent. A single-ID check cannot see every outgoing closure. Use a pair to compare both directions. Keep 13 additional breadcrumb risks in the offline graph.
@@ -80,4 +82,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_clusters.py ../scratch generated/phase05` retained 6,593 IDs and 18,348 source objective records. Verified both mine clusters, separated nine Mining Tools spots and preserved 319 place records. The mesh checks are offline.
 - `python3 -B -m tools.clusters ../scratch generated/phase05 --report | cmp - docs/cluster-inspection.md` matched. `python3 -B tools/addon.py check` passed 92 tests and 15 Lua lint and syntax checks, plus packaged fixtures. Addon ZIP identical to Phase 08. See the [complete checks and limitations](phases/09.md).
 
-Phase 10 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md), unverified route endpoints, server-specific rules and [distribution rights](LICENSING.md) open. No planner, publication or live deployment in this phase.
+[Phase 10](phases/10.md) added tools/{acquisition,item_sources}.py, tests/{test_acquisition,verify_acquisition}.py, docs/decisions/006-acquisition.md and docs/phases/10.md. Updated README.md, docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS}.md and tests/test_contract.py.
+
+- `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` verified 189,639 source assertions and 17,632 uses across all indexed items. Binding and offer checks use fixtures. All 13 targeted tests passed under two hash seeds.
+- `python3 -B -m tools.item_sources ../scratch generated/phase05 --item 733` produced identical JSON under both seeds. `python3 -B tools/addon.py check` passed 105 Python tests, lint and syntax checks on 15 Lua files and all offline fixtures. The addon ZIP remains byte-identical. See the [full checks](phases/10.md).
+
+Phase 11 can begin on independent offline work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, specialization coverage, unverified route endpoints, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 10.

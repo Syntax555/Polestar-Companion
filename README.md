@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 09** adds [offline geography and objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 10** adds [offline item source checks](docs/decisions/006-acquisition.md) alongside [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -52,6 +52,20 @@ python3 -B -m tools.clusters ../scratch generated/phase05 --report
 ```
 
 The default JSON covers both mines. Add `--walks` to run the pinned Lua 5.1 walking harness. `--report` includes this replay and renders Markdown. Numeric JSON locations use UI fractions and a separate height in yards. The report displays percentages. A null walk means no path was verified for that task. Area membership and possible drops do not establish eligibility. The development addon remains unchanged.
+
+## Inspect item sources
+
+Use the [Phase 05 inputs](docs/research/inventory.md) and the same release checkout with `data/disenchant.json`. The lookup works offline. Run these commands from the repository root.
+
+```sh
+python3 -B -m tools.item_sources ../scratch generated/phase05 --item 733
+python3 -B -m tools.item_sources ../scratch generated/phase05 --item 981
+python3 -B tests/verify_acquisition.py ../scratch generated/phase05
+```
+
+Westfall Stew (733) has both a recipe and a reward from quest 38. Bernice's Necklace (981) has a quest-item flag and three different reported drop rates for the same NPC. Inspect `methods` for alternatives, `uses` for demand and `recipes` for spell links. Repeated evidence adds no stock. `candidate` means the listed checks found no blocker. Current availability remains unverified.
+
+The CLI assumes no player observations. [Decision 006](docs/decisions/006-acquisition.md) explains how to check a character snapshot, owned counts and individual offers in Python. The [Phase 10 report](docs/phases/10.md) records the gaps. No live inventory scan, transactions or profession changes.
 
 ## Development
 
