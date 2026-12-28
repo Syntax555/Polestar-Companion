@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 08** • The [dependency graph](decisions/004-dependency-graph.md) separates offline loss previews from a bounded [player command](phases/08.md). The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 09** • The [geography index](decisions/005-geography.md) groups work by location and checks [mine paths](cluster-inspection.md) in the pinned navigation mesh. The [dependency graph](decisions/004-dependency-graph.md) separates offline loss previews from a bounded [player command](phases/08.md). The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -68,6 +68,13 @@
 | H06, I03, I10 | Player-requested choice check | ADAPT | Private 0.5.1 Codex.IsLoaded(), Meta(), Quest(id) and Names.Ready() guards. Two reads for a pair or at most 13 for a single quest. [Replay both locales](phases/08.md) and degrade to unknown. |
 | H07, G03 | Relationship audit | EXTEND | Verify the master digest, predicate counts, directional closures, separate breadcrumbs and unknowns. Keep unreviewed sources outside the graph. |
 | H02, H05–H07, S02 | Live loss guarantees | BLOCKED | No target client, authoritative server gates or comprehensive in-game reverse index. The advisory command cannot prevent a manual or automated action. |
+| L01, M05 | Coordinates and heights | REUSE | [Existing typed positions](decisions/003-logical-model.md), live and Era frames and Codex heights. Keep missing or out-of-range values separate. |
+| L02, P11 | Place hierarchy | ADAPT | [Compiled guide and instance evidence](decisions/005-geography.md) separate named stops, floors and wings. Radius overlap alone cannot establish access. |
+| L03, Q03 | Area and actor indexes | EXTEND | Reopen the pinned Codex records to recover exact sources, gates and alternative spawns omitted from the inventory summaries. Check [reverse links](phases/09.md) including object interactions. |
+| L04, G03 | Alternatives and corrections | ADAPT | Inspect the release's 319 place records separately. Keep source, faction, target, order and unmatched references. No automatic overrides. |
+| L05, R04 | Door and floor checks | REUSE | [Polestar mesh replay](cluster-inspection.md) runs its own Lua harness at the release pin. Check both endpoints. Keep shifted departures out of accepted walks. |
+| L06, W03 | Offline inspection | IMPLEMENT | Deterministic area, quest and actor queries plus the [reviewed report](cluster-inspection.md). Reproduce from local data only. |
+| L02, L05, S02 | Complete subzone and live walking coverage | BLOCKED | No universal indoor assignments or live position evidence. Unverified paths stay unknown. |
 
 ## Immutable source references
 

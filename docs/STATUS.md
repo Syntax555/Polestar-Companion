@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 08
+# Polestar Completionist • Phase 09
 
-**Phase 08 passed its offline and simulated checks.** The [dependency graph](decisions/004-dependency-graph.md) uses [schema v2](model-v2.json) for eligibility and risk checks. The development addon offers `/pcchoice <ID> [ID]` in English and German. The [requirements register](REQUIREMENTS.md) tracks 100 obligations, 65 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 09 passed the offline geography gate.** The [mine report](cluster-inspection.md) shows the Fargodeep and Jasperlode entrances, objectives and replayed walking paths. The [geography index](decisions/005-geography.md) retains coordinates, source alternatives and missing evidence separately. The [requirements register](REQUIREMENTS.md) tracks 106 obligations, 71 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 09](phases/09.md) replayed four guide walks for six objectives. Jasperlode has another verified start at a different height. Two other navigation starts shifted horizontally and remain rejected. A shared UI position cannot establish a floor.
+- The [offline inspection tool](../README.md) covers 54 UI map keys, four world maps, 35 instance keys and nine wings with work. Smaller named groups are curated examples. Keep candidate drops separate from required stops and exterior spawns separate from wing membership.
 - [Phase 08](phases/08.md) distinguishes 1,014 reciprocal pairs from 338 one-way closures. Taking 287 may close 282. The converse is absent. A single-ID check cannot see every outgoing closure. Use a pair to compare both directions. Keep 13 additional breadcrumb risks in the offline graph.
 - The private 0.5.1 Codex reader is isolated in Choices.lua. It needs matching loaded data, reads at most 13 records on request and declines on incompatibility. No automatic warnings, gameplay interception or live guarantee.
 - [Phase 07](phases/07.md) retained 396 unresolved quests and 16 typed targets. Observed order cannot become a prerequisite. Eight optional goals and one revised hand-in remain proposals. No runtime database or live state was added.
@@ -73,4 +75,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_choices.py ../scratch/Polestar-0.5.1.zip` matched the independently decoded expectations for all 6,197 Codex records under both manifests and both simulated host languages.
 - `python3 -B tools/addon.py check` passed 78 Python tests, syntax and lint on 15 Lua files, and all packaged fixtures. See the [complete checks and limitations](phases/08.md).
 
-Phase 09 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md), server-specific loss rules and [distribution rights](LICENSING.md) open. No planner, publication or live deployment in this phase.
+[Phase 09](phases/09.md) added tools/{clusters,geography,spatial,walks}.py, tests/{test_geography,test_spatial,verify_clusters}.py, docs/cluster-inspection.md, docs/decisions/005-geography.md and docs/phases/09.md. Updated README.md, docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS}.md and tests/test_contract.py.
+
+- `python3 -B tests/verify_clusters.py ../scratch generated/phase05` retained 6,593 IDs and 18,348 source objective records. Verified both mine clusters, separated nine Mining Tools spots and preserved 319 place records. The mesh checks are offline.
+- `python3 -B -m tools.clusters ../scratch generated/phase05 --report | cmp - docs/cluster-inspection.md` matched. `python3 -B tools/addon.py check` passed 92 tests and 15 Lua lint and syntax checks, plus packaged fixtures. Addon ZIP identical to Phase 08. See the [complete checks and limitations](phases/09.md).
+
+Phase 10 can begin on independent offline work that preserves uncertainty. Keep the denominator, build, [live checks](integration.md), unverified route endpoints, server-specific rules and [distribution rights](LICENSING.md) open. No planner, publication or live deployment in this phase.

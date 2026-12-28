@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 08** adds an on-demand quest choice check and an [offline dependency graph](docs/decisions/004-dependency-graph.md). The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 09** adds [offline geography and objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -37,6 +37,21 @@ The [Phase 06 register](docs/research/gaps.md) covers 175 fields and review ques
 The [version 2 field manifest](docs/model-v2.json) describes typed Polestar references, objectives, requirement groups, travel, supply and scoped availability. Each claim retains its source, build, confidence and evidence. Observed order stays separate from requirements. A proposed correction never replaces the original.
 
 Run `python3 -B -m tools.model` to print the manifest. The [Phase 07 report](docs/phases/07.md) covers the original evidence contracts. With the local Phase 05 ledger, `python3 -B -m tools.graph_audit generated/phase05 --quest 555` verifies relationship counts and previews risks for the supplied ID. It assumes no character state. The [Phase 08 report](docs/phases/08.md) includes the optional replay against the actual 0.5.1 reader. No database or player data is required for standard checks.
+
+## Inspect objective clusters
+
+The [Fargodeep and Jasperlode inspection](docs/cluster-inspection.md) is readable without game files. The offline tool uses the [Phase 05 inputs](docs/research/inventory.md) plus a checkout containing the pinned guides, corrections and navigation tests. Use the repository root and adjust both local paths as needed.
+
+```sh
+python3 -B -m tools.clusters ../scratch generated/phase05 --area mine/57
+python3 -B -m tools.clusters ../scratch generated/phase05 --area wing/dire-maul/west
+python3 -B -m tools.clusters ../scratch generated/phase05 --quest 151
+python3 -B -m tools.clusters ../scratch generated/phase05 --npc 476
+python3 -B -m tools.clusters ../scratch generated/phase05 --object 562114
+python3 -B -m tools.clusters ../scratch generated/phase05 --report
+```
+
+The default JSON covers both mines. Add `--walks` to run the pinned Lua 5.1 walking harness. `--report` includes this replay and renders Markdown. Numeric JSON locations use UI fractions and a separate height in yards. The report displays percentages. A null walk means no path was verified for that task. Area membership and possible drops do not establish eligibility. The development addon remains unchanged.
 
 ## Development
 
