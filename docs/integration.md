@@ -31,9 +31,15 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Action feasibility
+
+- [ ] In an instrumented build, check that only a single advisory can leave the [validator](decisions/012-actions.md). Inspect input freshness again before using the result. No quest, purchase, item use, invitation, guide goal or macro should be triggered by a check.
+- [ ] Compare log counts, headers and both caps against actual acceptance constraints, including hidden quests. Hold when the populations differ. Observe an ordinary pickup and verify that an objective suggestion requires a current active quest. A suggested turn-in cannot free a slot.
+- [ ] Compare stack space and usable slots for a specific item with a full bag, a partial stack and a specialized bag. Recheck price, stock, cooldown, skill and active character. No purchases, profession changes or quest losses are required for these checks.
+
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.7.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.8.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.

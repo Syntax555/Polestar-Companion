@@ -12,10 +12,10 @@ local events = {
     PLAYER_REGEN_DISABLED = "pause", PLAYER_REGEN_ENABLED = "resume",
 }
 
-local frame, worker, armed, running, combat
+local frame, worker, inspect, armed, running, combat
 local pending, job, published
 local generation, state = 0, "stopped"
-local lastSteps, lastMs = 0, nil
+local lastSteps, lastMs, refusal = 0, nil, nil
 
 -- Borrowed read-only result. The old plan remains visible during work as stale.
 function scheduler.Plan()
@@ -25,7 +25,7 @@ end
 
 function scheduler.Status()
     return {
-        state = state, generation = generation, count = pending and pending.count or 0,
+        state = state, generation = generation, count = pending and pending.count or 0, refusal = refusal,
         reconcile = pending and pending.reconcile or false, steps = lastSteps, elapsedMs = lastMs,
     }
 end
@@ -78,7 +78,7 @@ local function snapshot()
 end
 
 local function slice(token)
-    lastSteps, lastMs = 0, nil
+    lastSteps, lastMs, refusal = 0, nil, nil
     local ok, locked = pcall(fighting)
     if not ok or locked == nil then return sleep("combatUnknown") end
     if locked then
@@ -96,6 +96,22 @@ local function slice(token)
         if generation ~= token then return end
         lastSteps = i
         if not success then return discard("workerError") end
+        -- Only one immediate action can be supported by this observation.
+        -- Check it after the last worker step, inside the timed slice.
+        local checked
+        if done ~= false then
+            if done ~= true and done ~= "reconciled" then return discard("workerError") end
+            if pending.reconcile and done ~= "reconciled" then return discard("incomplete") end
+            if job.draft.actions ~= nil then return discard("invalidAction") end
+            if inspect or job.draft.action ~= nil then
+                checked = ns.Actions.Check(job.draft.action, inspect, token)
+                if generation ~= token then return end
+                if checked.state ~= "feasible" then
+                    refusal = checked.reason
+                    return discard(checked.state .. "Action")
+                end
+            end
+        end
         local measured, now = pcall(stamp)
         if generation ~= token then return end
         if not measured or not now or now < previous then
@@ -104,9 +120,7 @@ local function slice(token)
         end
         previous, lastMs = now, now - start
         if done ~= false then
-            if done ~= true and done ~= "reconciled" then return discard("workerError") end
-            if pending.reconcile and done ~= "reconciled" then return discard("incomplete") end
-            published = { plan = job.draft, token = token }
+            published = { plan = checked and { action = checked } or job.draft, token = token }
             job, pending = nil, nil
             return sleep("idle")
         end
@@ -190,16 +204,18 @@ local function detach()
     end
 end
 
-function scheduler.Start(step)
-    if worker or type(step) ~= "function" then return false end
+function scheduler.Start(step, inspectAction)
+    if worker or type(step) ~= "function" or (inspectAction ~= nil and type(inspectAction) ~= "function") then
+        return false
+    end
     local ok, ready = pcall(listen)
     if not ok or not ready then
         detach()
         state = "eventsUnknown"
         return false
     end
-    worker, state, combat = step, "idle", false
-    lastSteps, lastMs = 0, nil
+    worker, inspect, state, combat = step, inspectAction, "idle", false
+    lastSteps, lastMs, refusal = 0, nil, nil
     return true
 end
 
@@ -231,7 +247,7 @@ end
 
 function scheduler.Stop()
     if not worker then return end
-    worker, pending, published = nil, nil, nil
+    worker, inspect, pending, published, refusal = nil, nil, nil, nil, nil
     discard("stopped")
     detach()
 end

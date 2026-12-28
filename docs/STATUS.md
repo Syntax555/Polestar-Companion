@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 15
+# Polestar Completionist • Phase 16
 
-**Phase 15 passed the ledger gate for the pinned inventory and fixtures.** Both manifests accounted for 6,593 IDs, explained all eleven current states and matched three full rebuilds after incremental changes. The [requirements register](REQUIREMENTS.md) tracks 146 obligations, 111 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 16 passed the action feasibility gate in both packaged simulations.** All 13 action kinds were checked. An inactive quest cannot earn objective credit and a full log blocks a pickup. The [requirements register](REQUIREMENTS.md) tracks 153 obligations, 118 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Decision 012](decisions/012-actions.md) checks one immediate advisory at the end of a scheduler job. A worker supplies the request. An independent provider must confirm external facts. Missing or stale evidence withholds the action and preserves the previous result as stale. Only observed changes can support subsequent steps.
+- [Phase 16](phases/16.md) checks carried items, compatible space, money, time, profession and loss evidence. An unknown duration cannot satisfy a deadline. No protected operations, automatic guides or planner were added. The log limits, inventory fit and method-specific facts still need live confirmation.
 - Use `/pcledger 555` to check one quest in English or German. [Decision 011](decisions/011-ledger.md) separates present start conditions from lifetime credit. Positive character observations survive a profession change. An NPC offer indicates current visibility only. No profession changes or quest actions run.
 - [Phase 15](phases/15.md) assigns 3,813 IDs to the log map, 2,215 to a fallback and 565 to the unassigned group. The [coverage table](ledger-coverage.md) includes all 396 unresolved IDs. Each ID counts once. Keep the 80 reader disagreements and missing server rules explicit. There is no certified personal completion percentage.
 - [Character observations](decisions/010-character-state.md) use the logged-in owner, server clock and client build. Use `/pcstatus character` for identity and capacity checks and `/pcstatus item 733` to sample carried and bank quantities. A closed bank can supply historical evidence only.
@@ -124,4 +126,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 50 listener names and additional calls. `python3 -B -m tools.ledger generated/phase05 | cmp - docs/ledger-coverage.md` matched. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` reconciled 65 reporting groups on each manifest. A simulated quest 27 completion affected two rows and a skill 185 change affected 13.
 - `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 29 Lua files and all packaged simulations. The `0.7.0-dev` ZIP contains eleven files. See the [complete checks and limitations](phases/15.md).
 
-Phase 16 can begin on independent work that preserves unresolved evidence. Recheck timing with a real worker. Keep the installed build, [live checks](integration.md), reset windows, full quest universe, server-specific rules, market evidence, unverified entrances, missing raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 15.
+[Phase 16](phases/16.md) added addon/PolestarCompletionist/Actions.lua, tests/actions.lua, tests/fixtures/character.lua, docs/decisions/012-actions.md and docs/phases/16.md. Updated both TOCs, Scheduler.lua, tools/addon.py, tests/character.lua, tests/{test_addon,test_contract,verify_acquisition,verify_runtime}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/actions.lua addon/PolestarCompletionist` passed all 13 advisory types and refusal tests in both manifests. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified four quest targets and replayed all 6,593 IDs. `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` verified the supply fixtures and all 189,639 source assertions.
+- `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 32 Lua files and all simulations. A clean export reproduced the twelve-file, 94,090-byte `0.8.0-dev` ZIP. See the [complete checks and timing limits](phases/16.md).
+
+Phase 17 can begin with the advisory contract and explicit unknowns. Keep the installed build, [live checks](integration.md), complete evidence provider, frame costs, reset windows, full quest universe, server rules, market evidence, unverified entrances, raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 16.
