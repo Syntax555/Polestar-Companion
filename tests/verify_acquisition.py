@@ -73,6 +73,11 @@ def verify(root, directory):
             any(r.via == Quest(38) and r.count == 3 and not r.choice for r in methods(733, "reward")),
             "Westfall Stew alternatives")
     require(index.crafts[21143][0][1] == ((6889, 1), (17194, 1)), "recipe quantities")
+    require(index.crafts[7752][0][1] == ((6303, 1),) and
+            any(r.spell == 7752 and r.skill == 185 and r.rank == 1 for r in methods(787, "craft")) and
+            any(r.via == Actor("npc", 1678) for r in methods(787, "vendor")), "action supply fixtures")
+    require(any(r.via == Actor("object", 176589) and r.skill == 182 and r.rank == 300
+                for r in methods(13468, "gather")), "action gathering fixture")
     require(any(r.via == Quest(6) and r.choice for r in methods(60, "reward")), "choice")
     player = Snapshot(side="A", skills={185: 0, 182: 0, 333: 0, 393: 0, 356: 0})
     for item, channel in ((787, "craft"), (13468, "gather"), (10940, "disenchant"),

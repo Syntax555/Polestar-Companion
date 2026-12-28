@@ -40,6 +40,7 @@ def ledger_rows(directory, temp):
     """Derive independent zone, gate and disagreement checks from the hashed inventory."""
     require(ledger.REPORT.read_bytes() == ledger.report(directory).encode(), "stale zone counts")
     seen = set()
+    targets = {28: ("object", 15885), 55: ("use", 7297), 151: ("item", 1528), 287: ("kill", 1123)}
     with (directory / "master.jsonl").open(encoding="utf-8") as source, (
             temp / "ledger.tsv").open("w", encoding="ascii") as output:
         for row in map(json.loads, source):
@@ -47,12 +48,20 @@ def ledger_rows(directory, temp):
             require(key not in seen, "duplicate ledger ID")
             seen.add(key)
             c, q = (row["sources"].get(name, {}) for name in ("codex", "questdb"))
+            if key in targets:
+                kind, target = targets.pop(key)
+                require(c and q and c.get("objectives"), f"missing action fixture {key}")
+                first = c["objectives"][0]
+                matches = (target in first.get("use", []) if kind == "use" else
+                           (first.get("kind"), first.get("id")) == (kind, target))
+                require(matches, f"changed action fixture {key}")
             disputed = any(c.get(k) != q.get(k) for k in ("side", "classes", "races", "minLevel", "zone", "skill"))
             disputed |= any(sorted(c.get(k, [])) != sorted(q.get(k, [])) for k in ("all", "any", "closedBy"))
             print(key, int(bool(c)), c.get("logMap") or c.get("zone", 0), int(disputed),
                   int(c.get("repeatable", False)), c.get("skill", 0), c.get("rank", 0),
                   q.get("holiday", 0), c.get("acceptGate", [0])[0], file=output)
     require(len(seen) == 6593, "missing ledger IDs")
+    require(not targets, "missing action targets")
 
 
 def verify(root, directory):

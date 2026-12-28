@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 15** adds a [quest ledger](docs/decisions/011-ledger.md) that explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 16** adds [action checks](docs/decisions/012-actions.md) for a future planner. The [quest ledger](docs/decisions/011-ledger.md) explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -70,9 +70,15 @@ python3 -B tests/verify_runtime.py ../scratch generated/phase05
 
 The generator writes two private evaluation files under `generated/phase12/` and prints the [versioned manifest](docs/runtime-manifest.json). Keep the generated files local. Normal builds need neither those files nor an upstream installation. The builder checks both private reader hashes and the license gate. Recheck the manifest and rerun the replay when changing either reader.
 
+## Check an action in development
+
+The [action model](docs/decisions/012-actions.md) checks one proposed step before the scheduler makes it available. A full quest log blocks a pickup. A suggested hand-in leaves the slot occupied until the character state changes. A kill can count toward a quest only after the client confirms the quest is active.
+
+Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 kinds with simulated observations, or use the [full check](#development) for both packaged manifests. The [Phase 16 results](docs/phases/16.md) describe the remaining evidence needed for live suggestions. This build adds no command, automatic route or gameplay action.
+
 ## Inspect scheduling
 
-Version `0.7.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.8.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 
