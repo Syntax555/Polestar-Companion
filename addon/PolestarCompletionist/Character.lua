@@ -3,7 +3,7 @@ local addon, ns = ...
 local character, readers = {}, {}
 ns.Character = character
 local LIMIT = 128
-local owner, store, storage, bankCount, bankOpen, savesAt
+local owner, store, storage, bankCount, bankOpen, savesAt, gossipOpen
 local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
 local untracked = {}
 local active, session = false, {}
@@ -53,6 +53,7 @@ local function mount(guid, now)
         end
     end
     if not legacy and type(old.turnedIn) ~= "table" then return nil, "invalid" end
+    if old.completedAt ~= nil and type(old.completedAt) ~= "table" then return nil, "invalid" end
     local count, migrated = 0, {}
     for item, sample in pairs(old.bank) do
         count = count + 1
@@ -70,6 +71,7 @@ local function mount(guid, now)
 end
 
 local function reset()
+    gossipOpen = false
     session = {}
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
@@ -111,8 +113,9 @@ local function revision(domain, key)
 end
 
 local signals = {
+    GOSSIP_SHOW = "offer", GOSSIP_CLOSED = "offer", GOSSIP_OPTIONS_REFRESHED = "offer",
     PLAYER_LEVEL_UP = "identity", NEUTRAL_FACTION_SELECT_RESULT = "identity", PLAYER_MONEY = "money",
-    QUEST_LOG_UPDATE = "log quest history", QUEST_ACCEPTED = "log", QUEST_REMOVED = "log",
+    QUEST_LOG_UPDATE = "log quest history offer", QUEST_ACCEPTED = "log offer", QUEST_REMOVED = "log",
     QUEST_TURNED_IN = "log history", QUEST_WATCH_UPDATE = "", QUEST_DATA_LOAD_RESULT = "",
     BAG_UPDATE_DELAYED = "bags bank quest", ITEM_LOCK_CHANGED = "bags",
     BANKFRAME_OPENED = "bank", BANKFRAME_CLOSED = "bank", PLAYERBANKSLOTS_CHANGED = "bank",
@@ -150,7 +153,9 @@ local function handle(event, arg)
     if not active or not signals[event] then return end
     serial = serial + 1
     affected(event, invalidate, arg)
-    if event == "QUEST_TURNED_IN" then
+    if event == "GOSSIP_SHOW" or event == "GOSSIP_CLOSED" then
+        gossipOpen = event == "GOSSIP_SHOW"
+    elseif event == "QUEST_TURNED_IN" then
         local q, now = id(arg), connect()
         if q and now and store then store.turnedIn[q] = now end
     elseif event == "BANKFRAME_OPENED" then
@@ -211,6 +216,19 @@ local function read(kind, key, a, b)
         scope = "character", storage = storage, events = registrations and not untracked[spec.domain] }
     spec.read(result, key, a, b)
     if rev ~= revision(spec.domain, key) or player() ~= owner then return unknown("changed") end
+    -- Additive v2 history. A positive character flag is evidence at read time,
+    -- never a fabricated hand-in event, account flag or current reset window.
+    if (kind == "flags" or kind == "quest") and store then
+        if result.completed == true then
+            store.completedAt = store.completedAt or {}
+            store.completedAt[key] = now
+        end
+        local at = store.completedAt and integer(store.completedAt[key], 1)
+        if at and at <= now then
+            result.completedAt = at
+            if result.state == "unknown" then result.state = "partial" end
+        end
+    end
     if not result.state then result.state = "known" end
     return result
 end
@@ -261,6 +279,7 @@ end
 ns.CharacterInputs = {
     readable = readable, integer = integer, id = id, bank = bank,
     bankOpen = function() return bankOpen end,
+    gossipOpen = function() return gossipOpen end,
     savesAt = function() return savesAt end,
     handIn = function(q, now)
         local at = store and integer(store.turnedIn[q], 1)

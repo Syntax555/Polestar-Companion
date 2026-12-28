@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 14** adds [character observations](docs/decisions/010-character-state.md) and two status checks. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 15** adds a [quest ledger](docs/decisions/011-ledger.md) that explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -11,6 +11,16 @@ A standalone WoW Forever companion for players who want to preserve quest opport
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Check a quest
+
+Run `/pcledger 555` after login. Replace 555 with a numeric quest ID. The command explains the current status, lifetime outlook and reporting map in English or German. It checks the current character and any compatible Polestar 0.5.1 packs already loaded. A missing pack leaves some rules unknown.
+
+An NPC offer can show that a quest is available now. It cannot establish that accepting is safe. Check `/pcchoice` for possible exclusions. Past completions remain credited if a profession changes. A disabled session flag says nothing about future sessions.
+
+The [coverage table](docs/ledger-coverage.md) assigns 6,593 reviewed IDs to 64 UI maps and an unassigned group. It includes 396 unresolved IDs. No server-wide completion percentage is established. See the [counting rules](docs/decisions/011-ledger.md) and [fixture results](docs/phases/15.md).
+
+**Deutsch** · `/pcledger 555` zeigt den aktuellen Status, die langfristige Einschätzung und die zugeordnete Karte. Frühere Abschlüsse bleiben auch nach einem Berufswechsel erhalten. Prüfe mögliche Ausschlüsse mit `/pcchoice`.
 
 ### Check your character
 
@@ -23,7 +33,7 @@ On the reference build, use these commands after login. A `?` means the client c
 
 Check an item while your character bank is open to save a sample. After closing it, the same command labels the last readable quantity as historical. Recheck at the bank after moving items. The addon never treats historical stock as available.
 
-The client saves `PolestarCompletionistCharDB` per character. It contains the character GUID, the last observed hand-in time per quest and up to 128 requested bank samples. Keep your SavedVariables file private. The companion never uploads it. See [storage and rollback](docs/decisions/010-character-state.md) and [what was tested](docs/phases/14.md).
+The client saves `PolestarCompletionistCharDB` per character. It contains the character GUID, observed hand-in times, timestamps of positive character completion flags and up to 128 requested bank samples. Keep your SavedVariables file private. The companion never uploads it. See [storage and rollback](docs/decisions/010-character-state.md) and [what was tested](docs/phases/14.md).
 
 **Deutsch** · `/pcstatus character` zeigt Charakterwerte und den Speicherstatus. Mit `/pcstatus item 733` prüfst du den Bestand. Öffne dafür die Charakterbank. Bei geschlossener Bank ist der gespeicherte Wert ein früherer Stand. Ein `?` bedeutet, dass der Wert unbekannt ist.
 
@@ -62,7 +72,7 @@ The generator writes two private evaluation files under `generated/phase12/` and
 
 ## Inspect scheduling
 
-Version `0.6.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.7.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

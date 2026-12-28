@@ -1,4 +1,5 @@
 -- Explicit advisory only. No login work, event subscriptions or character state.
+local _, ns = ...
 local enabled = true -- Build-time switch for the private 0.5.1 reader.
 local messages = {
     enUS = {
@@ -60,15 +61,43 @@ local function reader()
     assert(type(meta) == "table" and meta.schema == 1 and meta.build == "1.60.1.70888"
         and meta.builtAt == "2026-12-21T10:01:28.000Z" and meta.localExtras == false
         and type(meta.counts) == "table" and meta.counts.quest == 6197)
-    return function(id)
+    return function(id, gates)
         local q = codex.Quest(id)
         assert(type(q) == "table" and q.id == id and type(q.objectives) == "table"
             and type(q.start) == "table" and type(q["end"]) == "table")
         assert(q.parent == nil or valid(q.parent) and q.parent ~= id)
-        return {
+        local row = {
             id = id, closedBy = references(q.closedBy, id, 12),
             parent = q.parent, active = references(q.activePre, id, 1)[1],
         }
+        if gates then
+            local function list(value, limit)
+                if type(value) == "table" and next(value) == nil then return {} end
+                local ids = references(value, id, limit)
+                table.sort(ids)
+                return ids
+            end
+            for _, key in ipairs({ "minLevel", "classes", "zone", "logZone", "skill", "skillRank", "reqSpell" }) do
+                assert(q[key] == nil or valid(q[key]))
+                row[key] = q[key]
+            end
+            assert(q.races == nil or type(q.races) == "number" and q.races > 0
+                and q.races < 2 ^ 34 and q.races % 1 == 0)
+            assert(q.faction == nil or q.faction == "A" or q.faction == "H")
+            assert(q.repeatable == nil or type(q.repeatable) == "boolean")
+            row.races, row.side, row.repeatable = q.races, q.faction, q.repeatable
+            row.all, row.any = list(q.pre, 19), list(q.preAny, 40)
+            row.exclSpells = references(q.exclSpells, nil, 2)
+            table.sort(row.exclSpells)
+            table.sort(row.closedBy)
+            if q.acceptRep then
+                local rep = q.acceptRep
+                assert(valid(rep.faction) and valid(rep.standing) and rep.standing <= 8)
+                assert(rep.points == nil or rep.points == 0 or valid(rep.points))
+                row.rep = { faction = rep.faction, standing = rep.standing, points = rep.points }
+            end
+        end
+        return row
     end
 end
 
@@ -77,6 +106,20 @@ local function blockedBy(q, id)
         if id == other then return true end
     end
     return false
+end
+
+-- Use the same host and language checks for a single ledger entry.
+function ns.CodexGates(id)
+    local ok, row = pcall(function()
+        assert(valid(id))
+        local read = reader()
+        local result = read(id, true)
+        for _, other in ipairs(result.closedBy) do
+            if blockedBy(read(other), id) then result.choice = other break end
+        end
+        return result
+    end)
+    if ok then return row end
 end
 
 local function report(text, first, second)

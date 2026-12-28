@@ -129,7 +129,17 @@ local function hostReplay()
     assert(#ids == 6197 and missing == 396)
     for k in pairs(store.cache) do assert(k == "quests") end
     print(("PASS %d records, four dependency fields, %d unresolved, one host load, no eager decodes"):format(#ids, missing))
-    if toc:find("Camelot") then return end
+    local function ledger()
+        env.GetLocale = function() return "enUS" end
+        host.OnInit, host.Compat.GetQuestTitle = noop, noop
+        for _, namePart in ipairs({ "Polestar/Core/Names", "Polestar/Lookup/Codex", "Polestar_Codex/Meta",
+                                     "Polestar_Codex/Quests1", "Polestar_Codex/Quests2" }) do
+            run(namePart .. ".lua", "Polestar", host)
+        end
+        dofile("tests/ledger_replay.lua")(ns, folder)
+        assert(loads == 1 and fired == 1)
+    end
+    if toc:find("Camelot") then return ledger() end
 
     local hold = q.QuestRecord(555)
     bench("host record hot", 30000, function() assert(q.QuestRecord(555) == hold) end)
@@ -153,6 +163,7 @@ local function hostReplay()
     local follow = (os.clock() - start) * 1000
     print(("host first ClosedBy %.3f ms / %.2f KiB, subsequent first FollowUps %.3f ms / %.2f KiB"):format(
         closed, mid - prev, follow, memory() - mid))
+    ledger()
 end
 
 local function compare()

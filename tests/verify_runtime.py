@@ -9,7 +9,7 @@ import tempfile
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools import addon, catalogs, runtime_index as ri
+from tools import addon, catalogs, ledger, runtime_index as ri
 from tools.catalogs import require
 
 
@@ -36,6 +36,25 @@ def expectations(z, temp):
             print(*row, sep="\t", file=output)
 
 
+def ledger_rows(directory, temp):
+    """Derive independent zone, gate and disagreement checks from the hashed inventory."""
+    require(ledger.REPORT.read_bytes() == ledger.report(directory).encode(), "stale zone counts")
+    seen = set()
+    with (directory / "master.jsonl").open(encoding="utf-8") as source, (
+            temp / "ledger.tsv").open("w", encoding="ascii") as output:
+        for row in map(json.loads, source):
+            key = row["id"]
+            require(key not in seen, "duplicate ledger ID")
+            seen.add(key)
+            c, q = (row["sources"].get(name, {}) for name in ("codex", "questdb"))
+            disputed = any(c.get(k) != q.get(k) for k in ("side", "classes", "races", "minLevel", "zone", "skill"))
+            disputed |= any(sorted(c.get(k, [])) != sorted(q.get(k, [])) for k in ("all", "any", "closedBy"))
+            print(key, int(bool(c)), c.get("logMap") or c.get("zone", 0), int(disputed),
+                  int(c.get("repeatable", False)), c.get("skill", 0), c.get("rank", 0),
+                  q.get("holiday", 0), c.get("acceptGate", [0])[0], file=output)
+    require(len(seen) == 6593, "missing ledger IDs")
+
+
 def verify(root, directory):
     manifest, local = ri.build(root, directory)
     require(ri.MANIFEST.read_bytes() == ri.render(manifest).encode(), "stale runtime manifest")
@@ -55,6 +74,10 @@ def verify(root, directory):
             (temp / name).write_bytes(data)
         with ZipFile(root / "Polestar-0.5.1.zip") as z:
             expectations(z, temp)
+            ledger_rows(directory, temp)
+            for name in ("Polestar/Core/Names.lua", "Polestar/Lookup/Codex.lua", "Polestar_Codex/Meta.lua",
+                         "Polestar_Codex/Quests1.lua", "Polestar_Codex/Quests2.lua"):
+                z.extract(name, temp)
             for name in (*ri.CORE, ri.TOC, *("Polestar_QuestDB/" + f for f in ri.PACK)):
                 data = z.read(name)
                 require(ri.digest(data) == manifest["polestar"]["sha256"][name], "changed replay module")

@@ -75,7 +75,7 @@ local function fixture(suffix, db, guid, declined)
     f:fire("ADDON_LOADED", "Polestar")
     f:fire("ADDON_LOADED", addon)
     assert(ns.Character.Read("identity").reason == "offline" and env.PolestarCompletionistCharDB == db)
-    return ns.Character, f, env
+    return ns.Character, f, env, ns.Ledger
 end
 
 local function fresh(suffix)
@@ -371,6 +371,50 @@ local function migration(suffix)
     assert(c.Read("bank", 733).storage == "ready")
 end
 
+local function eligibility(suffix)
+    local _, f, e, ledger = fixture(suffix)
+    f:login()
+    local command = e.SlashCmdList.POLESTARCOMPLETIONISTLEDGER
+    local disabled, offers = false, 0
+    e.C_QuestLog.IsQuestDisabledForSession = function() return disabled end
+    e.C_GossipInfo = { GetAvailableQuests = function()
+        offers = offers + 1
+        return { { questID = 555, isTrivial = true } }
+    end }
+    local db = e.PolestarCompletionistCharDB
+    assert(ledger.Lookup(555).current == "unknown" and not db.completedAt and offers == 0)
+    f:fire("GOSSIP_SHOW")
+    local offered = ledger.Lookup(555)
+    assert(offered.current == "available" and offered.reason == "offer" and not offered.ever)
+    assert(ledger.Lookup(287).current == "unknown")
+    command("555")
+    assert(f.captures[1]:find("offered by this NPC"))
+    f:fire("GOSSIP_CLOSED")
+    assert(ledger.Lookup(555).current == "unknown" and offers == 3)
+    disabled = true
+    local session = ledger.Lookup(555)
+    assert(session.current == "disabled" and session.lifetime == "unknown" and session.reason == "session")
+    disabled, f.flags[555] = false, true
+    f:fire("QUEST_LOG_UPDATE")
+    assert(ledger.Lookup(555).current == "completed" and db.completedAt[555] == f.now and not db.turnedIn[555])
+    f.locale = "deDE"
+    command("555")
+    assert(f.captures[2]:find("abgeschlossen"))
+    f.flags[555] = false
+    f:fire("SKILL_LINES_CHANGED")
+    local prior = ledger.Lookup(555)
+    assert(prior.ever and prior.current == "unknown" and prior.lifetime == "completed")
+    f:fire("PLAYER_LOGOUT")
+    local _, back, _, reloaded = fixture(suffix, db)
+    back:login()
+    assert(reloaded.Lookup(555).ever)
+    back.guid = "private-other"
+    assert(not reloaded.Lookup(555).ever)
+    local blocked, bad = fixture(suffix, { version = 2, owner = f.guid, bank = {}, turnedIn = {}, completedAt = true })
+    bad:login()
+    assert(blocked.Read("identity").storage == "invalid" and not ledger.Lookup(-1))
+end
+
 local function bulk(suffix, path)
     local c, f = fixture(suffix)
     f:login()
@@ -411,6 +455,7 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     endgame(suffix)
     relog(suffix)
     migration(suffix)
+    eligibility(suffix)
     if arg[2] then bulk(suffix, arg[2]) end
 end
 print("PASS: character reads, fresh/mid/endgame, event deltas, profession swap, bank, relog and migrations (mock)")

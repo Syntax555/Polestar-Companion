@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 14
+# Polestar Completionist • Phase 15
 
-**Phase 14 passed the character adapter fixture gate.** Both manifests passed fresh, mid-level and endgame scenarios, profession changes, relog and event-delta checks. The [requirements register](REQUIREMENTS.md) tracks 138 obligations, 103 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 15 passed the ledger gate for the pinned inventory and fixtures.** Both manifests accounted for 6,593 IDs, explained all eleven current states and matched three full rebuilds after incremental changes. The [requirements register](REQUIREMENTS.md) tracks 146 obligations, 111 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- Use `/pcledger 555` to check one quest in English or German. [Decision 011](decisions/011-ledger.md) separates present start conditions from lifetime credit. Positive character observations survive a profession change. An NPC offer indicates current visibility only. No profession changes or quest actions run.
+- [Phase 15](phases/15.md) assigns 3,813 IDs to the log map, 2,215 to a fallback and 565 to the unassigned group. The [coverage table](ledger-coverage.md) includes all 396 unresolved IDs. Each ID counts once. Keep the 80 reader disagreements and missing server rules explicit. There is no certified personal completion percentage.
 - [Character observations](decisions/010-character-state.md) use the logged-in owner, server clock and client build. Use `/pcstatus character` for identity and capacity checks and `/pcstatus item 733` to sample carried and bank quantities. A closed bank can supply historical evidence only.
 - [Phase 14](phases/14.md) keeps account flags, native completion, prior hand-ins and public Polestar hints separate. The character listener invalidates observations without running a planner. Keep SavedVariables private. Confirm actual registration, bank types, skill and lockout fields in game.
 - The [scheduler](decisions/009-scheduler.md) starts only with an internal worker. It stages up to 128 distinct quest IDs, pauses in combat and replaces the last plan only on successful completion. A worker must explicitly reconcile overflow. No planner starts in this build.
@@ -34,7 +36,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times and bank samples. There is no quest planner yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. There is no quest planner yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -117,4 +119,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 47 listener names and additional signatures. `python3 -B tests/verify_spike.py ../scratch/polestar` exercised real public quest helpers on both pinned engines under client stubs. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified 6,197 simulated completion IDs across 97 pages per manifest and broad invalidation after 128 keys.
 - `python3 -B tools/addon.py check` passed 126 Python tests, lint and syntax checks on 26 Lua files and all simulations. A clean export reproduced the ten-file, 60,094-byte `0.6.0-dev` ZIP. See the [complete checks and limits](phases/14.md).
 
-Phase 15 can begin on independent work that preserves unknowns. Recheck timing with a real planning worker. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 14.
+[Phase 15](phases/15.md) added addon/PolestarCompletionist/Ledger.lua, tools/ledger.py, tests/{ledger.lua,ledger_replay.lua,test_ledger.py}, docs/decisions/011-ledger.md, docs/ledger-coverage.md and docs/phases/15.md. Updated both TOCs, Character.lua, Choices.lua, Observations.lua, QuestData.lua, tools/addon.py, tests/{character,runtime_replay}.lua, tests/{test_addon,test_contract,verify_client,verify_runtime}.py, README.md, docs/runtime-manifest.json and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 50 listener names and additional calls. `python3 -B -m tools.ledger generated/phase05 | cmp - docs/ledger-coverage.md` matched. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` reconciled 65 reporting groups on each manifest. A simulated quest 27 completion affected two rows and a skill 185 change affected 13.
+- `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 29 Lua files and all packaged simulations. The `0.7.0-dev` ZIP contains eleven files. See the [complete checks and limitations](phases/15.md).
+
+Phase 16 can begin on independent work that preserves unresolved evidence. Recheck timing with a real worker. Keep the installed build, [live checks](integration.md), reset windows, full quest universe, server-specific rules, market evidence, unverified entrances, missing raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 15.

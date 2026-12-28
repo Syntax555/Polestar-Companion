@@ -92,6 +92,8 @@ def check_character(globals_, named, events):
     """Audit the shipped listener and reads beyond the Phase 02 matrix."""
     for path, inputs, outputs in (
             ("GetMoney", "", "result:number"),
+            ("C_GossipInfo.GetAvailableQuests", "", "info:GossipQuestUIInfo[]"),
+            ("C_QuestLog.IsQuestDisabledForSession", "questID:number", "isDisabled:bool"),
             ("GetBindLocation", "", "result:cstring"),
             ("C_SpellBook.IsSpellKnown", 'spellID:number, spellBank:SpellBookSpellBank="Player"', "isKnown:bool")):
         signatures = [(fields(f["arguments"]), fields(f["returns"])) for _, f, _ in named.get(path, ())]
