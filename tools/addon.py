@@ -1,6 +1,8 @@
 """One offline build path for development, CI and a fresh local installation."""
 import argparse
+import hashlib
 from io import BytesIO
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -11,15 +13,29 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "PolestarCompletionist"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
-MODULES = ("Adapters.lua", "Status.lua", "Spike.lua", "Choices.lua")
+MODULES = ("Adapters.lua", "QuestData.lua", "Status.lua", "Spike.lua", "Choices.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
+RUNTIME_MANIFEST = ROOT / "docs" / "runtime-manifest.json"
 
 
 def plain(path):
     if path.is_symlink() or path.is_junction():
         raise ValueError(f"refusing link or junction: {path}")
     return path
+
+
+def check_readers(files, manifest):
+    """Data access is read-only. Re-review changes to either private adapter."""
+    if not isinstance(manifest, dict) or type(manifest.get("schema")) is not int or manifest["schema"] != 1:
+        raise ValueError("unrecognized runtime manifest")
+    gate = manifest.get("licenseGate")
+    if not isinstance(gate, dict) or gate.get("upstreamData") != "local-review-only" or (
+            gate.get("bundleDelta") is not False or gate.get("publish") is not False):
+        raise ValueError("unrecognized runtime license gate")
+    readers = {name: hashlib.sha256(files[name]).hexdigest() for name in ("Choices.lua", "QuestData.lua")}
+    if manifest.get("readers") != readers:
+        raise ValueError("data reader differs from the reviewed runtime manifest")
 
 
 def sources(folder):
@@ -51,6 +67,7 @@ def sources(folder):
         raise ValueError("unexpected or repeated TOC metadata")
     if [line for line in lines if line and not line.startswith("##")] != list(MODULES):
         raise ValueError("unexpected TOC file or load order")
+    check_readers(files, json.loads(RUNTIME_MANIFEST.read_bytes()))
     return files
 
 
@@ -108,6 +125,7 @@ def check():
         run("lua5.1", "tests/scaffold.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/spike.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/choices.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/quest_data.lua", str(Path(tmp) / NAME))
     return artifact
 
 

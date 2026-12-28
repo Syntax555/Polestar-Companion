@@ -1,9 +1,12 @@
-# Polestar Completionist • Phase 11
+# Polestar Completionist • Phase 12
 
-**Phase 11 passed the offline instance coverage and readiness fixture gate.** The [coverage report](instance-coverage.md) reconciles all 28 dungeons and seven raids in the journal. Two further raid references have no pages. The [requirements register](REQUIREMENTS.md) tracks 118 obligations, 83 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 12 passed the deterministic build, lookup benchmark, package size and memory gate in Lua 5.1.** The [runtime reader](decisions/008-runtime-access.md) reuses the loaded QuestDB. The [requirements register](REQUIREMENTS.md) tracks 124 obligations, 89 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Phase 12](phases/12.md) verified 6,197 QuestDB rows and 396 unresolved IDs with both packaged manifests. `/pcstatus` checks pack readiness without starting a load. Use one guarded record at a time. Cold host reverse lookups took 13.7–14.6 ms in the offline replay.
+- The [runtime manifest](runtime-manifest.json) keeps the QuestDB build unknown, pins the reviewed inputs and blocks shipping supplemental data. Two local indexes represent 78 additional Codex edges over 57 keys. No new cache runs in the addon.
+- [Instance coverage](instance-coverage.md) reconciles all 28 dungeons and seven raids in the journal. Two further raid references have no pages.
 - [Phase 11](phases/11.md) found 11 conditional re-entry paths and 78 direct indoor handoffs. Three Dire Maul paths can share an exit. Actual resets, raid opening and boss availability require fresh game evidence. [Decision 007](decisions/007-instances.md) keeps the 51 dungeon or raid IDs absent from pages visible.
 - The [Deadmines and Stockade audit](instance-audit.md) follows 373 to 389 and 391 in Stormwind. The leveling run includes 377 from Duskwood but omits three other Stockade quests. Check 2041 before taking 2040.
 - The [item index](decisions/006-acquisition.md) covers 26,156 IDs. Of 2,841 distinct quest-objective items, 268 still lack a reported acquisition method.
@@ -95,4 +98,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_instances.py ../scratch generated/phase05` verified 894 page entries covering 820 quest IDs, 408 boss rows, 49 door records and 21 access rules. `python3 -B -m tools.instances ../scratch generated/phase05 --report | cmp - docs/instance-coverage.md` matched. Thirteen targeted tests and three JSON comparisons passed across two hash seeds.
 - `python3 -B tools/addon.py check` passed 118 Python tests, lint and syntax checks on 15 Lua files and all packaged simulations. The development ZIP remains byte-identical. See the [full replay commands and limits](phases/11.md).
 
-Phase 12 can begin on independent offline work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 11.
+[Phase 12](phases/12.md) added addon/PolestarCompletionist/QuestData.lua, tools/{runtime_index.py,Reverse.lua}, tests/{quest_data.lua,runtime_replay.lua,test_runtime_index.py,verify_runtime.py}, docs/runtime-manifest.json, docs/decisions/008-runtime-access.md and docs/phases/12.md. Updated both TOCs, Status.lua, tools/addon.py, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `python3 -B -m tools.runtime_index ../scratch generated/phase05 | cmp - docs/runtime-manifest.json` matched. Two seeds gave identical local indexes and development ZIP. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified the real release loader and data under simulated client calls. The idle companion used 54.63 KiB of Lua heap in this harness.
+- `python3 -B tools/addon.py check` passed 126 Python tests, syntax and lint on 19 Lua files and all simulations. The 0.4.0-dev ZIP is 24,482 bytes. See the [complete checks and measurements](phases/12.md).
+
+Phase 13 can begin on independent work that preserves unknowns. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 12.

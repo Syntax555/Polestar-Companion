@@ -1,0 +1,92 @@
+{
+  "clientReference": {
+    "build": 70790,
+    "interface": 16001,
+    "liveVerified": false,
+    "revision": "3ac333828e758b56643d405c38959cd01a49f655",
+    "version": "1.60.1"
+  },
+  "counts": {
+    "edges": 78,
+    "keys": 57,
+    "predicates": {
+      "activePre": 1,
+      "all": 33,
+      "any": 1,
+      "parent": 43
+    },
+    "primary": 6197,
+    "questdbOnly": 22,
+    "rows": 6593,
+    "sharedEdgesOmitted": 4254,
+    "unresolved": 396,
+    "unresolvedKeys": 1
+  },
+  "encoding": {
+    "Reverse.bin": "big-endian uint24, uint24, uint8",
+    "Reverse.lua": "flat numeric array"
+  },
+  "format": "member, dependent, predicate in ascending order, one group per dependent and predicate",
+  "generator": "tools.runtime_index/1",
+  "ledgerSha256": "3eb65a7ac0e2bc0f6bd4ed4faf8d04b3131ae16db1a8c0b7c54d2bb599e8c438",
+  "licenseGate": {
+    "bundleDelta": false,
+    "publish": false,
+    "review": "docs/LICENSING.md",
+    "upstreamData": "local-review-only"
+  },
+  "localOnly": {
+    "Reverse.bin": {
+      "bytes": 546,
+      "sha256": "91edd08a0298143bfc71c2e5912586d215be181f19a468e5107aa0b2506b6094"
+    },
+    "Reverse.lua": {
+      "bytes": 1058,
+      "sha256": "2940080a2ccec1951dd390497c6329b22bab27f4e68054ec2f6db95bcccaf44d"
+    }
+  },
+  "polestar": {
+    "archiveSha256": "b0e25a8f6e8e354f6c16d5fda062148c34aa00df2f7819ff516dd3918150762b",
+    "codex": {
+      "clientBuild": "1.60.1.70888",
+      "schema": 1
+    },
+    "questdb": {
+      "clientBuild": null,
+      "schema": 2
+    },
+    "revision": "79cbcf04f8bce5496ad9e2faecb8aca1255f2cab",
+    "sha256": {
+      "Polestar/Core/Data.lua": "987c5b7e5ab6c8b9fb71f1c1fc36bdcbf8b3fd42622736f7cf490a8b0a172ebd",
+      "Polestar/Core/LuaChunks.lua": "298c3e8a6ad1edb38876c0dbcf59daf61f496aac94fa7f15640bc8bf75866d6f",
+      "Polestar/Quests/QuestDB.lua": "15946c6da0b3a559c9e01645f06e51a3e3d7d4054715df09aca687ae23ae124e",
+      "Polestar_Codex/LICENSE-DATA.txt": "ae5d8b6160499a9dfe3e2db00c50d5f8f3c461007bc9cfb76e3c8df593e00e78",
+      "Polestar_Codex/Meta.lua": "c7501dbc5e45fa440d677f81e21cf75f8d94455e6bcbf731bff11615d8088b07",
+      "Polestar_Codex/Quests1.lua": "4c34a8c497383283cf6f0b504f66a651223d441c8727c94e5fc8aed9dcae9407",
+      "Polestar_Codex/Quests2.lua": "e96f1818c036ad1d95b7e83a2cdf17c1b6e47ba56eea8c86437b93f887b537cf",
+      "Polestar_QuestDB/Items.lua": "8712c19c20602bc0ec70ca1b994c98b9e66a30e64e466be13172ac2008cea982",
+      "Polestar_QuestDB/LICENSE-DATA.txt": "365cc90498f486995289ee069c366cf909b1c0a390f64578daf756add9d31e0d",
+      "Polestar_QuestDB/MapFrames.lua": "d6f3f4cee7c7c9cb1e661a002eb6684398877e57193f5b208b9d717d99192ba9",
+      "Polestar_QuestDB/Npcs.lua": "f44aee9c0f545ae975aadb16140747a5d505c0b62d99a1c313d6f65f5e92be80",
+      "Polestar_QuestDB/Objects.lua": "4070c7741de8fae58c6237c9a4d63cefeb3f63ba8eebad729f481f8752e0b4b2",
+      "Polestar_QuestDB/Polestar_QuestDB.toc": "e046c6582537436b46b3c7572eba9d91376fcf8b97837227083f94b47e20ab5b",
+      "Polestar_QuestDB/Quests.lua": "1080fbf06d68a8d18055f0832b9ef5e7fa71b9e5cf84433c41daab05b192d16e"
+    },
+    "version": "0.5.1"
+  },
+  "readers": {
+    "Choices.lua": "7dcc3650da815f626539b84811ac698e9005a91e2897b5e5740c4254aed91b12",
+    "QuestData.lua": "36bad5a5737485ea7f5b062b71969d0140fb278ff1a771ec6f6f5bb63e4accc2"
+  },
+  "schema": 1,
+  "tags": {
+    "activePre": 4,
+    "all": 2,
+    "any": 1,
+    "parent": 3
+  },
+  "tools": {
+    "Reverse.lua": "8548a97401a3318023fe430ba963669d08ced8c5f2b042ac46b1a5eea8bc1c3e",
+    "runtime_index.py": "7fb22f82b5c1dce5a9fb4b1f2e4d8945afb37c73d8116b0ba1212360ff4b71d1"
+  }
+}

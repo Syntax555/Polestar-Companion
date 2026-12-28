@@ -1,0 +1,81 @@
+-- Private adapter for the reviewed Polestar 0.5.1 QuestDB schema 2.
+-- The host owns loading, lazy decoding and cache lifetime.
+local _, ns = ...
+local enabled = true
+local pack = "Polestar_QuestDB"
+local access = {}
+ns.QuestData = access
+
+local function reader()
+    if not enabled then return "disabled" end
+    local host = _G.Polestar
+    if not host or not host.QuestDB then return "missing" end
+    local q = host.QuestDB
+    if host.version ~= "0.5.1" or not host.API or host.API.version ~= 1
+        or q.ADDON ~= pack or q.FollowUpsReady ~= nil
+        or type(q.IsLoaded) ~= "function" or type(q.IsEnabled) ~= "function"
+        or type(q.QuestRecord) ~= "function" then return "incompatible" end
+
+    -- MapFrames registers metadata before Quests, Npcs, Objects and Items.
+    -- Only the second return confirms that the client finished loading.
+    local api = _G.C_AddOns
+    local loading, loaded = api.IsAddOnLoaded(pack)
+    if loaded == false then return loading and "loading" or "unloaded" end
+    if loaded ~= true or q.IsLoaded() ~= true then return "unknown" end
+    local active = q.IsEnabled()
+    if active == false then return "disabled" end
+    if active ~= true then return "unknown" end
+    local meta, f = q._data.meta, q.F
+    if api.GetAddOnMetadata(pack, "Version") ~= "0.5.1"
+        or meta.schema ~= 2 or meta.quests ~= 6197 or meta.npcs ~= 5864
+        or meta.objects ~= 1231 or meta.items ~= 3146
+        or f.TITLE ~= 1 or f.PRE ~= 10 or f.EXCL ~= 11 or f.PRE_ALL ~= 17 or f.DONE_BY ~= 21 then
+        return "incompatible"
+    end
+    return "ready", q
+end
+
+function access.Status()
+    local ok, state = pcall(reader)
+    return ok and state or "unknown"
+end
+
+local function valid(id)
+    return type(id) == "number" and id > 0 and id <= 2147483647 and id % 1 == 0
+end
+
+-- Query-owned arrays. Reject sparse or oversized groups before exposing any field.
+local function group(value, owner, limit)
+    if value == nil then return {} end
+    if valid(value) and value ~= owner then return { value } end
+    assert(type(value) == "table")
+    local ids, seen, count = {}, {}, 0
+    for index, id in next, value do
+        assert(valid(index) and index <= limit and valid(id) and id ~= owner and not seen[id])
+        seen[id], ids[index], count = true, id, count + 1
+    end
+    assert(count > 0)
+    for i = 1, count do assert(ids[i]) end
+    table.sort(ids)
+    return ids
+end
+
+local function lookup(id)
+    if not valid(id) then return nil, "invalid" end
+    local state, q = reader()
+    if not q then return nil, state end
+    local r, f = q.QuestRecord(id), q.F
+    if r == nil then return nil, "unresolved" end
+    assert(type(r) == "table" and type(r[f.TITLE]) == "string")
+    return {
+        id = id, source = pack, schema = 2,
+        any = group(r[f.PRE], id, 40), all = group(r[f.PRE_ALL], id, 19),
+        closedBy = group(r[f.EXCL], id, 12), doneBy = group(r[f.DONE_BY], id, 1),
+    }, "ok"
+end
+
+function access.Lookup(id)
+    local ok, row, reason = pcall(lookup, id)
+    if not ok then return nil, "unknown" end
+    return row, reason
+end
