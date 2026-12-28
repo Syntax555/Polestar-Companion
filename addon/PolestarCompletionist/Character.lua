@@ -254,6 +254,13 @@ function character.Current(result)
     return ok and valid == true
 end
 
+-- Cross-domain guard for a short observation batch. Resets and every
+-- observed event advance serial, without exposing the character owner.
+function character.Stamp()
+    local ok, now = pcall(connect)
+    if ok and now and registrations then return serial, now end
+end
+
 local function bank(result, item, count)
     if count ~= nil then
         result.count = count

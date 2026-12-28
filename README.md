@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 16** adds [action checks](docs/decisions/012-actions.md) for a future planner. The [quest ledger](docs/decisions/011-ledger.md) explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 17** adds an [area readiness check](docs/decisions/013-readiness.md) for a future planner. It groups work for one visit and records reasons to come back. The [quest ledger](docs/decisions/011-ledger.md) explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -70,6 +70,15 @@ python3 -B tests/verify_runtime.py ../scratch generated/phase05
 
 The generator writes two private evaluation files under `generated/phase12/` and prints the [versioned manifest](docs/runtime-manifest.json). Keep the generated files local. Normal builds need neither those files nor an upstream installation. The builder checks both private reader hashes and the license gate. Recheck the manifest and rerun the replay when changing either reader.
 
+## Replay a mine visit
+
+Run `lua5.1 tests/readiness.lua addon/PolestarCompletionist` from the repository root. The [mine examples](docs/phases/17.md) use verified quest objectives and simulated player observations and times.
+
+- At Fargodeep, three pickups can join two prepared objectives. They appear in the visit only after the simulated player accepts the quests. One more objective has an uncertain location.
+- At Jasperlode, a player already inside can finish the current work. Quest 76 requires completing quest 62 elsewhere and accepting 76 before returning. A future level requirement never holds up a prepared visit.
+
+The [area model](docs/decisions/013-readiness.md) keeps preparation separate from the [action checks](docs/decisions/012-actions.md). It starts no automatic route and adds no in-game command.
+
 ## Check an action in development
 
 The [action model](docs/decisions/012-actions.md) checks one proposed step before the scheduler makes it available. A full quest log blocks a pickup. A suggested hand-in leaves the slot occupied until the character state changes. A kill can count toward a quest only after the client confirms the quest is active.
@@ -78,7 +87,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.8.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.9.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

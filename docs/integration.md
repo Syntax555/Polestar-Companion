@@ -31,6 +31,12 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Area readiness
+
+- [ ] In an instrumented build compare objective slots, floor, entry and active progress for [both mines](cluster-inspection.md). Check a player above the cave and one at its mouth. A reported drop alone cannot establish the intended location.
+- [ ] Observe a normal pickup, completion, log change and departure. Verify that only accepted, unfinished work joins the visit. Check that the preparation cutoff survives refreshes and that a change during pricing invalidates the batch.
+- [ ] Confirm compatible log capacity and compare a detour against the marginal time saved by avoiding one return. Record missing estimates. Verify that entering a mine never initiates a detour, a purchase or a protected operation.
+
 ## Action feasibility
 
 - [ ] In an instrumented build, check that only a single advisory can leave the [validator](decisions/012-actions.md). Inspect input freshness again before using the result. No quest, purchase, item use, invitation, guide goal or macro should be triggered by a check.
@@ -39,7 +45,7 @@ These are pending checks on the target client. Record only redacted results. Nev
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.8.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.9.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
