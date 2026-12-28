@@ -1,11 +1,11 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 11** adds [dungeon and raid coverage](docs/instance-coverage.md) with a [Deadmines and Stockade audit](docs/instance-audit.md). It builds on [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 12** adds [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
 1. Build the [development ZIP](#development) and close the client. Extract `dist/PolestarCompletionist.zip` into `Interface/AddOns`. Both TOCs should sit directly inside `PolestarCompletionist`.
-2. Run `/pcstatus` after login. Status works without Polestar. Live compatibility remains unverified.
+2. Run `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
 3. Before accepting a quest, try `/pcchoice 555` to see whether another quest could close it. Use `/pcchoice 287 282` to check both directions for a specific pair. In the reviewed Codex, 555 and 7321 exclude each other. Taking 287 may close 282, with no reverse closure listed.
 
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
@@ -31,6 +31,19 @@ Commands use German on deDE and English otherwise. The companion stores no playe
 The [Phase 05 audit](docs/phases/05.md) accounts for 6,593 IDs in the pinned Polestar evidence. Of these, 396 have no primary quest record. The [reproduction guide](docs/research/inventory.md) explains how to generate and verify the local master ledger, inspect disagreements and trace missing fields. No database ships in the addon. Server availability and character completion totals remain unknown.
 
 The [Phase 06 register](docs/research/gaps.md) covers 175 fields and review questions. Run `python3 -B -m tools.gaps` to validate it against the [coverage report](docs/inventory-coverage.json). With the local ledgers available, `python3 -B -m tools.gaps generated/phase05` also verifies the missing records and the scope of the documentation review. Both commands work offline.
+
+## Inspect runtime data access
+
+The development ZIP includes a private, single-record adapter for Polestar 0.5.1. Polestar controls when its optional QuestDB loads. The companion reads no quest records at startup. `/pcchoice` continues to use its separately checked Codex reader.
+
+To reproduce the [loading tests, size and memory report](docs/phases/12.md), use the local [Phase 05 inputs](docs/research/inventory.md). Run from the repository root.
+
+```sh
+python3 -B -m tools.runtime_index ../scratch generated/phase05 | cmp - docs/runtime-manifest.json
+python3 -B tests/verify_runtime.py ../scratch generated/phase05
+```
+
+The generator writes two private evaluation files under `generated/phase12/` and prints the [versioned manifest](docs/runtime-manifest.json). Keep the generated files local. Normal builds need neither those files nor an upstream installation. The builder checks both private reader hashes and the license gate. Recheck the manifest and rerun the replay when changing either reader.
 
 ## Dependency graph and logical model
 

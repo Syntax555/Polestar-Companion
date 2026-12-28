@@ -9,6 +9,12 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## QuestDB readiness
+
+- [ ] With Polestar absent, `/pcstatus` should show QuestDB unavailable. With Polestar enabled, record whether its quest features have already loaded the pack. Confirm the companion leaves load state unchanged.
+- [ ] When Polestar loads the matching 0.5.1 data, check `/pcstatus` again. Expect ready only after the load finishes and the feature is enabled. Check Lite Mode or a disabled feature with an already loaded pack. Expect disabled. Leave missing, incompatible and restricted cases unresolved.
+- [ ] Repeat on enUS and deDE. Record load order, errors, memory and frame times on the target build. The [offline replay](phases/12.md) measures a separate Lua process.
+
 ## Read-only choice checks
 
 - [ ] With Polestar disabled or its Codex unavailable, enter `/pcchoice 555`. Expect an unknown result. Confirm the command loads no packs and leaves the guide, navigation and quest log alone.
