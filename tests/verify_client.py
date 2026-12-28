@@ -88,6 +88,29 @@ def check_scheduler(globals_, named, events):
             raise ValueError(f"unverified scheduler event {event}")
 
 
+def check_character(globals_, named, events):
+    """Audit the shipped listener and reads beyond the Phase 02 matrix."""
+    for path, inputs, outputs in (
+            ("GetMoney", "", "result:number"),
+            ("GetBindLocation", "", "result:cstring"),
+            ("C_SpellBook.IsSpellKnown", 'spellID:number, spellBank:SpellBookSpellBank="Player"', "isKnown:bool")):
+        signatures = [(fields(f["arguments"]), fields(f["returns"])) for _, f, _ in named.get(path, ())]
+        if not inventory(globals_, path) or signatures != [(inputs, outputs)]:
+            raise ValueError(f"unverified character API {path}")
+    source = (ROOT / "addon/PolestarCompletionist/Character.lua").read_text()
+    listeners = source.split("local signals = {")[1].split("local questEvents")[0]
+    names = re.findall(r"\b([A-Z][A-Z_]+)\s*=", listeners)
+    if not names or len(set(names)) != len(names) or set(names) - events.keys():
+        raise ValueError(f"unverified character events {set(names) - events.keys()}")
+    # Other handlers use the event name alone. Quest payloads are checked above.
+    for event, signature in (("ADDON_LOADED", "addOnName:cstring, containsBindings:bool"),
+                             ("FACTION_STANDING_CHANGED", "factionID:number, updatedStanding:number"),
+                             ("QUEST_DATA_LOAD_RESULT", "questID:number, success:bool")):
+        if fields(events[event]) != signature:
+            raise ValueError(f"unverified character payload {event}")
+    print(f"PASS: {len(names)} character events and additional native reads")
+
+
 def render(folder):
     files = {}
     for path, digest in DIGESTS.items():
@@ -98,6 +121,7 @@ def render(folder):
     api = json.loads(files["docs/api.json"])
     named, events = index(api, files["types/WowForeverAPI.lua"], files["types/luacheck-globals.lua"])
     check_scheduler(api["globals"], named, events)
+    check_character(api["globals"], named, events)
     meta = api["meta"]
     out = [
         f"# Forever {meta['version']} • build {meta['build']} • interface {meta['interface']}", "",

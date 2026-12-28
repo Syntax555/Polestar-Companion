@@ -28,14 +28,16 @@ class Scaffold(unittest.TestCase):
         self.assertEqual(addon.package(self.source), archive)
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip())
-            reviewed = ["Adapters.lua", "Choices.lua", "PolestarCompletionist.toc",
+            reviewed = ["Adapters.lua", "Character.lua", "Choices.lua", "Observations.lua", "PolestarCompletionist.toc",
                         "PolestarCompletionist_Camelot.toc", "QuestData.lua", "Scheduler.lua", "Spike.lua", "Status.lua"]
             self.assertEqual(z.namelist(), [f"PolestarCompletionist/{f}" for f in reviewed])
             for name in z.namelist():
                 self.assertEqual(z.read(name), (self.root / name).read_bytes())
             self.assertIn(b"## OptionalDeps: Polestar\n", z.read(f"{addon.NAME}/{addon.TOCS[0]}"))
             for toc in addon.TOCS:
-                self.assertIn(b"## Version: 0.5.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
+                self.assertIn(b"## Version: 0.6.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
+                self.assertIn(b"## SavedVariablesPerCharacter: PolestarCompletionistCharDB\n",
+                              z.read(f"{addon.NAME}/{toc}"))
 
     def test_unreviewed_files_fail_closed(self):
         for name in (".env", "private.key", "QuestDB.lua", "Reverse.lua", "Status.lua.bak"):
@@ -55,6 +57,8 @@ class Scaffold(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "disagree"):
             addon.package(self.source)
         for before, after in (("16001", "11303"), ("OptionalDeps", "Dependencies"),
+                              ("SavedVariablesPerCharacter", "SavedVariables"),
+                              ("PolestarCompletionistCharDB", "PolestarDB"),
                               ("Status.lua", "../Status.lua"), ("Adapters.lua", "Status.lua"),
                               ("## Notes:", "## Interface: 1\n## Notes:")):
             with self.subTest(after=after):

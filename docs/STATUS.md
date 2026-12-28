@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 13
+# Polestar Completionist • Phase 14
 
-**Phase 13 passed the offline scheduler gate.** Both manifests coalesced 20,000 simulated events into one wake and removed the update handler at idle. The [requirements register](REQUIREMENTS.md) tracks 130 obligations, 95 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 14 passed the character adapter fixture gate.** Both manifests passed fresh, mid-level and endgame scenarios, profession changes, relog and event-delta checks. The [requirements register](REQUIREMENTS.md) tracks 138 obligations, 103 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Character observations](decisions/010-character-state.md) use the logged-in owner, server clock and client build. Use `/pcstatus character` for identity and capacity checks and `/pcstatus item 733` to sample carried and bank quantities. A closed bank can supply historical evidence only.
+- [Phase 14](phases/14.md) keeps account flags, native completion, prior hand-ins and public Polestar hints separate. The character listener invalidates observations without running a planner. Keep SavedVariables private. Confirm actual registration, bank types, skill and lockout fields in game.
 - The [scheduler](decisions/009-scheduler.md) starts only with an internal worker. It stages up to 128 distinct quest IDs, pauses in combat and replaces the last plan only on successful completion. A worker must explicitly reconcile overflow. No planner starts in this build.
 - [Phase 13](phases/13.md) measured median callback times of 0.705 and 0.762 ms with a 0.75 ms target and 64-step cap. Three of 258 heavier callbacks exceeded 1 ms. The maximum was 1.781 ms. These are Lua CPU times with simulated client events. Sustained changes can postpone publication.
 - [Phase 12](phases/12.md) verified 6,197 QuestDB rows and 396 unresolved IDs with both packaged manifests. `/pcstatus` checks pack readiness without starting a load. Use one guarded record at a time. Cold host reverse lookups took 13.7–14.6 ms in the offline replay.
@@ -32,7 +34,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. There is no quest planner or player storage yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times and bank samples. There is no quest planner yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -110,4 +112,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked three scheduler inputs and 14 event signatures against the pinned client reference. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` replayed all 6,197 QuestDB IDs and tested a 129-ID overflow. Previous phase replays passed. See the [commands, timing distribution and limits](phases/13.md).
 - `python3 -B tools/addon.py check` passed 126 Python tests, lint and syntax checks on 23 Lua files and all simulations. A clean export reproduced the eight-file, 32,622-byte `0.5.0-dev` ZIP.
 
-Phase 14 can begin on independent work that preserves unknowns. Recheck timing and progress under sustained events with any actual planning worker. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 13.
+[Phase 14](phases/14.md) added addon/PolestarCompletionist/{Character,Observations}.lua, tests/character.lua, docs/decisions/010-character-state.md and docs/phases/14.md. Updated both TOCs, Adapters.lua, Status.lua, tools/addon.py, tests/replay_spike.lua, tests/{test_addon,test_contract,verify_client,verify_runtime}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 47 listener names and additional signatures. `python3 -B tests/verify_spike.py ../scratch/polestar` exercised real public quest helpers on both pinned engines under client stubs. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` verified 6,197 simulated completion IDs across 97 pages per manifest and broad invalidation after 128 keys.
+- `python3 -B tools/addon.py check` passed 126 Python tests, lint and syntax checks on 26 Lua files and all simulations. A clean export reproduced the ten-file, 60,094-byte `0.6.0-dev` ZIP. See the [complete checks and limits](phases/14.md).
+
+Phase 15 can begin on independent work that preserves unknowns. Recheck timing with a real planning worker. Keep the denominator, target build, [live checks](integration.md), market evidence, unverified entrances, missing raid details, lockouts, server-specific rules and [distribution rights](LICENSING.md) open. Stop after Phase 14.

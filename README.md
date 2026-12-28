@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 13** adds a [scheduler for future planning](docs/decisions/009-scheduler.md). It stays inactive until a worker starts. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no player tracking, automatic routing or ForeverDB subscription.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 14** adds [character observations](docs/decisions/010-character-state.md) and two status checks. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
 
 ## Try the companion
 
@@ -11,6 +11,21 @@ A standalone WoW Forever companion for players who want to preserve quest opport
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Check your character
+
+On the reference build, use these commands after login. A `?` means the client could not confirm a value.
+
+| Command | What it shows |
+|---|---|
+| `/pcstatus character` | Level, numeric class and race IDs, quest count, standard quest cap, copper and local storage status |
+| `/pcstatus item 733` | Carried and character-bank quantities for item 733. Substitute another numeric item ID to check it. |
+
+Check an item while your character bank is open to save a sample. After closing it, the same command labels the last readable quantity as historical. Recheck at the bank after moving items. The addon never treats historical stock as available.
+
+The client saves `PolestarCompletionistCharDB` per character. It contains the character GUID, the last observed hand-in time per quest and up to 128 requested bank samples. Keep your SavedVariables file private. The companion never uploads it. See [storage and rollback](docs/decisions/010-character-state.md) and [what was tested](docs/phases/14.md).
+
+**Deutsch** · `/pcstatus character` zeigt Charakterwerte und den Speicherstatus. Mit `/pcstatus item 733` prüfst du den Bestand. Öffne dafür die Charakterbank. Bei geschlossener Bank ist der gespeicherte Wert ein früherer Stand. Ein `?` bedeutet, dass der Wert unbekannt ist.
 
 ### Optional guide test
 
@@ -24,7 +39,7 @@ The test requires the [reference client](docs/research/forever-api.md) 1.60.1 bu
 | `/pcspike cancel` | Clear only the target set by this test. |
 | `/pcspike back` | Return to your previously observed guide while the test is active and navigation is idle. |
 
-Commands use German on deDE and English otherwise. The companion stores no player data and does not automate gameplay. The separate [diagnostic probe](docs/probe.md) stays outside the package.
+Commands use German on deDE and English otherwise. The companion keeps character records locally and does not automate gameplay. The separate [diagnostic probe](docs/probe.md) stays outside the package.
 
 ## Quest data inventory
 
@@ -47,7 +62,7 @@ The generator writes two private evaluation files under `generated/phase12/` and
 
 ## Inspect scheduling
 
-Version `0.5.0-dev` includes the internal scheduler. The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.6.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

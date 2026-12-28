@@ -62,6 +62,8 @@ def verify(root, directory):
                 (temp / name).write_bytes(data)
         for toc in addon.TOCS:
             subprocess.run(["lua5.1", "tests/runtime_replay.lua", tmp, toc], cwd=addon.ROOT, check=True)
+        subprocess.run(["lua5.1", "tests/character.lua", temp / addon.NAME, temp / "quests.tsv"],
+                       cwd=addon.ROOT, check=True)
 
 
 if __name__ == "__main__":

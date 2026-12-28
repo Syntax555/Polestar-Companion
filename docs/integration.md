@@ -1,6 +1,6 @@
 # Polestar integration test • live checklist
 
-**Live result pending.** This development test changes the active guide only at the player's request. Polestar can remember tabs and manual ticks. Use a test character, finish any navigation you want to keep and note the original guide, active step, ticks, other tabs and Free Mode selections. The companion saves nothing across reloads. No quest interaction is required.
+**Live result pending.** This development test changes the active guide only at the player's request. Polestar can remember tabs and manual ticks. Use a test character, finish any navigation you want to keep and note the original guide, active step, ticks, other tabs and Free Mode selections. The companion stores [limited character data](decisions/010-character-state.md) locally. Its guide return point expires at reload. The guide test requires no quest interaction.
 
 ## Before opening
 
@@ -15,9 +15,18 @@
 - [ ] When Polestar loads the matching 0.5.1 data, check `/pcstatus` again. Expect ready only after the load finishes and the feature is enabled. Check Lite Mode or a disabled feature with an already loaded pack. Expect disabled. Leave missing, incompatible and restricted cases unresolved.
 - [ ] Repeat on enUS and deDE. Record load order, errors, memory and frame times on the target build. The [offline replay](phases/12.md) measures a separate Lua process.
 
+## Character adapter
+
+These are pending checks on the target client. Record only redacted results. Never attach a SavedVariables file. Use ordinary gameplay observations. No profession change or quest abandonment is needed.
+
+- [ ] With Polestar disabled and enabled, compare `/pcstatus character` against the character sheet and log. Check enUS and deDE. Compare a fresh character, one with active quests and an endgame character. Record a zero or missing standard cap as unknown.
+- [ ] Use `/pcstatus item 733` or another known item. Compare carried quantity, bank quantity and the sum with the visible stock. Repeat after a transfer with the character bank open. Check the historical label after close, reload and relog. A second character must never inherit the first character's counts.
+- [ ] In an instrumented build, check the [native input contract](decisions/010-character-state.md) including the bank type, event registration, restricted returns, hidden log rows, counted objectives and hand-in timing. Cross-check history coverage and account-only flags separately.
+- [ ] Check profession slot indexes, skill ranks, recipe spellbook visibility, faction scope, map positions, taxi discovery, party and raid membership, and saved rows after a normal instance update. Record any differences from the export. Missing observations remain open.
+
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no worker in `0.5.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.6.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
