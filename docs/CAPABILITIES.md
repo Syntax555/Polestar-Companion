@@ -1,6 +1,6 @@
 # Capability matrix and provenance
 
-**Phase 09** • The [geography index](decisions/005-geography.md) groups work by location and checks [mine paths](cluster-inspection.md) in the pinned navigation mesh. The [dependency graph](decisions/004-dependency-graph.md) separates offline loss previews from a bounded [player command](phases/08.md). The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
+**Phase 10** • [Item source checks](decisions/006-acquisition.md) preserve alternative methods, player restrictions and missing observations. The [geography index](decisions/005-geography.md) groups work by location and checks [mine paths](cluster-inspection.md) in the pinned navigation mesh. The [dependency graph](decisions/004-dependency-graph.md) separates offline loss previews from a bounded [player command](phases/08.md). The [logical model](decisions/003-logical-model.md) compares attributed field values without modifying source records. The [field register](research/gaps.md) assigns a source and disposition to each inventoried field and preserves unresolved questions. [The offline quest inventory](research/inventory.md) reconciles the release catalogs, Forge export and extra quest references. [The integration spike](phases/04.md) exercises the [standalone scaffold](decisions/002-scaffold.md) against both Polestar revisions. The [ledger design](decisions/001-integration.md) keeps coverage independent of playback. See [traceability](REQUIREMENTS.md), [upstream research](phases/01.md), [client audit](phases/02.md) and [scaffold verification](phases/03.md).
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
@@ -75,6 +75,12 @@
 | L05, R04 | Door and floor checks | REUSE | [Polestar mesh replay](cluster-inspection.md) runs its own Lua harness at the release pin. Check both endpoints. Keep shifted departures out of accepted walks. |
 | L06, W03 | Offline inspection | IMPLEMENT | Deterministic area, quest and actor queries plus the [reviewed report](cluster-inspection.md). Reproduce from local data only. |
 | L02, L05, S02 | Complete subzone and live walking coverage | BLOCKED | No universal indoor assignments or live position evidence. Unverified paths stay unknown. |
+| J01, M02 | Item and quest identities | REUSE | [Phase 05 master](research/inventory.md), Polestar's item and recipe records, and [typed references](decisions/003-logical-model.md). |
+| J01, J04 | Source conditions | EXTEND | Reopen [source-specific fields](decisions/006-acquisition.md) absent from entity summaries. Keep seller gates, reward choices and conflicting rates separate. |
+| J02–J03, P13 | Stock and exchange | ADAPT | Apply [client observation rules](research/character-auction.md) and Polestar binding rules to scoped offline observations. Require usable stock and explicit exchange evidence. |
+| J05–J06, P14 | Profession paths and consumption | ADAPT | Join node IDs, guide goals, recipe links and disenchant bands. Preserve [unknowns and independent ways](phases/10.md) without changing professions. |
+| J01–J06 | Item inspection | IMPLEMENT | [Lookup and offer tests](../tests/test_acquisition.py) cover typed costs, unknowns, held or completed gates and skill alternatives. |
+| J02–J06, S02 | Live supply and restrictions | BLOCKED | No observed target client, fresh stock, actual trade or market terms, comprehensive specialization rules or proof of item disposal safety. |
 
 ## Immutable source references
 
