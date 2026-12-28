@@ -47,8 +47,9 @@ local function requireFields(r, ...)
 end
 
 register("identity", "identity", false, function(r)
-    r.classID = id(tuple(_G.UnitClass, "player")[3])
-    r.raceID = id(tuple(_G.UnitRace, "player")[3])
+    local class, race = tuple(_G.UnitClass, "player"), tuple(_G.UnitRace, "player")
+    r.classID, r.classToken = id(class[3]), text(class[2])
+    r.raceID, r.raceToken = id(race[3]), text(race[2])
     r.faction = text(call(_G.UnitFactionGroup, "player"))
     r.level = id(call(_G.UnitLevel, "player"))
     requireFields(r, "classID", "raceID", "faction", "level")
@@ -135,13 +136,41 @@ local function objectives(fn, q)
     return out, short
 end
 
-register("quest", "quest", true, function(r, q)
+-- Point checks for the ledger skip objective, account and host reads.
+local function flags(r, q)
     local log = _G.C_QuestLog or {}
     r.active = flag(call(log.IsOnQuest, q))
     r.completed = flag(call(log.IsQuestFlaggedCompleted, q))
-    r.accountCompleted = flag(call(log.IsQuestFlaggedCompletedOnAccount, q))
     r.repeatable = flag(call(log.IsRepeatableQuest, q))
     r.turnedInAt = inputs.handIn(q, r.at)
+    return log
+end
+
+register("flags", "quest", true, function(r, q)
+    local log = flags(r, q)
+    r.sessionDisabled = flag(call(log.IsQuestDisabledForSession, q))
+    requireFields(r, "active", "completed", "repeatable", "sessionDisabled")
+    if r.turnedInAt and r.state == "unknown" then r.state = "partial" end
+end)
+
+-- A positive ID in the open NPC list is current evidence only. Absence
+-- says nothing about another NPC, a different start or a later visit.
+register("offer", "offer", true, function(r, q)
+    if not inputs.gossipOpen() then return unknown(r, "closed") end
+    local list = call(_G.C_GossipInfo.GetAvailableQuests)
+    if type(list) ~= "table" then return unknown(r) end
+    local count = 0
+    for _, row in pairs(list) do
+        count = count + 1
+        if count > 64 or type(clean(row)) ~= "table" then return unknown(r) end
+        if id(row.questID) == q then r.offered = true return end
+    end
+    unknown(r, "unseen")
+end, 0)
+
+register("quest", "quest", true, function(r, q)
+    local log = flags(r, q)
+    r.accountCompleted = flag(call(log.IsQuestFlaggedCompletedOnAccount, q))
     local ok, host = pcall(hostFlags, q)
     if ok then r.polestar = host end
     if r.active then

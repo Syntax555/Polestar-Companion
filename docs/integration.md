@@ -24,9 +24,16 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] In an instrumented build, check the [native input contract](decisions/010-character-state.md) including the bank type, event registration, restricted returns, hidden log rows, counted objectives and hand-in timing. Cross-check history coverage and account-only flags separately.
 - [ ] Check profession slot indexes, skill ranks, recipe spellbook visibility, faction scope, map positions, taxi discovery, party and raid membership, and saved rows after a normal instance update. Record any differences from the export. Missing observations remain open.
 
+## Eligibility ledger
+
+- [ ] Check `/pcledger 555` with Polestar absent, with compatible packs already loaded and on both locales. A query must never initiate a pack load. Compare current and lifetime results separately.
+- [ ] Check a visible grey quest ID with its NPC window open and after closing it. Recheck after a normal log change. An offer is positive evidence only while visible. Verify no interaction is initiated.
+- [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
+- [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
+
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.6.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.7.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.

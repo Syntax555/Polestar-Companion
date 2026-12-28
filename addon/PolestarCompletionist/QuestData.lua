@@ -60,22 +60,52 @@ local function group(value, owner, limit)
     return ids
 end
 
-local function lookup(id)
+local function lookup(id, gates)
     if not valid(id) then return nil, "invalid" end
     local state, q = reader()
     if not q then return nil, state end
     local r, f = q.QuestRecord(id), q.F
     if r == nil then return nil, "unresolved" end
     assert(type(r) == "table" and type(r[f.TITLE]) == "string")
-    return {
+    local row = {
         id = id, source = pack, schema = 2,
         any = group(r[f.PRE], id, 40), all = group(r[f.PRE_ALL], id, 19),
         closedBy = group(r[f.EXCL], id, 12), doneBy = group(r[f.DONE_BY], id, 1),
-    }, "ok"
+    }
+    if gates then
+        assert(f.MIN == 3 and f.RACES == 4 and f.CLASSES == 5 and f.FACTION == 6 and
+            f.ZONE == 13 and f.SKILL == 15 and f.HOLIDAY == 16 and f.RACE_HIGH == 18)
+        for key, index in pairs({ minLevel = f.MIN, classes = f.CLASSES, zone = f.ZONE,
+                                  skill = f.SKILL, holiday = f.HOLIDAY }) do
+            assert(r[index] == nil or valid(r[index]))
+            row[key] = r[index]
+        end
+        local low, high, side = r[f.RACES], r[f.RACE_HIGH], r[f.FACTION]
+        if low ~= nil or high ~= nil then
+            assert(type(low) == "number" and low >= 0 and low < 2 ^ 32 and low % 1 == 0)
+            assert(type(high) == "number" and high >= 0 and high < 4 and high % 1 == 0)
+            row.races = low + high * 2 ^ 32
+        end
+        assert(side == nil or side == 0 or side == 1 or side == 2)
+        row.side = ({ "A", "H" })[side]
+    end
+    return row, "ok"
 end
 
-function access.Lookup(id)
-    local ok, row, reason = pcall(lookup, id)
+function access.Lookup(id, gates)
+    local ok, row, reason = pcall(lookup, id, gates)
     if not ok then return nil, "unknown" end
     return row, reason
+end
+
+-- Let the pinned host map class and race tokens, including faction-dependent
+-- Skyborne bits. Ignore its level and faction defaults.
+function access.Bits(identity)
+    local ok, class, race = pcall(function()
+        local _, q = reader()
+        local ctx = q.PlayerContext({ class = identity.classToken, race = identity.raceToken,
+            faction = identity.faction, level = identity.level })
+        return ctx.classBit, ctx.raceBit or (ctx.raceHigh and ctx.raceHigh * 2 ^ 32)
+    end)
+    if ok then return class, race end
 end
