@@ -29,7 +29,7 @@ function readiness.Observe(quest, site)
 end
 
 -- A trigger asks for another observation. It never grants eligibility.
-function readiness.Classify(work, facts)
+function readiness.Classify(work, facts, delivery)
     if not valid(work) then return nil, "invalid" end
     local quest, slot = work.quest, work.slot
     local function row(state, reason, event, key)
@@ -58,6 +58,14 @@ function readiness.Classify(work, facts)
             or q.active ~= true then return uncertain("progress") end
         local objective = q.objectives and q.objectives[slot]
         if q.failed ~= false then return uncertain("failed") end
+        -- A dungeon hand-in can have no objectives at all. Never invent
+        -- progress for a slot. Require explicit readiness for that endpoint.
+        if delivery then
+            if q.ready ~= true or q.complete ~= true or not q.objectives then return uncertain("turnIn") end
+            if site.access ~= true then return uncertain("access") end
+            if site.lossClear ~= true then return uncertain("loss") end
+            return row("delivery", "ready", "completed")
+        end
         if not objective then return uncertain("objective") end
         if objective.finished then return row("resolved", "finished") end
         if objective.finished ~= false or q.ready ~= false or q.complete ~= false
