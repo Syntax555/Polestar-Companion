@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 18
+# Polestar Completionist • Phase 19
 
-**Phase 18 passed the dungeon trace gate under both packaged manifests.** The Stockade simulation covered six quests, including the Duskwood pickup and return. The Deadmines simulation kept outer mine work separate and handled later class work and the VanCleef letter. The [requirements register](REQUIREMENTS.md) tracks 167 obligations, 132 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 19 passed the economy and materials gate in both packaged simulations.** The planner accounts for supplies across quests and recipes. It uses current professions and separates observed stock from estimates. The [requirements register](REQUIREMENTS.md) tracks 174 obligations, 139 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [material planner](decisions/015-materials.md) compares complete alternatives under a shared budget and bag limit. Reserve carried copies once, expand recipe inputs and charge shared travel once. Verify claimed spends and offer identity before calling it. Historical bank counts and auction estimates supply no units.
+- [Phase 19](phases/19.md) checks seven objective slots and two explicit spends. A 128-attempt limit can leave alternative mixes unexplored. Recheck offers and actual character state before using any suggestion. The addon neither queries the market nor performs transactions.
 - The [dungeon planner](decisions/014-dungeons.md) separates pickups, access checks, ordered interior work, handoffs and conditional returns. A group opportunity warns about omitted preparation. A required key, unsafe entry or incompatible save still blocks entry.
 - [Phase 18](phases/18.md) checks 16 journal quests in two dungeons and accounts for 59 other linked IDs offline. Only a selected scope is reviewed. Do not equate group membership with agreement, an encounter kill with loot, or re-entry with a reset.
 - [Area readiness](decisions/013-readiness.md) distinguishes prepared objectives, nearby and external unlocks, later conditions and uncertain work. Compare preparation against one shared return. A fixed cutoff, commitment or departure closes the preparation window. Recheck actual quest state before credit.
@@ -42,7 +44,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The internal dungeon planner needs an explicit caller. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The dungeon and material planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -146,4 +148,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_dungeons.py ../scratch generated/phase05` and the same command with seed 742 matched the pinned inputs. The [report](phases/18.md) records all replays, hashes and timing limits.
 - `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 37 Lua files and all packaged simulations. A clean export reproduced the fourteen-file, 121,608-byte `0.10.0-dev` ZIP.
 
-Phase 19 can begin on independent work. Keep the installed build, [live checks](integration.md), complete task provider, actual access and travel, party agreement, server and encounter resets, real worker timing, full quest universe, market evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 18.
+[Phase 19](phases/19.md) added addon/PolestarCompletionist/Materials.lua, tests/materials.lua, docs/decisions/015-materials.md and docs/phases/19.md. Updated both TOCs, Actions.lua, Character.lua, tools/addon.py, tests/{test_addon,test_contract,verify_acquisition}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/materials.lua addon/PolestarCompletionist --bench` covered both Skinning profiles, vendor limits, unavailable auctions, binding, cumulative spending, recursive recipes, bank access, capacity and 52 comparisons with enumeration per manifest. Simulated review times can exceed the frame target.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_acquisition.py ../scratch generated/phase05` and the same command with seed 742 matched 26,156 items, 189,639 source assertions and 17,632 uses. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` verified 54 event references. See [all commands and measurements](phases/19.md).
+- `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 39 Lua files and all packaged simulations. A clean export reproduced the fifteen-file, 138,393-byte `0.11.0-dev` ZIP.
+
+Phase 20 can begin on independent work. The installed build, [live checks](integration.md), full quest coverage, consumption, market and route providers, real frame timing, group and reset evidence, raid details and [distribution rights](LICENSING.md) remain open. Stop after Phase 19.

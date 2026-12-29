@@ -31,6 +31,15 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Economy and materials
+
+Pending on the target build. [The planner](decisions/015-materials.md) has no live offer provider or player command. Use an instrumented client and read-only observations. Keep player and listing details private.
+
+1. Compare bag counts, locked copies, compatible stack room and free slots against the UI. Open and close the bank and check that historical quantities cannot cover a deficit. Recheck after a bag event.
+2. Compare the active skill line, rank and learned recipe with the profession window. Check an existing unskilled character separately. Confirm stock, lot size, discounts and currency at the merchant without buying.
+3. Observe manual commodity and item searches. Check complete results, unit prices versus full-stack buyouts, expiry, blocked transfer and invalidation on result changes or window close. Verify that estimates supply zero units. Confirm no planner query, bid, purchase, trade or profession change.
+4. Verify actual consumption at each objective, safe shared travel, time estimates and the longest review on a real frame. Recheck every action before display. Keep the planner disconnected from automatic scheduling until measured.
+
 ## Dungeon readiness
 
 - [ ] In an instrumented client compare [the two traces](phases/18.md) with the actual log and offers. Check 377 at the Duskwood giver and 373 before and after acceptance. Verify faction, class, current profession and skill rank without changing professions.
@@ -52,7 +61,7 @@ These are pending checks on the target client. Record only redacted results. Nev
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.10.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.11.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.

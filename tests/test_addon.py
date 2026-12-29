@@ -29,7 +29,7 @@ class Scaffold(unittest.TestCase):
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip())
             reviewed = ["Actions.lua", "Adapters.lua", "Character.lua", "Choices.lua", "Dungeons.lua", "Ledger.lua",
-                        "Observations.lua", "PolestarCompletionist.toc",
+                        "Materials.lua", "Observations.lua", "PolestarCompletionist.toc",
                         "PolestarCompletionist_Camelot.toc", "QuestData.lua", "Readiness.lua", "Scheduler.lua",
                         "Spike.lua", "Status.lua"]
             self.assertEqual(z.namelist(), [f"PolestarCompletionist/{f}" for f in reviewed])
@@ -37,7 +37,7 @@ class Scaffold(unittest.TestCase):
                 self.assertEqual(z.read(name), (self.root / name).read_bytes())
             self.assertIn(b"## OptionalDeps: Polestar\n", z.read(f"{addon.NAME}/{addon.TOCS[0]}"))
             for toc in addon.TOCS:
-                self.assertIn(b"## Version: 0.10.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
+                self.assertIn(b"## Version: 0.11.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
                 self.assertIn(b"## SavedVariablesPerCharacter: PolestarCompletionistCharDB\n",
                               z.read(f"{addon.NAME}/{toc}"))
 

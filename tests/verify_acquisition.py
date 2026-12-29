@@ -1,10 +1,11 @@
 """Replay all Phase 10 lookups against the local, pinned Phase 05 inputs."""
 from collections import Counter
 from pathlib import Path
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools import item_sources
+from tools import addon, item_sources
 from tools.catalogs import require
 from tools.graph import Snapshot
 from tools.model import Actor, Quest
@@ -57,6 +58,34 @@ def verify(root, directory):
 
     def methods(item, channel):
         return [r for r in index.listing(item).methods if r.channel == channel]
+
+    # Phase 19 consumable scenarios. A collectible objective is evidence of
+    # quantity only. Only explicit spend events establish actual destruction.
+    trace = subprocess.run(["lua5.1", "tests/materials.lua", addon.SOURCE, "--facts"],
+                           cwd=addon.ROOT, check=True, text=True, capture_output=True)
+    expected = {(768, 1), (769, 1), (769, 2), (8513, 1), (8511, 1), (1582, 1), (87, 1), (96018, 2), (96018, 3)}
+    for line in trace.stdout.splitlines():
+        q, slot, item, count = map(int, line.split())
+        expected.remove((q, slot))
+        if q == 96018:
+            require(index.quests[q]["objectives"][slot-1]["reagent"][:2] == [item, count], "spent reagent")
+            continue
+        locations = {u.locator for u in index.uses[item] if u.quest == Quest(q)
+                     and u.role == "objective" and u.count == count}
+        require(locations == {f"master.jsonl#{q}/sources/{reader}/objectives/{slot-1}"
+                              for reader in ("codex", "questdb", "forge")}, f"material claim {q}/{slot}")
+    require(not expected, "missing material claims")
+    other = index.quests[537]["objectives"][0]
+    require((other["kind"], other["id"], other["count"]) == ("kill", 2318, 4), "NPC/item collision")
+    for item, rank in ((2318, 1), (2319, 50)):
+        require(any(m.skill == 393 and m.rank == rank for m in methods(item, "skinning")), f"gather {item}")
+    for item, npc, copper in ((2319, 14846, 200), (2320, 66, 10)):
+        require(any(m.via == Actor("npc", npc) and len(m.price) == 1 and m.price[0].kind == "copper"
+                    and m.price[0].amount == copper for m in methods(item, "vendor")), f"vendor {item}")
+    for item, spell, rank, inputs in ((4239, 3756, 40, ((2318, 3), (2320, 2))), (2318, 2881, 1, ((2934, 3),))):
+        require(any(m.skill == 165 and m.spell == spell and m.rank == rank for m in methods(item, "craft"))
+                and {costs for _, costs in index.crafts[spell]} == {inputs}, f"recipe {spell}")
+    print("PASS: seven material objectives, two spend slots, Skinning, two vendors and nested Leatherworking")
 
     require({r.percent for r in methods(981, "drop")} == {58.75, 58.8, 100.0} and
             index.listing(981).lookup()["exchange"].state == "blocked", "quest-only drop")
