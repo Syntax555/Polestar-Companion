@@ -88,8 +88,8 @@ def _files(archive):
                 yield path
 
 
-def verify(root: Path):
-    """Return router yards, vertex counts and final mesh heights by quest ID."""
+def verify(root: Path, *, exits=False):
+    """Replay entrances and, on request, independent walks back to each mouth."""
     release = (root / "Polestar-0.5.1.zip").read_bytes()
     require(sha256(release).hexdigest() == ARCHIVE, "expected the pinned Polestar 0.5.1 ZIP")
     with TemporaryDirectory() as tmp:
@@ -103,13 +103,27 @@ def verify(root: Path):
             require(sha256(script).hexdigest() == digest, f"unexpected replay script {path}")
             (folder / Path(path).name).write_bytes(script)
         (folder / "files").write_text("\n".join(files) + "\n")
-        (folder / "queries").write_text("".join(json.dumps(q) + "\n" for *_, q in queries))
-        subprocess.run(["lua5.1", "harness.lua", "stub_encoding.lua", "files", "queries", "results"],
-                       cwd=tmp, env={"PATH": os.environ["PATH"]}, check=True, timeout=120)
-        init, *rows = map(json.loads, (folder / "results").read_text().splitlines())
+        inbound = _replay(folder, files, queries)
+        if not exits:
+            return inbound
+        # A guide mouth lacks z. Ask specifically for the surface the mesh
+        # chose on entry. Chokepoints have their own explicit world heights.
+        returning = []
+        for area, goals, mouth, target, line, query in queries:
+            door = query["from"] if line else [*query["from"][:2], inbound[goals[0][0]]["start_z"]]
+            route = {**query, "from": query["to"], "to": door}
+            returning.append((area, goals, mouth, target, line, route))
+        return _replay(folder, files, returning, outbound=True)
+
+
+def _replay(folder, files, queries, outbound=False):
+    (folder / "queries").write_text("".join(json.dumps(q) + "\n" for *_, q in queries))
+    subprocess.run(["lua5.1", "harness.lua", "stub_encoding.lua", "files", "queries", "results"],
+                   cwd=folder, env={"PATH": os.environ["PATH"]}, check=True, timeout=120)
+    init, *rows = map(json.loads, (folder / "results").read_text().splitlines())
     require(init["type"] == "init" and init["files"] == len(files) and init["profiles"], "router load failed")
     metrics = {}
-    for (area, goals, start, target, line, query), row in zip(queries, rows, strict=True):
+    for (area, goals, mouth, target, line, query), row in zip(queries, rows, strict=True):
         q = query["id"]
         require(row["type"] == "route" and row["id"] == query["id"] and row["ok"] and row["reached"] is None,
                 f"quest {q} walk failed: {row.get('reason')}")
@@ -118,20 +132,25 @@ def verify(root: Path):
                 and all(len(p) == 3 and all(map(isfinite, p)) for p in points), f"invalid walk for {q}")
         # The harness rounds coordinates to 0.001 yd. Polestar's underworld
         # cases (tools/lib/nav/eval/acceptance.json) allow a 6 yd floor offset.
-        require(dist(points[-1][:2], query["to"][:2]) <= 0.001
-                and abs(points[-1][2] - query["to"][2]) <= 6, f"wrong endpoint or floor for {q}")
-        offset = dist(points[0][:2], query["from"][:2])
-        values = {"start": start, "start_z": points[0][2], "end_z": points[-1][2],
+        goal, door = (points[0], points[-1]) if outbound else (points[-1], points[0])
+        objective = query["from" if outbound else "to"]
+        entrance = query["to" if outbound else "from"]
+        require(dist(goal[:2], objective[:2]) <= 0.001 and abs(goal[2] - objective[2]) <= 6,
+                f"wrong objective or floor for {q}")
+        offset = dist(door[:2], entrance[:2])
+        shifted = offset > 0.001 or (entrance[2] is not None and abs(door[2] - entrance[2]) > 6)
+        values = {"start": target if outbound else mouth, "start_z": points[0][2], "end_z": points[-1][2],
                   "yards": row["yards"], "points": len(points)}
         if line is not None:
             record = metrics[goals[0][0]]
             values["line"] = line
-            # SnapPoly may return a route starting away from the supplied point.
-            # Never certify that walk as a connection from the original entrance.
-            if offset > 0.001 or abs(points[0][2] - start[2]) > 6:
+            if outbound:
+                values["target"] = mouth
+            # SnapPoly may shift either end of a nominally successful route.
+            if shifted:
                 record["rejected_chokepoints"].append({**values, "offset": round(offset, 3)})
                 continue
-        require(offset <= 0.001, f"wrong departure for {q}")
+        require(not shifted, f"wrong mouth or floor for {q}")
         chord = dist(points[0][:2], points[-1][:2])
         drawn = sum(dist(a[:2], b[:2]) for a, b in zip(points, points[1:]))
         require(isfinite(row["yards"]) and min(drawn, row["yards"]) > chord, f"expected a detour for {q}")
@@ -139,7 +158,7 @@ def verify(root: Path):
             record["chokepoints"].append(values)
         else:
             for quest, _ in goals:
-                metrics[quest] = {"area": area, "target": target, **values}
+                metrics[quest] = {"area": area, "target": mouth if outbound else target, **values}
                 if quest in CHOKES:
                     metrics[quest].update(chokepoints=[], rejected_chokepoints=[])
     for quest, accepted, rejected in ((87, [], [98]), (91723, [83], [76])):
@@ -152,4 +171,6 @@ def verify(root: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    print(json.dumps(verify(parser.parse_args().root), sort_keys=True))
+    parser.add_argument("--exits", action="store_true", help="route from mine goals to the reviewed mouths")
+    args = parser.parse_args()
+    print(json.dumps(verify(args.root, exits=args.exits), sort_keys=True))
