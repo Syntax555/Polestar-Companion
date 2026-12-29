@@ -31,6 +31,15 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Travel and city visits
+
+Pending on the target build. [City.Plan](decisions/016-travel.md) needs an explicit caller. Use an instrumented client for the following checks and keep character information private.
+
+1. With an ordinary guide active, compare the city estimate with the journey shown by Polestar. Verify that progress and target ownership stay unchanged. Repeat with an unavailable map, an unknown connection and a busy planner. Measure cold and warm frame times.
+2. Check both flight nodes and the actual fare at a flight master, mount restrictions, localized hearth bind and cooldown, reagent availability and class teleport restrictions. Compare the city and every leg with the character's faction and actual access.
+3. Observe manual travel through the harbor, tram and available portals. Check wait, boarding, direction, disembarkation, timer restrictions and the complete path to the next stop. A numeric estimate alone cannot establish reachability.
+4. Recheck Stormwind availability after actual quest changes. Inspect the grouped bank, merchant, auction, profession, class and dungeon preparation tasks against capacity, spending and deadlines. Decline all training and verify that the visit is still available. Confirm that no automatic actions occur.
+
 ## Economy and materials
 
 Pending on the target build. [The planner](decisions/015-materials.md) has no live offer provider or player command. Use an instrumented client and read-only observations. Keep player and listing details private.
@@ -61,7 +70,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.11.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.12.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
