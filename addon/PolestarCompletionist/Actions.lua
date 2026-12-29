@@ -69,6 +69,8 @@ local function check(input, inspect, token)
     local cost = { seconds = 0, copper = 0 }
     local result = { state = "feasible", mode = "advisory", request = a, requires = needs,
         effects = effects, cost = cost, outcome = "unconfirmed" }
+    result.serial, result.at = ns.Character.Stamp()
+    if not result.serial then return refused("unknown", "offline") end
     if kind == "wait" then
         cost.seconds, effects.elapsed = a.seconds, a.seconds
         return result
@@ -127,6 +129,7 @@ local function check(input, inspect, token)
         end
         local flags = read("flags", a.quest)
         absent(flags.active, "active")
+        if flags.removed and facts.retake ~= true then gate(false, "removed") end
         absent(flags.sessionDisabled, "disabled")
         local row = ns.Ledger.Lookup(a.quest)
         needs.canAccept = true
@@ -136,6 +139,7 @@ local function check(input, inspect, token)
         needs.active = a.quest
         gate(q.active, "notActive")
         absent(q.failed, "failed")
+        absent(read("flags", a.quest).sessionDisabled, "disabled")
         if kind == "turnIn" then
             needs.ready, effects.logSlots, effects.complete = true, -1, a.quest
             gate(q.ready, "notReady")
@@ -224,11 +228,18 @@ local function check(input, inspect, token)
         else gate(nil, "deadline") end
     end
 
+    if blocked then return refused("blocked", blocked) end
+    if missing then return refused("unknown", missing) end
+    if a.quest and (facts.serial ~= result.serial or facts.at ~= result.at) then
+        return refused("unknown", "stale")
+    end
+    local why, denied = ns.Recovery.Guard(a, facts, read, needs, result.at)
+    if why then return refused(denied and "blocked" or "unknown", why) end
+    if missing then return refused("unknown", missing) end
     for _, value in ipairs(observed) do
         if not ns.Character.Current(value) then return refused("unknown", "stale") end
     end
-    if blocked then return refused("blocked", blocked) end
-    if missing then return refused("unknown", missing) end
+    if not ns.Recovery.Current(result) then return refused("unknown", "stale") end
     return result
 end
 

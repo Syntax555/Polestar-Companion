@@ -341,6 +341,91 @@ local function eligibility(suffix)
     assert(blocked.Read("identity").storage == "invalid" and not ledger.Lookup(-1))
 end
 
+local function interruptions(suffix)
+    local c, f = fixture(suffix)
+    f:login()
+    local initial = c.Read("condition")
+    assert(c.Current(initial) and initial.connected and not initial.dead and not initial.pvp)
+    assert(initial.invite == false and initial.summon == false)
+    f:fire("UNIT_CONNECTION", "party1", false)
+    assert(c.Current(initial))
+    f.connected = false
+    f:fire("UNIT_CONNECTION", "player", false)
+    assert(not c.Current(initial) and c.Read("condition").connected == false)
+    f.connected, f.dead = true, true
+    f:fire("PLAYER_DEAD")
+    local dead = c.Read("condition")
+    f:fire("PLAYER_ALIVE")
+    assert(not c.Current(dead) and c.Read("condition").dead) -- still a ghost
+    f.dead, f.pvp = false, true
+    f:fire("PLAYER_UNGHOST")
+    local alive = c.Read("condition")
+    f:fire("PLAYER_PVP_FLAG_CHANGED", true)
+    assert(not c.Current(alive) and not alive.dead and c.Read("condition").pvp)
+    f:fire("PARTY_INVITE_REQUEST", "private-inviter")
+    f:fire("CONFIRM_SUMMON", 1, false)
+    local pending = c.Read("condition")
+    assert(pending.invite == true and pending.summon == true)
+    for _, value in pairs(pending) do assert(value ~= "private-inviter") end
+    f:fire("PARTY_INVITE_CANCEL")
+    assert(not c.Current(pending) and not c.Read("condition").invite and c.Read("condition").summon)
+    f:fire("CANCEL_SUMMON")
+    f:fire("PARTY_INVITE_REQUEST", "secret")
+    f:fire("GROUP_JOINED")
+    local joined = c.Read("condition")
+    assert(not joined.summon and not joined.invite)
+    f.now, f.dead = f.now + 1, "secret"
+    assert(not c.Current(joined) and c.Read("condition").dead == nil)
+    f:fire("CONFIRM_SUMMON")
+    f:fire("PLAYER_LEAVING_WORLD")
+    assert(c.Read("condition").state == "unknown")
+    f:fire("PLAYER_ENTERING_WORLD")
+    assert(not c.Read("condition").summon)
+    local limited, unavailable = fixture(suffix, nil, nil, "PARTY_INVITE_CANCEL")
+    unavailable:login()
+    assert(not limited.Current(limited.Read("condition")))
+end
+
+local function timers(suffix)
+    local c, f, e = fixture(suffix)
+    f:login()
+    assert(c.Read("timer", 257).reason == "inactive")
+    f.active = 257
+    assert(c.Read("timer", 257).state == "unknown")
+    local total, elapsed = 900, 20
+    e.C_QuestLog.GetTimeAllowed = function(q) assert(q == 257) return total, elapsed end
+    local first = c.Read("timer", 257)
+    assert(c.Current(first) and first.total == 900 and first.elapsed == 20 and first.deadline == f.now + 880)
+    elapsed = 21.5
+    local shorter = c.Read("timer", 257)
+    assert(not c.Current(first) and shorter.deadline == f.now + 878.5)
+    f.now, elapsed = f.now + 10, 0
+    assert(not c.Current(shorter) and c.Read("timer", 257).deadline == shorter.deadline)
+    f:fire("QUEST_REMOVED", 257, false)
+    assert(c.Read("timer", 257).deadline == shorter.deadline)
+    f:fire("QUEST_ACCEPTED", 257)
+    assert(c.Read("timer", 257).deadline == f.now + 900)
+    for _, bad in ipairs({ 0/0, math.huge, -1, "secret", false }) do
+        elapsed = bad
+        assert(c.Read("timer", 257).state == "unknown")
+    end
+    total, elapsed = 0, 0
+    assert(c.Read("timer", 257).state == "unknown")
+    total, elapsed = 900, 901
+    assert(c.Read("timer", 257).deadline == f.now)
+    f:fire("PLAYER_LEAVING_WORLD")
+    f:fire("PLAYER_ENTERING_WORLD")
+    elapsed = 100
+    assert(c.Read("timer", 257).deadline == f.now + 800)
+    f.now = f.now - 1
+    assert(c.Read("timer", 257).reason == "time")
+    f.now = f.now + 1
+    e.C_QuestLog.GetTimeAllowed = function() f:fire("QUEST_WATCH_UPDATE", 257) return 900, 899 end
+    assert(c.Read("timer", 257).reason == "changed")
+    e.C_QuestLog.GetTimeAllowed = function() return 900, 100 end
+    assert(c.Read("timer", 257).deadline == f.now + 800)
+end
+
 local function bulk(suffix, path)
     local c, f = fixture(suffix)
     f:login()
@@ -382,6 +467,8 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     relog(suffix)
     migration(suffix)
     eligibility(suffix)
+    interruptions(suffix)
+    timers(suffix)
     if arg[2] then bulk(suffix, arg[2]) end
 end
 print("PASS: character reads, fresh/mid/endgame, event deltas, profession swap, bank, relog and migrations (mock)")

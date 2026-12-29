@@ -9,6 +9,14 @@ local events = {
     QUEST_WATCH_UPDATE = "quest", QUEST_LOG_UPDATE = "log", BAG_UPDATE_DELAYED = "bags",
     ZONE_CHANGED = "zone", ZONE_CHANGED_INDOORS = "zone", ZONE_CHANGED_NEW_AREA = "zone",
     PLAYER_STARTED_MOVING = "position", PLAYER_STOPPED_MOVING = "position", PARTY_KILL = "kills",
+    PLAYER_DEAD = "recovery", PLAYER_ALIVE = "recovery", PLAYER_UNGHOST = "recovery",
+    UNIT_CONNECTION = "recovery", PLAYER_LEAVING_WORLD = "recovery", PLAYER_ENTERING_WORLD = "recovery",
+    PLAYER_LOGOUT = "recovery", PARTY_INVITE_REQUEST = "recovery", PARTY_INVITE_CANCEL = "recovery",
+    GROUP_ROSTER_UPDATE = "recovery", GROUP_JOINED = "recovery", GROUP_LEFT = "recovery",
+    PLAYER_MAP_CHANGED = "zone", PLAYER_CONTROL_LOST = "recovery", PLAYER_CONTROL_GAINED = "recovery",
+    PLAYER_PVP_FLAG_CHANGED = "recovery", CALENDAR_UPDATE_EVENT_LIST = "recovery",
+    UPDATE_FACTION = "recovery", FACTION_STANDING_CHANGED = "recovery",
+    CONFIRM_SUMMON = "recovery", CANCEL_SUMMON = "recovery",
     PLAYER_REGEN_DISABLED = "pause", PLAYER_REGEN_ENABLED = "resume",
 }
 
@@ -20,7 +28,9 @@ local lastSteps, lastMs, refusal = 0, nil, nil
 -- Borrowed read-only result. The old plan remains visible during work as stale.
 function scheduler.Plan()
     if not published then return nil, nil, false end
-    return published.plan, published.token, published.token == generation
+    local current = published.token == generation
+    if current and published.plan.action then current = ns.Recovery.Current(published.plan.action) end
+    return published.plan, published.token, current
 end
 
 function scheduler.Status()
@@ -73,7 +83,7 @@ local function snapshot()
     table.sort(quests)
     return {
         quests = quests, log = pending.log, bags = pending.bags, zone = pending.zone,
-        position = pending.position, kills = pending.kills, reconcile = pending.reconcile,
+        position = pending.position, kills = pending.kills, reconcile = pending.reconcile, recovery = pending.recovery,
     }
 end
 
@@ -222,7 +232,7 @@ end
 function scheduler.Invalidate(kind, id)
     if not worker then return nil end
     if kind == "quest" or kind == "log" or kind == "bags" or kind == "zone"
-        or kind == "position" or kind == "kills" then
+        or kind == "position" or kind == "kills" or kind == "recovery" then
         return mark(kind, id)
     end
 end

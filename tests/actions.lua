@@ -23,8 +23,19 @@ local function setup(suffix)
     e.GetMoney = function() return f.money end
     local facts = { current = true, available = true, lossClear = true, matches = true, logComparable = true,
         slots = 0, freeSlots = 1, stackSize = 10, stackRoom = 0, copper = 0, seconds = 12.5, inputs = {} }
+    local function proof(a)
+        facts.serial, facts.at = ns.Character.Stamp()
+        facts.mechanics = { known = true, limit = 0 }
+        if a.quest == 28 then
+            facts.mechanics.limit = 1800
+            facts.mechanics.journey = { ready = true, group = true, supplies = true, travel = 60,
+                work = 300, delivery = 10, reserve = 30 }
+        end
+        return facts
+    end
+    e.C_QuestLog.GetTimeAllowed = function(q) if q == 28 then return 1800, 100 end end
     local function expect(a, state, why)
-        local checked = ns.Actions.Check(a, constant(facts))
+        local checked = ns.Actions.Check(a, proof)
         assert(checked.state == state and checked.reason == why,
             a.kind .. " " .. checked.state .. " " .. tostring(checked.reason))
         if state == "feasible" then
@@ -219,6 +230,8 @@ local function publication(suffix)
         assert(copy ~= proposed and token == s.Status().generation)
         calls = calls + 1
         if during then during() end
+        facts.serial, facts.at = ns.Character.Stamp()
+        facts.mechanics = { known = true, limit = 0 }
         return facts
     end
     assert(s.Start(step, inspect))

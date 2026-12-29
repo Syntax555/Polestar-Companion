@@ -8,6 +8,9 @@ local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
 local untracked = {}
 local active, session = false, {}
 local auctionOpen = false
+local invite, summon = false, false
+local timers, timerCount = {}, 0
+local removed, removedCount, uncertainRemovals = {}, 0, false
 
 local function readable(v)
     local guard = _G.issecretvalue
@@ -73,6 +76,9 @@ end
 
 local function reset()
     gossipOpen, auctionOpen = false, false
+    invite, summon = false, false
+    timers, timerCount = {}, 0
+    removed, removedCount, uncertainRemovals = {}, 0, false
     session = {}
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
@@ -127,7 +133,11 @@ local signals = {
     TRADE_SKILL_SHOW = "recipes", TRADE_SKILL_CLOSE = "recipes",
     TRADE_SKILL_LIST_UPDATE = "recipes", TRADE_SKILL_DATA_SOURCE_CHANGED = "recipes",
     UPDATE_FACTION = "reputation", FACTION_STANDING_CHANGED = "",
-    GROUP_ROSTER_UPDATE = "group", GROUP_JOINED = "group", GROUP_LEFT = "group",
+    GROUP_ROSTER_UPDATE = "group", GROUP_JOINED = "group condition", GROUP_LEFT = "group",
+    PLAYER_DEAD = "condition", PLAYER_ALIVE = "condition", PLAYER_UNGHOST = "condition",
+    UNIT_CONNECTION = "condition", PLAYER_PVP_FLAG_CHANGED = "condition",
+    PARTY_INVITE_REQUEST = "condition", PARTY_INVITE_CANCEL = "condition",
+    CONFIRM_SUMMON = "condition", CANCEL_SUMMON = "condition", CALENDAR_UPDATE_EVENT_LIST = "",
     PLAYER_MAP_CHANGED = "map travel", ZONE_CHANGED = "map travel", ZONE_CHANGED_INDOORS = "map travel",
     ZONE_CHANGED_NEW_AREA = "map travel instance", PLAYER_STARTED_MOVING = "map",
     PLAYER_STOPPED_MOVING = "map", PLAYER_CONTROL_LOST = "travel", PLAYER_CONTROL_GAINED = "travel",
@@ -154,14 +164,35 @@ local function handle(event, arg)
         return
     end
     if not active or not signals[event] then return end
+    if event == "UNIT_CONNECTION" then
+        local unit = readable(arg)
+        if type(unit) == "string" and unit ~= "player" then return end
+    end
     serial = serial + 1
     affected(event, invalidate, arg)
     if event == "AUCTION_HOUSE_SHOW" or event == "AUCTION_HOUSE_CLOSED" then
         auctionOpen = event == "AUCTION_HOUSE_SHOW"
     elseif event == "GOSSIP_SHOW" or event == "GOSSIP_CLOSED" then
         gossipOpen = event == "GOSSIP_SHOW"
+    elseif event == "PARTY_INVITE_REQUEST" or event == "PARTY_INVITE_CANCEL" or event == "GROUP_JOINED" then
+        invite = event == "PARTY_INVITE_REQUEST"
+    elseif event == "CONFIRM_SUMMON" or event == "CANCEL_SUMMON" then
+        summon = event == "CONFIRM_SUMMON"
+    elseif event == "QUEST_REMOVED" then
+        -- A disappearance is a prompt to reconcile, never proof of failure.
+        local q = id(arg)
+        if not q or (not removed[q] and removedCount >= LIMIT) then
+            uncertainRemovals = true
+        elseif not removed[q] then
+            removed[q], removedCount = true, removedCount + 1
+        end
+    elseif event == "QUEST_ACCEPTED" then
+        local q = id(arg)
+        if removed[q] then removed[q], removedCount = nil, removedCount - 1 end
+        if timers[q] then timers[q], timerCount = nil, timerCount - 1 end
     elseif event == "QUEST_TURNED_IN" then
         local q, now = id(arg), connect()
+        if removed[q] then removed[q], removedCount = nil, removedCount - 1 end
         if q and now and store then store.turnedIn[q] = now end
     elseif event == "BANKFRAME_OPENED" then
         bankOpen = connect() ~= nil
@@ -221,6 +252,19 @@ local function read(kind, key, a, b)
         scope = "character", storage = storage, events = registrations and not untracked[spec.domain] }
     spec.read(result, key, a, b)
     if rev ~= revision(spec.domain, key) or player() ~= owner then return unknown("changed") end
+    -- Only a fresh, successful read may tighten the deadline. Removal is
+    -- ambiguous. Only observed acceptance starts a new attempt in this session.
+    if kind == "timer" and result.deadline then
+        local previous = timers[key]
+        if previous then
+            if now < previous.at then return unknown("time") end
+            result.deadline = math.min(result.deadline, previous.deadline)
+        else
+            if timerCount >= 64 then return unknown("capacity") end
+            timerCount = timerCount + 1
+        end
+        timers[key] = { at = now, deadline = result.deadline }
+    end
     -- Additive v2 history. A positive character flag is evidence at read time,
     -- never a fabricated hand-in event, account flag or current reset window.
     if (kind == "flags" or kind == "quest") and store then
@@ -233,6 +277,10 @@ local function read(kind, key, a, b)
             result.completedAt = at
             if result.state == "unknown" then result.state = "partial" end
         end
+    end
+    if kind == "flags" or kind == "quest" then
+        result.removed = removed[key] or uncertainRemovals
+        result.timed = timers[key] ~= nil
     end
     if not result.state then result.state = "known" end
     return result
@@ -249,6 +297,10 @@ local function current(result)
     local spec = readers[result.kind]
     if not spec or not result.events or result.session ~= session
         or (result.state ~= "known" and result.state ~= "partial") then return false end
+    if result.kind == "timer" then
+        local latest = timers[result.key]
+        if not latest or latest.deadline ~= result.deadline then return false end
+    end
     local now = connect()
     return now and result.session == session and now >= result.at and now - result.at <= (spec.ttl or 30)
         and revision(spec.domain, result.key) == result.revision
@@ -298,6 +350,7 @@ ns.CharacterInputs = {
     readable = readable, integer = integer, id = id, bank = bank,
     bankOpen = function() return bankOpen end,
     gossipOpen = function() return gossipOpen end,
+    pending = function() return invite, summon end,
     savesAt = function() return savesAt end,
     handIn = function(q, now)
         local at = store and integer(store.turnedIn[q], 1)

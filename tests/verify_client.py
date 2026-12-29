@@ -79,10 +79,26 @@ def check_scheduler(globals_, named, events):
             raise ValueError(f"unverified scheduler API {path}")
     expected = dict.fromkeys(("QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
                               "ZONE_CHANGED_NEW_AREA", "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING",
-                              "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED"), "")
+                              "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_DEAD", "PLAYER_ALIVE",
+                              "PLAYER_UNGHOST", "PARTY_INVITE_CANCEL", "CANCEL_SUMMON", "GROUP_ROSTER_UPDATE",
+                              "PLAYER_LEAVING_WORLD", "PLAYER_LOGOUT", "PLAYER_CONTROL_GAINED", "PLAYER_CONTROL_LOST",
+                              "CALENDAR_UPDATE_EVENT_LIST", "UPDATE_FACTION"), "")
     expected.update(QUEST_ACCEPTED="questId:number", QUEST_REMOVED="questID:number, wasReplayQuest:bool",
                     QUEST_TURNED_IN="questID:number, xpReward:number, moneyReward:number",
-                    QUEST_WATCH_UPDATE="questID:number", PARTY_KILL="attackerGUID:WOWGUID, targetGUID:WOWGUID")
+                    QUEST_WATCH_UPDATE="questID:number", PARTY_KILL="attackerGUID:WOWGUID, targetGUID:WOWGUID",
+                    PLAYER_ENTERING_WORLD="isInitialLogin:bool, isReloadingUi:bool",
+                    PLAYER_MAP_CHANGED="oldMapID:number, newMapID:number", PLAYER_PVP_FLAG_CHANGED="isPvpFlagged:bool",
+                    UNIT_CONNECTION="unitTarget:UnitTokenVariant, isConnected:bool",
+                    PARTY_INVITE_REQUEST="name:cstring, isTank:bool, isHealer:bool, isDamage:bool, isNativeRealm:bool, "
+                                         "allowMultipleRoles:bool, inviterGUID:WOWGUID, questSessionActive:bool",
+                    GROUP_JOINED="category:number, partyGUID:WOWGUID", GROUP_LEFT="category:number, partyGUID:WOWGUID",
+                    FACTION_STANDING_CHANGED="factionID:number, updatedStanding:number",
+                    CONFIRM_SUMMON="summonReason:number, skippingStartExperience:bool")
+    source = (ROOT / "addon/PolestarCompletionist/Scheduler.lua").read_text()
+    listeners = source.split("local events = {")[1].split("}")[0]
+    names = re.findall(r"\b([A-Z][A-Z_]+)\s*=", listeners)
+    if len(set(names)) != len(names) or set(names) != set(expected):
+        raise ValueError(f"scheduler event coverage mismatch {set(names) ^ set(expected)}")
     for event, signature in expected.items():
         if event not in events or fields(events[event]) != signature:
             raise ValueError(f"unverified scheduler event {event}")
@@ -94,6 +110,10 @@ def check_character(globals_, named, events):
             ("GetMoney", "", "result:number"),
             ("C_GossipInfo.GetAvailableQuests", "", "info:GossipQuestUIInfo[]"),
             ("C_QuestLog.IsQuestDisabledForSession", "questID:number", "isDisabled:bool"),
+            ("C_QuestLog.GetTimeAllowed", "questID:number", "totalTime:number, elapsedTime:number"),
+            ("UnitIsConnected", "unit:UnitToken", "isConnected:bool"),
+            ("UnitIsDeadOrGhost", "unit:UnitToken", "result:bool"),
+            ("UnitIsPVP", "unit:UnitToken", "result:bool"),
             ("GetBindLocation", "", "result:cstring"),
             ("UnitOnTaxi", "unit:UnitToken", "result:bool"),
             ("C_TaxiMap.GetTaxiNodesForMap", "uiMapID:number", "mapTaxiNodes:MapTaxiNodeInfo[]"),

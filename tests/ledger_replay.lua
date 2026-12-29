@@ -14,15 +14,23 @@ return function(ns, folder)
     end
     local book, expectedZones = ledger.New(rule, observe), {}
     local missing, disputed, repeated = 0, 0, 0
-    local function check(q, present, zone, conflict, repeatable, skill, threshold, holiday, faction)
+    local timed, starters, exclusive = 0, 0, 0
+    local function check(q, present, zone, conflict, repeatable, skill, threshold, holiday, faction, limit, only, n, ...)
         local r = ledger.Rules(q)
+        local data, why = ns.QuestData.Lookup(q, true)
         if present == 1 then
+            assert(data and data.timeLimit == limit and data.itemOnly == (only == 1), "timer or item gate " .. q)
+            assert(#data.starterItems == n and table.concat(data.starterItems, ",") == table.concat({ ... }, ","), "starters " .. q)
+            if limit > 0 then timed = timed + 1 end
+            if n > 0 then starters = starters + 1 end
+            exclusive = exclusive + only
             assert(r and r.all and r.any and r.doneBy and r.exclSpells, "reader failure " .. q)
             assert((r.skill or 0) == skill and (r.skillRank or 0) == threshold, "skill " .. q)
             assert((r.holiday or 0) == holiday and (r.rep and r.rep.faction or 0) == faction, "gate " .. q)
             assert((r.disputed and 1 or 0) == conflict and (r.repeatable and 1 or 0) == repeatable, "conflict " .. q)
             disputed, repeated = disputed + conflict, repeated + repeatable
         else
+            assert(not data and why == "unresolved", "invented timer " .. q)
             assert(not r, "unexpected record " .. q)
             missing = missing + 1
         end
@@ -36,10 +44,12 @@ return function(ns, folder)
     for line in io.lines(folder .. "ledger.tsv") do
         local values = {}
         for value in line:gmatch("%d+") do values[#values + 1] = tonumber(value) end
-        assert(#values == 9)
+        assert(#values == 12 + values[12])
         check(unpack(values))
     end
     local totals = book.totals
+    assert(timed == 35 and starters == 486 and exclusive == 410)
+    print(("PASS: %d timers, %d quests with item starters, %d item-only starts"):format(timed, starters, exclusive))
     assert(#ids == 6593 and totals.total == #ids and missing == 396 and repeated == 906)
     assert(totals.credited == 0 and totals.goals == 0 and totals.earned == 0)
     local zones, count = 0, 0
