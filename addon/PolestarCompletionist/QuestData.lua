@@ -45,19 +45,26 @@ local function valid(id)
 end
 
 -- Query-owned arrays. Reject sparse or oversized groups before exposing any field.
-local function group(value, owner, limit)
+local function group(value, owner, limit, check)
+    check = check or valid
     if value == nil then return {} end
-    if valid(value) and value ~= owner then return { value } end
+    if check(value) and value ~= owner then return { value } end
     assert(type(value) == "table")
     local ids, seen, count = {}, {}, 0
     for index, id in next, value do
-        assert(valid(index) and index <= limit and valid(id) and id ~= owner and not seen[id])
+        assert(valid(index) and index <= limit and check(id) and id ~= owner and not seen[id])
         seen[id], ids[index], count = true, id, count + 1
     end
     assert(count > 0)
     for i = 1, count do assert(ids[i]) end
     table.sort(ids)
     return ids
+end
+
+-- Positive references are NPCs, negative references are objects. A malformed
+-- alternative cannot waive a starter item requirement.
+local function actor(ref)
+    return type(ref) == "number" and (valid(ref) or valid(-ref))
 end
 
 local function lookup(id, gates)
@@ -73,8 +80,15 @@ local function lookup(id, gates)
         closedBy = group(r[f.EXCL], id, 12), doneBy = group(r[f.DONE_BY], id, 1),
     }
     if gates then
-        assert(f.MIN == 3 and f.RACES == 4 and f.CLASSES == 5 and f.FACTION == 6 and
-            f.ZONE == 13 and f.SKILL == 15 and f.HOLIDAY == 16 and f.RACE_HIGH == 18)
+        assert(f.MIN == 3 and f.RACES == 4 and f.CLASSES == 5 and f.FACTION == 6 and f.START == 7
+            and f.START_ITEM == 9 and f.ZONE == 13 and f.SKILL == 15 and f.HOLIDAY == 16
+            and f.RACE_HIGH == 18 and f.LIMIT == 20)
+        -- Zero means no timer in this loaded record only. Never default an
+        -- unavailable reader or an unresolved quest to untimed.
+        assert(r[f.LIMIT] == nil or valid(r[f.LIMIT]))
+        row.timeLimit = r[f.LIMIT] or 0
+        row.starterItems = group(r[f.START_ITEM], nil, 2)
+        row.itemOnly = #row.starterItems > 0 and #group(r[f.START], nil, 12, actor) == 0
         for key, index in pairs({ minLevel = f.MIN, classes = f.CLASSES, zone = f.ZONE,
                                   skill = f.SKILL, holiday = f.HOLIDAY }) do
             assert(r[index] == nil or valid(r[index]))

@@ -3,7 +3,7 @@ local addon, folder = "PolestarCompletionist", arg[1] .. "/"
 local function exercise(suffix)
     local ns, calls, state, printed, locale = {}, 0, "unloaded", "", "enUS"
     local env = {
-        assert = assert, type = type, pcall = pcall, next = next, table = table,
+        assert = assert, type = type, pcall = pcall, pairs = pairs, next = next, table = table,
         GetLocale = function() return locale end, SlashCmdList = {},
         print = function(line) printed = line end,
     }
@@ -30,7 +30,7 @@ local function exercise(suffix)
         IsEnabled = function() return enabled end,
         QuestRecord = function(id)
             calls = calls + 1
-            if id == 4604 then return record end
+            if id == 4604 or id == 654 then return record end
         end,
     }
     env.Polestar = { API = { version = 1 }, version = "0.5.1", QuestDB = q }
@@ -72,6 +72,29 @@ local function exercise(suffix)
     row.any[1] = 0
     assert(access.Lookup(4604).any[1] == 4605 and record[10][1] == 4606)
     missing(2955, "unresolved")
+
+    -- Check a reduced item-only timed start, malformed alternatives and schema drift.
+    local previous = record
+    record = { [1] = "fixture", [9] = 8524, [20] = 7200 }
+    q.F.MIN, q.F.RACES, q.F.CLASSES, q.F.FACTION = 3, 4, 5, 6
+    q.F.ZONE, q.F.SKILL, q.F.HOLIDAY, q.F.RACE_HIGH = 13, 15, 16, 18
+    q.F.START, q.F.START_ITEM, q.F.LIMIT = 7, 9, 20
+    local timed = access.Lookup(654, true)
+    assert(timed.timeLimit == 7200 and timed.starterItems[1] == 8524 and timed.itemOnly)
+    timed.starterItems[1] = 0
+    assert(access.Lookup(654, true).starterItems[1] == 8524)
+    for _, field in ipairs({ 7, 9, 20 }) do
+        local original = record[field]
+        for _, invalid in ipairs({ 0, "8524", { 8524, 8524 }, { [2] = 8524 } }) do
+            record[field] = invalid
+            local bad, why = access.Lookup(654, true)
+            assert(not bad and why == "unknown")
+        end
+        record[field] = original
+    end
+    q.F.LIMIT = 19
+    assert(not access.Lookup(654, true))
+    record = previous
     for _, bad in ipairs({ {}, { 4604 }, { 4605, 4605 }, { [2] = 4605 }, { [41] = 4605 }, "4605" }) do
         record[10] = bad
         missing(4604, "unknown")

@@ -56,7 +56,8 @@ local function exercise(suffix)
     assert(created == 1 and frame.OnEvent and not frame.OnUpdate)
     local eventCount = 0
     for _ in pairs(events) do eventCount = eventCount + 1 end
-    assert(eventCount == 14 and events.ZONE_CHANGED_INDOORS and events.ZONE_CHANGED_NEW_AREA)
+    assert(eventCount == 35 and events.ZONE_CHANGED_INDOORS and events.ZONE_CHANGED_NEW_AREA)
+    assert(events.PLAYER_DEAD and events.CONFIRM_SUMMON and events.PARTY_INVITE_CANCEL and events.UNIT_CONNECTION)
     assert(events.PLAYER_REGEN_DISABLED and events.PLAYER_REGEN_ENABLED)
     local function fire(event, ...)
         assert(events[event], event)

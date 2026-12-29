@@ -57,9 +57,13 @@ def ledger_rows(directory, temp):
                 require(matches, f"changed action fixture {key}")
             disputed = any(c.get(k) != q.get(k) for k in ("side", "classes", "races", "minLevel", "zone", "skill"))
             disputed |= any(sorted(c.get(k, [])) != sorted(q.get(k, [])) for k in ("all", "any", "closedBy"))
+            starts = q.get("start", [])
+            items = sorted(i for kind, i in starts if kind == "item")
+            item_only = bool(items) and len(items) == len(starts)
             print(key, int(bool(c)), c.get("logMap") or c.get("zone", 0), int(disputed),
                   int(c.get("repeatable", False)), c.get("skill", 0), c.get("rank", 0),
-                  q.get("holiday", 0), c.get("acceptGate", [0])[0], file=output)
+                  q.get("holiday", 0), c.get("acceptGate", [0])[0], q.get("timeLimit", 0),
+                  int(item_only), len(items), *items, file=output)
     require(len(seen) == 6593, "missing ledger IDs")
     require(not targets, "missing action targets")
 

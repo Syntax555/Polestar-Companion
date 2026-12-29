@@ -6,6 +6,7 @@ local function constant(v) return function() return v end end
 local function fixture(suffix, db, guid, declined)
     local f = { guid = guid or "private-player", build = "70790", now = 1800000000, events = {},
         level = 1, skillID = 164, skillRank = 0, bags = 0, total = 0, visible = true, reads = 0,
+        connected = true, dead = false, pvp = false,
         history = {}, log = {}, captures = {}, flags = {}, objectives = {}, bankReads = 0 }
     local env = {
         assert = assert, error = error, pcall = pcall, ipairs = ipairs, next = next, pairs = pairs, select = select,
@@ -23,6 +24,9 @@ local function fixture(suffix, db, guid, declined)
         UnitRace = function() return "Mensch", "Human", 1 end,
         UnitFactionGroup = constant("Alliance"),
         UnitAffectingCombat = function() return f.combat == true end,
+        UnitIsConnected = function(unit) assert(unit == "player") return f.connected end,
+        UnitIsDeadOrGhost = function(unit) assert(unit == "player") return f.dead end,
+        UnitIsPVP = function(unit) assert(unit == "player") return f.pvp end,
         GetMoney = constant(0),
         GetServerTime = function() return f.now end,
         IsLoggedIn = function() return f.online == true end,

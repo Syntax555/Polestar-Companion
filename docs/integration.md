@@ -31,6 +31,16 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Recovery and special mechanics
+
+[Decision 019](decisions/019-recovery.md) has offline coverage. All live checks below remain pending. Observe ordinary play without deliberately failing or abandoning quests.
+
+- [ ] Try `/pcstatus recovery 654` on both locales with and without matching QuestDB data. With the record loaded and the quest inactive, expect reminders about the timer and carried item. Confirm the command leaves the log and inventory alone.
+- [ ] Compare native timer units and elapsed values against the displayed timer at pickup, during work, after transfer and through hand-in. Record whether the timer survives reconnects. Compare observed credit and event order after an out-of-order hand-in or removal.
+- [ ] Check ghost state, reconnect, map change, taxi arrival, invitations, group changes and player summons. Verify the addon never responds to a prompt. Confirm cancellation events on the installed client. A missing event can leave guidance on hold.
+- [ ] With an instrumented provider, verify escort stage and group readiness, summoning item and site, current patrol and rare sightings, PvP consent, character standing and the exact holiday window. Keep unconfirmed mechanics manual.
+- [ ] Profile individual review steps, rejected or superseded drafts and final action validation. Verify that a stale suggestion cannot replace a current one and small travel changes do not repeatedly switch quests.
+
 ## Local objectives
 
 [Decision 018](decisions/018-objectives.md) needs a caller with current evidence. These client checks are pending.
@@ -88,7 +98,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.14.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.15.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.

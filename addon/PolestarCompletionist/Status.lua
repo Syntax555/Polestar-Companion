@@ -25,6 +25,11 @@ local messages = {
 local function status(message)
     local result = ns.Inspect()
     local text = messages[result.locale]
+    local q = type(message) == "string" and message:match("^recovery%s+(%d+)$")
+    if q and #q <= 10 and tonumber(q) > 0 and tonumber(q) <= 2147483647 then
+        print(ns.Recovery.Advice(tonumber(q)))
+        return
+    end
     if message == "character" then
         local who, log = ns.Character.Read("identity"), ns.Character.Read("log")
         print(text.character:format(who.level or "?", who.classID or "?", who.raceID or "?",

@@ -15,7 +15,7 @@ SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
 MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Character.lua", "Observations.lua",
            "Status.lua", "Spike.lua", "Choices.lua", "Ledger.lua", "Actions.lua", "Readiness.lua", "Dungeons.lua",
-           "Materials.lua", "Travel.lua", "City.lua", "Planner.lua", "Objectives.lua")
+           "Materials.lua", "Travel.lua", "City.lua", "Planner.lua", "Objectives.lua", "Recovery.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
 RUNTIME_MANIFEST = ROOT / "docs" / "runtime-manifest.json"
@@ -141,6 +141,7 @@ def check():
         run("lua5.1", "tests/travel.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/planner.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/objectives.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/recovery.lua", str(Path(tmp) / NAME))
     return artifact
 
 

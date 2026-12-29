@@ -60,6 +60,28 @@ register("money", "money", false, function(r)
     requireFields(r, "copper")
 end)
 
+-- A resurrection or connection event requests another read. Neither the
+-- event name nor an invitation proves the character can resume.
+register("condition", "condition", false, function(r)
+    r.connected = flag(call(_G.UnitIsConnected, "player"))
+    r.dead = flag(call(_G.UnitIsDeadOrGhost, "player"))
+    r.pvp = flag(call(_G.UnitIsPVP, "player"))
+    r.invite, r.summon = inputs.pending()
+    requireFields(r, "connected", "dead", "pvp")
+end, 0)
+
+register("timer", "quest", true, function(r, q)
+    local log = _G.C_QuestLog or {}
+    if call(log.IsOnQuest, q) ~= true then return unknown(r, "inactive") end
+    local pair = tuple(log.GetTimeAllowed, q)
+    local total, elapsed = number(pair[1]), number(pair[2])
+    if not total or total <= 0 or total > 2147483647 then return unknown(r, "timer") end
+    r.total = total
+    if not elapsed or elapsed < 0 then return unknown(r, "timer") end
+    r.elapsed = elapsed
+    r.deadline = r.at + math.max(0, total - elapsed)
+end, 0)
+
 register("log", "log", false, function(r)
     local q = _G.C_QuestLog
     local counts = tuple(q.GetNumQuestLogEntries)

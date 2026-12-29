@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 22
+# Polestar Completionist • Phase 23
 
-**Phase 22 passed the local objective gate offline under both manifests.** The optimizer groups work at a verified source, tracks each remaining count and checks the route out of a cave. [Requirements](REQUIREMENTS.md) cover 195 obligations, 160 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 23 passed the offline recovery gate under both packaged manifests.** The addon now offers manual checks with `/pcstatus recovery 654`. Internal advice holds a timed pickup until the full trip fits. [Requirements](REQUIREMENTS.md) cover 202 obligations, 167 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [recovery review](decisions/019-recovery.md) observes changes to the quest log, location and player condition. Recheck a proposed retake after a removal. Keep an active timer or escort ahead of ordinary work. Withhold an unsafe step and give manual guidance in English or German.
+- [Phase 23](phases/23.md) verifies ten quest examples and replays all 35 timer fields and 486 quests with item starters. Use the staged review for a shortlist of up to eight actions. Some steps exceeded the scheduler target in simulations. Live evidence and profiling remain open.
 - The [local optimizer](decisions/018-objectives.md) preserves a committed camp through ordinary movement and partial gains. A changed requirement, regressing count, unlikely dry streak or unsafe route prompts another comparison. Only observed quest state grants credit.
 - The [Phase 22 replay](phases/22.md) confirmed ten fixture rows for eight objectives, five disputed drop rates and five independent outbound mesh walks. Two shifted doors were rejected. Use staged reviews and profile frame time before connecting live providers.
 - The [global planner](decisions/017-planner.md) holds risky work across regions. It compares up to 16 ordinary candidates plus one overdue goal. Acknowledging a suggestion advances fairness. Only observed progress can unlock the next quest.
@@ -50,7 +52,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. Recovery and the local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -178,4 +180,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_objectives.py ../scratch generated/phase05` and the same command with seed 742 checked both mines and the three catalogs. `GIT_NO_LAZY_FETCH=1 python3 -B -m tools.walks ../scratch --exits` checked seven outbound queries independently of the approaches. The full runtime replay retained 6,593 IDs on both manifests.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 48 Lua files. A clean export reproduced the nineteen-file, 185,711-byte `0.14.0-dev` ZIP.
 
-Phase 23 can begin independently. Keep the installed build, [live checks](integration.md), progress type mappings, rate and credit evidence, directional access, spawn conditions, memory and frame costs, upstream coverage and [distribution rights](LICENSING.md) open. Stop after Phase 22.
+[Phase 23](phases/23.md) added addon/PolestarCompletionist/Recovery.lua, tests/{recovery.lua,verify_recovery.py}, docs/decisions/019-recovery.md and docs/phases/23.md. Updated {Actions,Character,Observations,QuestData,Scheduler,Status}.lua and both TOCs in the addon, tools/addon.py, tests/{actions,character,fixtures/character,ledger_replay,quest_data,scheduler_bursts}.lua, tests/{test_addon,test_contract,verify_client,verify_runtime}.py, README.md, docs/runtime-manifest.json and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/recovery.lua addon/PolestarCompletionist --bench` checked interruptions, credit, timing, item starters, special mechanics, commitment, cancellation and localized fallback. The [report](phases/23.md) records 500 simulated reviews and 4,500 steps per sample.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_recovery.py ../scratch generated/phase05` and the same command with seed 742 checked ten quests. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 64 character events and 35 scheduler events. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` retained all 6,593 IDs on both manifests.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 50 Lua files. A clean export reproduced the twenty-file, 210,749-byte `0.15.0-dev` ZIP.
+
+Phase 24 can begin independently. Keep the installed build, [live checks](integration.md), timer units, event delivery, route evidence, player consent, sightings, seasonal windows, performance and [distribution rights](LICENSING.md) open. Stop after Phase 23.
