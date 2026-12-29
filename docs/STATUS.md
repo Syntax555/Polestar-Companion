@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 21
+# Polestar Completionist • Phase 22
 
-**Phase 21 passed the global planning gate in both packaged simulations.** The planner and nearest-safe baseline each finished all eight quests from four starts. The planner saved 85 simulated seconds from Ironforge and tied the other three runs. [Requirements](REQUIREMENTS.md) now cover 188 obligations, 153 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 22 passed the local objective gate offline under both manifests.** The optimizer groups work at a verified source, tracks each remaining count and checks the route out of a cave. [Requirements](REQUIREMENTS.md) cover 195 obligations, 160 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [local optimizer](decisions/018-objectives.md) preserves a committed camp through ordinary movement and partial gains. A changed requirement, regressing count, unlikely dry streak or unsafe route prompts another comparison. Only observed quest state grants credit.
+- The [Phase 22 replay](phases/22.md) confirmed ten fixture rows for eight objectives, five disputed drop rates and five independent outbound mesh walks. Two shifted doors were rejected. Use staged reviews and profile frame time before connecting live providers.
 - The [global planner](decisions/017-planner.md) holds risky work across regions. It compares up to 16 ordinary candidates plus one overdue goal. Acknowledging a suggestion advances fairness. Only observed progress can unlock the next quest.
 - The [Phase 21 replay](phases/21.md) retained all 6,593 IDs including 396 unresolved. Without live safety, placement and cost evidence it suggested nothing. The separate synthetic stress test matched 131 linear comparisons. Budget for memory and high-fanout changes before connecting a live worker.
 - The [city review](decisions/016-travel.md) accounts for access, faction, transport, waits, money and time. A Polestar estimate can represent a straight run. Require separate proof that the journey is usable. Keep uncertain routes and held work visible.
@@ -48,7 +50,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -170,4 +172,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_planner.py ../scratch generated/phase05` and the same command with seed 742 matched three catalogs, eight pairs of quest endpoints, two regions and four maps. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` retained the full pinned ledger. The simulated index and ledger added about 18.65 MiB. The [report](phases/21.md) lists commands, timings and limits.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 46 Lua files. A clean export reproduced the eighteen-file, 171,296-byte `0.13.0-dev` ZIP.
 
-Phase 22 can begin independently. Keep the installed build, [live checks](integration.md), full rule coverage, safety, placement, schedule and price providers, memory and frame cost, group and reset evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 21.
+[Phase 22](phases/22.md) added addon/PolestarCompletionist/Objectives.lua, tests/{objectives.lua,verify_objectives.py}, docs/decisions/018-objectives.md and docs/phases/22.md. Updated both TOCs, tools/{addon,walks}.py, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/objectives.lua addon/PolestarCompletionist --bench` checked the five kinds, shared attempts, seeded drops, alternate camps, commitment, exits and cancellation. The [report](phases/22.md) records 500 simulated reviews, 8,500 steps and observed overruns.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_objectives.py ../scratch generated/phase05` and the same command with seed 742 checked both mines and the three catalogs. `GIT_NO_LAZY_FETCH=1 python3 -B -m tools.walks ../scratch --exits` checked seven outbound queries independently of the approaches. The full runtime replay retained 6,593 IDs on both manifests.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 48 Lua files. A clean export reproduced the nineteen-file, 185,711-byte `0.14.0-dev` ZIP.
+
+Phase 23 can begin independently. Keep the installed build, [live checks](integration.md), progress type mappings, rate and credit evidence, directional access, spawn conditions, memory and frame costs, upstream coverage and [distribution rights](LICENSING.md) open. Stop after Phase 22.

@@ -31,6 +31,15 @@ These are pending checks on the target client. Record only redacted results. Nev
 - [ ] Check an account-only completion, a character completion and a repeatable before and after a normal reset if available. A session disablement cannot prove permanent removal. Record unsupported cases as unknown.
 - [ ] Compare an observed profession quest after relog, without changing professions for this test. Never share the SavedVariables file. Check a cross-zone quest against the [reporting rules](decisions/011-ledger.md).
 
+## Local objectives
+
+[Decision 018](decisions/018-objectives.md) needs a caller with current evidence. These client checks are pending.
+
+1. Compare exact slot, type, observed count and finished flag for each objective kind, including a binary event and an item from an object. Check partial kills, shared party credit, inventory loss and simultaneous drops. Record actual attempts separately from log updates.
+2. Check both Elwynn mines from verified floors. Compare as-entered and outbound walks to each exact doorway, including an alternate exit. Withhold an unsafe departure or a path whose origin does not match the door.
+3. Observe camp commitment through movement, partial progress, depleted spawns, group changes and a blocked path. Confirm that a repeated poll does not register a failed drop. Confirm that an attempted action alone awards no credit.
+4. Measure native reads, provider latency, step times and cancellation under the [scheduler](decisions/009-scheduler.md). Verify neither locale starts a route, targets an actor or changes the guide during review.
+
 ## Global planning
 
 The [planner](decisions/017-planner.md) is internal. These checks require an instrumented client and a provider for the full character scope. All are pending.
@@ -79,7 +88,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.13.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.14.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
