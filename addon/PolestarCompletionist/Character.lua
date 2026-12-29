@@ -7,6 +7,7 @@ local owner, store, storage, bankCount, bankOpen, savesAt, gossipOpen
 local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
 local untracked = {}
 local active, session = false, {}
+local auctionOpen = false
 
 local function readable(v)
     local guard = _G.issecretvalue
@@ -71,7 +72,7 @@ local function mount(guid, now)
 end
 
 local function reset()
-    gossipOpen = false
+    gossipOpen, auctionOpen = false, false
     session = {}
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
@@ -113,6 +114,8 @@ local function revision(domain, key)
 end
 
 local signals = {
+    AUCTION_HOUSE_SHOW = "auction", AUCTION_HOUSE_CLOSED = "auction",
+    COMMODITY_SEARCH_RESULTS_UPDATED = "auction", ITEM_SEARCH_RESULTS_UPDATED = "auction",
     GOSSIP_SHOW = "offer", GOSSIP_CLOSED = "offer", GOSSIP_OPTIONS_REFRESHED = "offer",
     PLAYER_LEVEL_UP = "identity", NEUTRAL_FACTION_SELECT_RESULT = "identity", PLAYER_MONEY = "money",
     QUEST_LOG_UPDATE = "log quest history offer", QUEST_ACCEPTED = "log offer", QUEST_REMOVED = "log",
@@ -153,7 +156,9 @@ local function handle(event, arg)
     if not active or not signals[event] then return end
     serial = serial + 1
     affected(event, invalidate, arg)
-    if event == "GOSSIP_SHOW" or event == "GOSSIP_CLOSED" then
+    if event == "AUCTION_HOUSE_SHOW" or event == "AUCTION_HOUSE_CLOSED" then
+        auctionOpen = event == "AUCTION_HOUSE_SHOW"
+    elseif event == "GOSSIP_SHOW" or event == "GOSSIP_CLOSED" then
         gossipOpen = event == "GOSSIP_SHOW"
     elseif event == "QUEST_TURNED_IN" then
         local q, now = id(arg), connect()
@@ -259,6 +264,12 @@ end
 function character.Stamp()
     local ok, now = pcall(connect)
     if ok and now and registrations then return serial, now end
+end
+
+-- Only the generation of an open, tracked auction window. Never start a
+-- query or read a listing here. A changed result invalidates prior quotes.
+function character.AuctionStamp()
+    if auctionOpen and registrations and not untracked.auction then return revision("auction") end
 end
 
 local function bank(result, item, count)

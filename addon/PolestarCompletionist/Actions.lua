@@ -50,6 +50,13 @@ local function request(input)
     return copy
 end
 
+-- Shared by the immediate validator and the cumulative material planner.
+function actions.BagSlots(quantity, stackSize, stackRoom)
+    if positive(quantity) and positive(stackSize) and whole(stackRoom) then
+        return math.ceil(math.max(0, quantity - stackRoom) / stackSize)
+    end
+end
+
 local function refused(state, reasonCode)
     return { state = state, reason = reasonCode }
 end
@@ -195,9 +202,8 @@ local function check(input, inspect, token)
     end
 
     if a.quantity then
-        if positive(facts.stackSize) and whole(facts.stackRoom) then
-            needs.bagSlots = math.ceil(math.max(0, a.quantity - facts.stackRoom) / facts.stackSize)
-        else gate(nil, "stack") end
+        local slots = actions.BagSlots(a.quantity, facts.stackSize, facts.stackRoom)
+        if slots then needs.bagSlots = slots else gate(nil, "stack") end
         effects.receive = { item = a.item, quantity = a.quantity }
     elseif a.quest then
         -- Includes starter items and selected rewards, even when zero.
