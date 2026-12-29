@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 17
+# Polestar Completionist • Phase 18
 
-**Phase 17 passed the mine fixture gate in both packaged simulations.** Fargodeep consolidated five objectives after observed pickups. Jasperlode preserved a committed visit and recorded a return for quest 76. The [requirements register](REQUIREMENTS.md) tracks 160 obligations, 125 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 18 passed the dungeon trace gate under both packaged manifests.** The Stockade simulation covered six quests, including the Duskwood pickup and return. The Deadmines simulation kept outer mine work separate and handled later class work and the VanCleef letter. The [requirements register](REQUIREMENTS.md) tracks 167 obligations, 132 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [dungeon planner](decisions/014-dungeons.md) separates pickups, access checks, ordered interior work, handoffs and conditional returns. A group opportunity warns about omitted preparation. A required key, unsafe entry or incompatible save still blocks entry.
+- [Phase 18](phases/18.md) checks 16 journal quests in two dungeons and accounts for 59 other linked IDs offline. Only a selected scope is reviewed. Do not equate group membership with agreement, an encounter kill with loot, or re-entry with a reset.
 - [Area readiness](decisions/013-readiness.md) distinguishes prepared objectives, nearby and external unlocks, later conditions and uncertain work. Compare preparation against one shared return. A fixed cutoff, commitment or departure closes the preparation window. Recheck actual quest state before credit.
 - [Phase 17](phases/17.md) replayed 111 area keys. Keep 85 conflicting groups uncertain. The five-objective mine visit and cost comparisons use synthetic observations. No background planner, automatic detours or live recommendations run.
 - [Decision 012](decisions/012-actions.md) checks one immediate advisory at the end of a scheduler job. A worker supplies the request. An independent provider must confirm external facts. Missing or stale evidence withholds the action and preserves the previous result as stale. Only observed changes can support subsequent steps.
@@ -40,7 +42,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. There is no quest planner yet. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The internal dungeon planner needs an explicit caller. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -138,4 +140,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `lua5.1 tests/readiness.lua addon/PolestarCompletionist` verified five readiness states, single-trip pricing, the fixed horizon, changing observations and both mine visits. `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_readiness.py ../scratch generated/phase05` verified 13,769 readings, 13,683 distinct groups and nine assigned mine objectives in three catalogs.
 - `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 35 Lua files and all simulations. A clean export reproduced the thirteen-file, 106,208-byte `0.9.0-dev` ZIP. See the [complete checks and timing limits](phases/17.md).
 
-Phase 18 can begin on independent work that keeps uncertainty and observed boundaries explicit. Keep the installed build, [live checks](integration.md), access and travel evidence, real worker timing, server rules, reset windows, full quest universe, market evidence, unverified entrances, raid details, lockouts and [distribution rights](LICENSING.md) open. Stop after Phase 17.
+[Phase 18](phases/18.md) added addon/PolestarCompletionist/Dungeons.lua, tests/{dungeons.lua,verify_dungeons.py}, docs/decisions/014-dungeons.md and docs/phases/18.md. Updated both TOCs, Readiness.lua, tools/addon.py, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/dungeons.lua addon/PolestarCompletionist` passed the Stockade and Deadmines traces, class and profession checks, deferred groups, key and attunement cases, inside handoffs, wing order and re-entry proofs.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_dungeons.py ../scratch generated/phase05` and the same command with seed 742 matched the pinned inputs. The [report](phases/18.md) records all replays, hashes and timing limits.
+- `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 37 Lua files and all packaged simulations. A clean export reproduced the fourteen-file, 121,608-byte `0.10.0-dev` ZIP.
+
+Phase 19 can begin on independent work. Keep the installed build, [live checks](integration.md), complete task provider, actual access and travel, party agreement, server and encounter resets, real worker timing, full quest universe, market evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 18.
