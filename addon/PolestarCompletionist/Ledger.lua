@@ -255,7 +255,8 @@ function ledger.New(rules, observe)
     function book:Refresh(id)
         assert(valid(id))
         local old, keys = self.rows[id], {}
-        local row = classify(id, rules(id), function(kind, key)
+        local rule = rules(id)
+        local row = classify(id, rule, function(kind, key)
             keys[token(kind, key)] = true
             return observe(kind, key) or {}
         end, old and old.ever)
@@ -275,7 +276,7 @@ function ledger.New(rules, observe)
         self.zones[row.zone] = self.zones[row.zone] or counts()
         apply(self.zones[row.zone], row, 1)
         apply(self.totals, row, 1)
-        return row
+        return row, rule -- same evidence revision for the planning index
     end
     function book.Affected(_, kind, key)
         local ids = {}

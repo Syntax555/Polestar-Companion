@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 20
+# Polestar Completionist • Phase 21
 
-**Phase 20 passed the travel and city gate in both packaged simulations.** The Stormwind review combined nine errands into five stops with one fare. Training remained optional. Both pinned Polestar versions returned a time through the public navigation API without changing the guide or target. The [requirements register](REQUIREMENTS.md) tracks 181 obligations, 146 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 21 passed the global planning gate in both packaged simulations.** The planner and nearest-safe baseline each finished all eight quests from four starts. The planner saved 85 simulated seconds from Ironforge and tied the other three runs. [Requirements](REQUIREMENTS.md) now cover 188 obligations, 153 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [global planner](decisions/017-planner.md) holds risky work across regions. It compares up to 16 ordinary candidates plus one overdue goal. Acknowledging a suggestion advances fairness. Only observed progress can unlock the next quest.
+- The [Phase 21 replay](phases/21.md) retained all 6,593 IDs including 396 unresolved. Without live safety, placement and cost evidence it suggested nothing. The separate synthetic stress test matched 131 linear comparisons. Budget for memory and high-fanout changes before connecting a live worker.
 - The [city review](decisions/016-travel.md) accounts for access, faction, transport, waits, money and time. A Polestar estimate can represent a straight run. Require separate proof that the journey is usable. Keep uncertain routes and held work visible.
 - [Phase 20](phases/20.md) checks Stormwind handoffs, including the chain from 373 through 392. Wait for observed completion before the next pickup. A provider must verify the exact connections and city work. No live routing worker or automatic travel runs.
 - The [material planner](decisions/015-materials.md) compares complete alternatives under a shared budget and bag limit. Reserve carried copies once, expand recipe inputs and charge shared travel once. Verify claimed spends and offer identity before calling it. Historical bank counts and auction estimates supply no units.
@@ -46,7 +48,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -162,4 +164,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_travel.py ../scratch generated/phase05` and the same command with seed 742 verified six quests, three actors and transport data. `python3 -B tests/verify_spike.py ../scratch/polestar` checked both pinned navigation implementations. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked native declarations and 54 event references.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 42 Lua files. A clean export reproduced the seventeen-file, 155,782-byte `0.12.0-dev` ZIP.
 
-Phase 21 can begin independently. Keep the installed build, [live checks](integration.md), full quest coverage, route, schedule, service and market evidence, frame cost, group and reset evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 20.
+[Phase 21](phases/21.md) added addon/PolestarCompletionist/Planner.lua, tests/{planner.lua,planner_compare.lua,planner_stress.lua,verify_planner.py}, docs/decisions/017-planner.md and docs/phases/21.md. Updated Ledger.lua, both TOCs, tools/addon.py, tests/{ledger_replay,runtime_replay}.lua, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/planner.lua addon/PolestarCompletionist` checked both manifests, reversed input, closures, active requirements, conditional unlocks, invalidation and fairness. Eight continuously eligible goals received a turn within 12 acknowledgements.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_planner.py ../scratch generated/phase05` and the same command with seed 742 matched three catalogs, eight pairs of quest endpoints, two regions and four maps. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` retained the full pinned ledger. The simulated index and ledger added about 18.65 MiB. The [report](phases/21.md) lists commands, timings and limits.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 46 Lua files. A clean export reproduced the eighteen-file, 171,296-byte `0.13.0-dev` ZIP.
+
+Phase 22 can begin independently. Keep the installed build, [live checks](integration.md), full rule coverage, safety, placement, schedule and price providers, memory and frame cost, group and reset evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 21.
