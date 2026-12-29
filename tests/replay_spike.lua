@@ -86,6 +86,23 @@ command("update")
 local after = progress()
 assert(before and after and before ~= after, "expected fresh steps with the same manual progress")
 assert(not nav.Active())
+-- Price one certified walk through the real v1 API. Geometry, the
+-- service and route access are synthetic. Preserve guide/target ownership.
+local serial, at = companion.Character.Stamp()
+local visit = assert(companion.City.Plan({
+    serial = serial, at = at, safe = true, budget = 0, secondsPerCopper = 0,
+    city = { map = 1429, x = 0.3, y = 0.8, current = true, access = true, hostile = false },
+    tasks = { { key = 1, stop = 1, map = 1429, kind = "bank", access = true, current = true,
+        ready = true, matches = true, lossClear = true, copper = 0, seconds = 3 } },
+    visits = { 2 }, routes = { { key = 1, connected = true, navMatch = true, legs = {
+        { kind = "walk", from = 1429, to = 1429, useNav = true, copper = 0,
+            current = true, access = true, hostile = false },
+    } } },
+}))
+assert(visit.state == "feasible", visit.reason or visit.state)
+assert(visit.route.seconds > 0 and visit.route.total == visit.route.seconds + 5)
+assert(visit.route.legs[1].estimated and not nav.Active() and progress() == after)
+report(pin, "PASS: city timing through real Nav API v1 without changing the guide or target (stub client)")
 command("nav 1429 0.3 0.8")
 local navigating, owner = nav.Active()
 assert(navigating and owner == "PolestarCompletionist.Spike")

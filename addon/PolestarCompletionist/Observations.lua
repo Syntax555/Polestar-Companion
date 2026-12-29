@@ -310,8 +310,32 @@ end, 0)
 register("travel", "travel", false, function(r)
     r.onTaxi = flag(call(_G.UnitOnTaxi, "player"))
     r.bind = text(call(_G.GetBindLocation))
+    r.combat = flag(call(_G.UnitAffectingCombat, "player"))
     requireFields(r, "onTaxi", "bind")
 end)
+
+-- Sample capabilities only for shortlisted legs. Cooldowns use the client
+-- clock, never the server timestamp used by the surrounding snapshot.
+register("hearth", "travel", false, function(r)
+    local cd = tuple((_G.C_Item or {}).GetItemCooldown, 6948)
+    local start, duration, now = number(cd[1]), number(cd[2]), number(call(_G.GetTime))
+    if not start or not duration or not now or start < 0 or duration < 0 or now < start
+        or flag(cd[3]) ~= true or (start == 0 and duration > 0) then return unknown(r, "cooldown") end
+    r.wait = math.max(0, start + duration - now)
+end, 0)
+
+register("mount", "travel", true, function(r, key)
+    local info = tuple((_G.C_MountJournal or {}).GetMountInfoByID, key)
+    if id(info[12]) ~= key then return unknown(r, "mount") end
+    r.usable, r.collected = flag(info[5]), flag(info[11])
+    requireFields(r, "usable", "collected")
+end, 0)
+
+register("teleport", "travel", true, function(r, key)
+    r.known = flag(call((_G.C_SpellBook or {}).IsSpellKnown, key))
+    r.usable = flag(call((_G.C_Spell or {}).IsSpellUsable, key))
+    requireFields(r, "known", "usable")
+end, 0)
 
 register("taxi", "travel", true, function(r, uiMapID)
     if call(_G.UnitAffectingCombat, "player") ~= false then return unknown(r, "deferred") end

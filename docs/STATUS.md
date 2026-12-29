@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 19
+# Polestar Completionist • Phase 20
 
-**Phase 19 passed the economy and materials gate in both packaged simulations.** The planner accounts for supplies across quests and recipes. It uses current professions and separates observed stock from estimates. The [requirements register](REQUIREMENTS.md) tracks 174 obligations, 139 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 20 passed the travel and city gate in both packaged simulations.** The Stormwind review combined nine errands into five stops with one fare. Training remained optional. Both pinned Polestar versions returned a time through the public navigation API without changing the guide or target. The [requirements register](REQUIREMENTS.md) tracks 181 obligations, 146 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [city review](decisions/016-travel.md) accounts for access, faction, transport, waits, money and time. A Polestar estimate can represent a straight run. Require separate proof that the journey is usable. Keep uncertain routes and held work visible.
+- [Phase 20](phases/20.md) checks Stormwind handoffs, including the chain from 373 through 392. Wait for observed completion before the next pickup. A provider must verify the exact connections and city work. No live routing worker or automatic travel runs.
 - The [material planner](decisions/015-materials.md) compares complete alternatives under a shared budget and bag limit. Reserve carried copies once, expand recipe inputs and charge shared travel once. Verify claimed spends and offer identity before calling it. Historical bank counts and auction estimates supply no units.
 - [Phase 19](phases/19.md) checks seven objective slots and two explicit spends. A 128-attempt limit can leave alternative mixes unexplored. Recheck offers and actual character state before using any suggestion. The addon neither queries the market nor performs transactions.
 - The [dungeon planner](decisions/014-dungeons.md) separates pickups, access checks, ordered interior work, handoffs and conditional returns. A group opportunity warns about omitted preparation. A required key, unsafe entry or incompatible save still blocks entry.
@@ -44,7 +46,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The dungeon and material planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. The dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -154,4 +156,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_acquisition.py ../scratch generated/phase05` and the same command with seed 742 matched 26,156 items, 189,639 source assertions and 17,632 uses. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` verified 54 event references. See [all commands and measurements](phases/19.md).
 - `python3 -B tools/addon.py check` passed 129 Python tests, syntax and lint on 39 Lua files and all packaged simulations. A clean export reproduced the fifteen-file, 138,393-byte `0.11.0-dev` ZIP.
 
-Phase 20 can begin on independent work. The installed build, [live checks](integration.md), full quest coverage, consumption, market and route providers, real frame timing, group and reset evidence, raid details and [distribution rights](LICENSING.md) remain open. Stop after Phase 19.
+[Phase 20](phases/20.md) added addon/PolestarCompletionist/{Travel,City}.lua, tests/{travel.lua,verify_travel.py}, docs/decisions/016-travel.md and docs/phases/20.md. Updated both TOCs, Adapters.lua, Observations.lua, Spike.lua, tools/addon.py, tests/replay_spike.lua, tests/{test_addon,test_contract,verify_client}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/travel.lua addon/PolestarCompletionist --bench` covered the city visits, current capabilities, spending, waits and unknown routes under both manifests. The [report](phases/20.md) records timings, scope and exact replay commands.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_travel.py ../scratch generated/phase05` and the same command with seed 742 verified six quests, three actors and transport data. `python3 -B tests/verify_spike.py ../scratch/polestar` checked both pinned navigation implementations. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked native declarations and 54 event references.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 42 Lua files. A clean export reproduced the seventeen-file, 155,782-byte `0.12.0-dev` ZIP.
+
+Phase 21 can begin independently. Keep the installed build, [live checks](integration.md), full quest coverage, route, schedule, service and market evidence, frame cost, group and reset evidence, raid details and [distribution rights](LICENSING.md) open. Stop after Phase 20.

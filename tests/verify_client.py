@@ -95,6 +95,15 @@ def check_character(globals_, named, events):
             ("C_GossipInfo.GetAvailableQuests", "", "info:GossipQuestUIInfo[]"),
             ("C_QuestLog.IsQuestDisabledForSession", "questID:number", "isDisabled:bool"),
             ("GetBindLocation", "", "result:cstring"),
+            ("UnitOnTaxi", "unit:UnitToken", "result:bool"),
+            ("C_TaxiMap.GetTaxiNodesForMap", "uiMapID:number", "mapTaxiNodes:MapTaxiNodeInfo[]"),
+            ("C_Item.GetItemCooldown", "itemInfo:ItemInfo",
+             "startTimeSeconds:number, durationSeconds:number, enableCooldownTimer:bool"),
+            ("C_MountJournal.GetMountInfoByID", "mountID:number",
+             "name:cstring, spellID:number, icon:fileID, isActive:bool, isUsable:bool, sourceType:number, "
+             "isFavorite:bool, isFactionSpecific:bool, faction:PvPFaction?, shouldHideOnChar:bool, "
+             "isCollected:bool, mountID:number, isSteadyFlight:bool"),
+            ("C_Spell.IsSpellUsable", "spellIdentifier:SpellIdentifier", "isUsable:bool, insufficientPower:bool"),
             ("C_SpellBook.IsSpellKnown", 'spellID:number, spellBank:SpellBookSpellBank="Player"', "isKnown:bool")):
         signatures = [(fields(f["arguments"]), fields(f["returns"])) for _, f, _ in named.get(path, ())]
         if not inventory(globals_, path) or signatures != [(inputs, outputs)]:

@@ -120,9 +120,9 @@ local function navigate(s, api, args, text)
     local map, x, y = args:match("^(%d+)%s+([%d.]+)%s+([%d.]+)$")
     map, x, y = tonumber(map), tonumber(x), tonumber(y)
     if not map or map < 1 or map >= 2147483648 or not x or x > 1 or not y or y > 1 then return "help" end
-    local seconds, why = api.Estimate(nil, nil, nil, map, x, y)
+    local seconds, why = ns.EstimateTravel(map, x, y)
     if why == "busy" then return "busy" end
-    if type(seconds) ~= "number" or not (seconds >= 0 and seconds < math.huge) then return "unknown" end
+    if not seconds then return "unknown" end
     if api.Active() ~= false then return "occupied" end
     if api.Navigate(owner, map, x, y, text.title) ~= true then return "refused" end
     s.navigating = true

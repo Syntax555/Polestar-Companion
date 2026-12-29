@@ -58,6 +58,17 @@ local function estimates()
     return status
 end
 
+-- A time estimate can include a straight-line fallback. The caller must
+-- establish access independently. Do not change any navigation target.
+function ns.EstimateTravel(map, x, y)
+    if read(estimates, "unknown") ~= "present" then return nil, "nav" end
+    local ok, seconds, why = pcall(_G.Polestar.Nav.API.Estimate, nil, nil, nil, map, x, y)
+    if not ok then return nil, "unknown" end
+    if why == "busy" or why == "invalid" then return nil, why end
+    if why == nil and type(seconds) == "number" and seconds >= 0 and seconds < math.huge then return seconds end
+    return nil, "unknown"
+end
+
 function ns.Inspect()
     return {
         locale = read(locale, "enUS"),
