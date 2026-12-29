@@ -51,6 +51,14 @@ return function(ns, folder)
     assert(book.rows[555].choice == 7321 and not book.rows[282].choice and rules[282].closedBy[1] == 287)
     assert(book.rows[27].zone == 1412 and book.rows[28].zone == 1450)
     assert(book.rows[17].zone == 1418 and rules[17].zone == 1432)
+    -- Real rules have no full live evidence. The index must retain even
+    -- unplaced and unresolved rows without producing a recommendation.
+    local global = assert(ns.Planner.New(#ids, rule, observe))
+    for _, q in ipairs(ids) do assert(global:Refresh(q)) end
+    local report = assert(global:Review())
+    assert(report.state == "held" and report.total == #ids and report.available == 0)
+    for _, q in ipairs(ids) do assert(global:Explain(q).current == book.rows[q].current) end
+    dofile("tests/planner_stress.lua")(ns, ids)
     local function compare()
         local rebuilt = ledger.New(rule, observe)
         for _, q in ipairs(ids) do

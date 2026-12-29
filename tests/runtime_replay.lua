@@ -34,7 +34,7 @@ local function hostReplay()
     local env = {
         Polestar = host, assert = assert, error = error, pcall = pcall, pairs = pairs, ipairs = ipairs,
         type = type, tonumber = tonumber, tostring = tostring, unpack = unpack, table = table,
-        next = next, string = string, math = math, rawget = rawget, setmetatable = setmetatable,
+        next = next, string = string, math = math, rawget = rawget, setmetatable = setmetatable, getmetatable = getmetatable,
         InCombatLockdown = function() return combat end, SlashCmdList = {}, print = noop,
         C_AddOns = {
             IsAddOnLoaded = function(k) assert(k == pack) return loading or loaded, loaded end,
