@@ -37,7 +37,7 @@ class Scaffold(unittest.TestCase):
                 self.assertEqual(z.read(name), (self.root / name).read_bytes())
             self.assertIn(b"## OptionalDeps: Polestar\n", z.read(f"{addon.NAME}/{addon.TOCS[0]}"))
             for toc in addon.TOCS:
-                self.assertIn(b"## Version: 0.20.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
+                self.assertIn(b"## Version: 0.21.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
                 self.assertIn(b"## SavedVariablesPerCharacter: PolestarCompletionistCharDB\n",
                               z.read(f"{addon.NAME}/{toc}"))
 

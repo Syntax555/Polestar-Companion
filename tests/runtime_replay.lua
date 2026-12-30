@@ -90,6 +90,16 @@ local function hostReplay()
     local after = memory()
     assert(access.Status() == "ready" and loads == 1 and fired == 1 and files == 5)
     assert(q.Load() and next(store.cache) == nil)
+    -- Exercise the real pinned PlayerContext through the companion adapter.
+    for _, entry in ipairs({
+        { "Alliance", "Human", 1 }, { "Alliance", "Dwarf", 4 }, { "Alliance", "NightElf", 8 },
+        { "Alliance", "Gnome", 64 }, { "Alliance", "Skyborne", 2 ^ 32 }, { "Horde", "Orc", 2 },
+        { "Horde", "Scourge", 16 }, { "Horde", "Tauren", 32 }, { "Horde", "Troll", 128 },
+        { "Horde", "Skyborne", 2 ^ 33 }, { nil, "Skyborne" }, { "Horde", "Unknown" },
+    }) do
+        local class, race = access.Bits({ faction = entry[1], raceToken = entry[2], classToken = "WARRIOR" })
+        assert(class == 1 and race == entry[3])
+    end
     enabled = false
     assert(access.Status() == "disabled")
     enabled = true

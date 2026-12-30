@@ -11,6 +11,8 @@ from .catalogs import require
 from .model import Actor, Location
 
 MAPS = {1429, 1436, 1433, 1431, 1453}
+# Same-land city endpoints. These do not enlarge the reporting denominator.
+CITIES = {1429: 1453, 1426: 1455, 1411: 1454, 1412: 1456, 1420: 1458}
 DUNGEONS = {"deadmines": 36, "stormwind-stockade": 34}
 MINES = {"mine/57": 57, "mine/54": 54}
 # Reporting areas and encounter membership, never a sequence of actions.
@@ -26,11 +28,10 @@ def frames(repo, archive):
     bounds = {}
     for line in forge.read(repo, "forever-db/data/ui_map.jsonl").splitlines():
         p = forge.decode(line)
-        if p["map"] == 0:
-            bounds["live", p["ui_map"]] = tuple(p[k] for k in ("left", "right", "top", "bottom"))
+        bounds["live", p["ui_map"]] = tuple(p[k] for k in ("left", "right", "top", "bottom"))
     text = archive.read("Polestar_Guides/MapFrames.lua").decode()
     for line in text.splitlines():
-        match = re.fullmatch(r"\s*\[(\d+)\] = \{ c = 0, left = (.*), right = (.*), top = (.*), bottom = (.*) \},", line)
+        match = re.fullmatch(r"\s*\[(\d+)\] = \{ c = \d+, left = (.*), right = (.*), top = (.*), bottom = (.*) \},", line)
         if match:
             bounds["era", int(match[1])] = tuple(map(float, match.groups()[1:]))
     return bounds
@@ -51,19 +52,19 @@ def line(*fields):
     return "\t".join(map(str, fields))
 
 
-def restriction(sources, region, in_journal):
+def restriction(sources, region, in_journal, side, horizon, shared=False):
     q, db = sources["codex"], sources["questdb"]
-    if q["side"] == "H":
+    if q["side"] in ("A", "H") and q["side"] != side:
         return "faction"
     if q.get("minLevel") is None:
         return "unknownLevel"
-    if q["minLevel"] > 26 or q["level"] > 31:
+    if q["minLevel"] > horizon or q["level"] > horizon + 5:
         return "laterLevel"
     if q.get("repeatable") or q.get("kind") in ("event", "raid", "repeatable"):
         return "specialScope"
     if q.get("kind") == "dungeon" and not in_journal:
         return "otherInstance"
-    if q["side"] != "A" and not q.get("races"):
+    if q["side"] != side and not q.get("races") and not shared:
         return "unknownSide"
     if any(q.get(k) != db.get(k) for k in ("minLevel", "classes", "races", "skill", "any", "all", "closedBy")):
         return "disputedGate"
@@ -86,7 +87,7 @@ def restriction(sources, region, in_journal):
 
 
 class Region:
-    def __init__(self, root, directory):
+    def __init__(self, root, directory, *, journals=True):
         index = instances.load(root, directory)  # checks the archive and master digests
         self.geo = index.geo
         self.rows = {i: row["sources"] for i, row in index.rows.items() if "codex" in row["sources"]}
@@ -108,6 +109,12 @@ class Region:
                     self.mine_npcs[area].add(row["fromId"])
         self.ready = {}
         self.journal, self.doors, self.indoor, self.actors = {}, {}, {}, defaultdict(set)
+        for key, area in MINES.items():
+            self.doors[area] = project(self.bounds, self.geo.doors[key][0].location)
+            for work in self.geo.by_area[key]:
+                self.indoor[work.quest, work.slot] = area
+        if not journals:
+            return
         for key, area in DUNGEONS.items():
             dungeon = index.instances[key]
             require(dungeon["map"] == area and not dungeon["gates"], "check instance access")
@@ -118,11 +125,19 @@ class Region:
                 for work in page["work"]:
                     if work["via"]:
                         self.actors[i, work["slot"] or 0].add(work["via"])
-        for key, area in MINES.items():
-            self.doors[area] = project(self.bounds, self.geo.doors[key][0].location)
-            for work in self.geo.by_area[key]:
-                self.indoor[work.quest, work.slot] = area
-        self.ids = {i for i, q in self.quests.items() if q.get("logMap") in MAPS or q.get("zone") in MAPS}
+        self.select(MAPS, "A", 1, (1429, 823), 26, city=1453)
+
+    def select(self, maps, side, race, origin, horizon, *, city=0, shared=()):
+        """Select one surface region. Never interpolate a walk between continents."""
+        require(side in ("A", "H") and race > 0 and race.bit_count() == 1, "unknown identity")
+        require(origin[0] in maps and 1 <= horizon < len(self.xp), "invalid start")
+        require(maps == MAPS or len(maps) == 1, "unverified regional connections")
+        require(not city or CITIES.get(origin[0]) == city, "unverified city connection")
+        self.surface = maps | ({city} if city else set())
+        self.maps, self.side, self.race, self.origin = maps, side, race, origin
+        self.horizon, self.city, self.shared = horizon, city, shared
+        require(not self.journal or maps == MAPS, "journal outside regional scope")
+        self.ids = {i for i, q in self.quests.items() if q.get("logMap") in maps or q.get("zone") in maps}
         self.ids.update(self.journal)
         # Keep incoming protection edges even if the primer is outside this route.
         self.guards = defaultdict(list)
@@ -138,7 +153,7 @@ class Region:
             if record and not record.instance:
                 for pos in record.points:
                     loc = pos.location
-                    if loc.map.id in MAPS and (loc.frame, loc.map.id) in self.bounds:
+                    if loc.map.id in self.surface and (loc.frame, loc.map.id) in self.bounds:
                         candidates.append((loc.map.id != preferred, loc.frame != "live", actor.kind,
                                            actor.id, project(self.bounds, loc)))
         if candidates:
@@ -155,7 +170,7 @@ class Region:
         if len(q[field]) == 1:
             sources = self.sources(items[0])
             for s in sources:
-                if s.instance in DUNGEONS:
+                if s.instance in DUNGEONS and self.journal:
                     area = DUNGEONS[s.instance]
                     return (*self.doors[area], area, s.actor.kind, s.actor.id)
             return self.point([s.actor for s in sources if s.instance is None], home)
@@ -182,7 +197,7 @@ class Region:
         alt = other[slot - 1] if slot <= len(other) else {}
         for record in (o, alt):
             p = record.get("point")
-            if p and p[0] in MAPS:
+            if p and p[0] in self.surface:
                 return (*project(self.bounds, Location.from_percent(*p)), 0), via
         if kind in ("kill", "talk", "object") and target:
             actor = Actor("object" if kind == "object" else "npc", target)
@@ -190,8 +205,10 @@ class Region:
             if value:
                 return value[:4], via
         if kind == "item":
-            # A continent pin cannot place a doorstep. Use a typed, ungated
-            # outdoor source, never the nearby instance just from its title.
+            # Neither continent-scale map identifies an exact site. A
+            # specific remote objective must not become a local supplier.
+            if any(row.get("point") and row["point"][0] not in (1414, 1415) for row in (o, alt)):
+                return None, via
             actors = [s.actor for s in self.sources(target) if not s.instance]
             value = self.point(actors, home)
             if value:
@@ -200,15 +217,17 @@ class Region:
 
     def records(self):
         yield line("xp", *self.xp)
-        origin = self.point([Actor("npc", 823)], 1429)
-        require(origin and origin[0] == 1429, "missing Northshire origin")
+        yield line("identity", self.side, self.race, self.horizon, self.city)
+        zone, npc = self.origin
+        origin = self.point([Actor("npc", npc)], zone)
+        require(origin and origin[0] == zone, f"missing start NPC {npc} on {zone}")
         yield line("origin", *origin[:3])
         for area, minimum in sorted(self.ready.items()):
             yield line("party", area, minimum)
         for i in sorted(self.ids):
             q, src = self.quests[i], self.rows[i]
-            home = q.get("logMap") if q.get("logMap") in MAPS else q.get("zone", 0)
-            hold = restriction(src, self.ids, i in self.journal)
+            home = q.get("logMap") if q.get("logMap") in self.maps else q.get("zone", 0)
+            hold = restriction(src, self.ids, i in self.journal, self.side, self.horizon, i in self.shared)
             # If Forge adds mandatory steps, require the conjunction of the
             # readings without changing the catalog or turning OR into AND.
             mandatory = set(q.get("all", ())) | set(src.get("forge", {}).get("all", ()))
@@ -241,17 +260,18 @@ class Region:
             yield line("quest", i, home, q.get("logArea", 0), self.journal.get(i, 0), q.get("minLevel", "-"),
                        q["level"], q.get("xp", "-"), q.get("races", 0), q.get("classes", 0),
                        q.get("skill", 0), q.get("rank", 0), numbers(q.get("any", ())),
-                       numbers(mandatory), numbers(q.get("closedBy", ())), hold, q.get("kind") or "normal")
+                       numbers(mandatory), numbers(q.get("closedBy", ())), hold, q.get("kind") or "normal", q["side"])
             if hold == "-":
                 yield from tasks
             for guard in sorted(self.guards[i]):
                 g = self.quests[guard]
-                if g["side"] != "H" and g.get("races", 1) % 2:
+                if (g["side"] not in ("A", "H") or g["side"] == self.side) and (
+                        not g.get("races") or g["races"] & self.race):
                     yield line("guard", i, guard, g.get("classes", 0))
 
 
-def replay(records, profile):
-    cls, skills = PROFILES[profile]
+def replay(records, profile, character=None):
+    cls, skills = character or PROFILES[profile]
     args = ["lua5.1", "tools/regional.lua", addon.SOURCE, profile, str(cls),
             "solo" if profile == "solo" else "group"]
     for skill, rank in sorted(skills.items()):

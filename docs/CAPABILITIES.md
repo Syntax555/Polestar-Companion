@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 31** • The [starting roster](decisions/027-starts.md) covers both factions, all 56 class combinations and ten separate arrivals. The [report](phases/31.md) compares profession changes and scheduled travel.
+
 **Phase 30** • The [Alliance replay](decisions/026-alliance.md) reconciles 607 regional IDs per profile. The [report](phases/30.md) traces shared work, city returns, travel and exclusions.
 
 **Phase 29** • The [offline simulator](decisions/025-offline-simulator.md) compares three policies on equal targets. The [report](phases/29.md) separates travel, visits and waiting.
@@ -20,6 +22,14 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AJ01 | Race tokens and class sets | REUSE | Check the pinned Forge matrix and [loaded QuestDB](../tests/runtime_replay.lua), including both Skyborne bits and Scourge. |
+| AJ02 | Native starts and class chains | ADAPT | Use [ten guide openings](../tools/starts.py), actor evidence and the existing ledger. Check every introduction and deeper branches. |
+| AJ03 | Closure protection and adjacent city endpoints | EXTEND | Keep local primers and an actionable remote prerequisite ahead of competing errands. [Test](../tests/test_starts.py) the 787 and 788 disagreement. |
+| AJ04 | Alternate arrivals | ADAPT | Preserve identity in a second region. Require a separate arrival observation and reject foreign letters and unsupported walks. |
+| AJ05 | Faction-safe transport | EXTEND | [Compare](../tests/travel.lua) all scheduled directions and the restricted Stormwind portal on both manifests. Require explicit access and schedule evidence. |
+| AJ06 | Training and skill replacement | EXTEND | Simulate changed skill observations after delivery. Preserve prior credit and reject an absent trigger or stale skill gate. |
+| AJ07 | Reproducible comparison | IMPLEMENT | [Reconcile](../tests/verify_starts.py) every profile against three catalogs and reproduce [70 rows](starts.tsv) with reversed input. |
+| AJ01–AJ07 | Live availability and transit | BLOCKED | Creation, training, boarding and quest observations need the client. No optional source required for this offline gate. |
 | AI01 | Regional denominator and actor evidence | REUSE | Read the [inventory](research/inventory.md), spawn points, mine clusters, map frames and two dungeon journals locally. |
 | AI02–AI03 | Progression and breadcrumb safety | EXTEND | Reuse the simulator, ledger and planner. Preserve external protection even with no local route to the earlier quest. |
 | AI04 | Visit preparation and shared objectives | ADAPT | Use [entrance groups](../tools/regional.lua) and direct unlocks. A source may serve multiple objectives. Credit each slot independently. |

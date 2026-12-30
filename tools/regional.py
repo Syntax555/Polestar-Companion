@@ -1,5 +1,6 @@
 """Independently reconcile a regional trace with the numeric projection."""
 from collections import Counter, defaultdict, namedtuple
+from itertools import groupby
 from math import ceil, hypot
 
 from .catalogs import require
@@ -18,13 +19,26 @@ def tsv(*fields):
     return "\t".join(map(str, fields))
 
 
+def reverse_blocks(records):
+    groups = [list(group) for _, group in groupby(records, lambda row:
+              row.split("\t")[1] if row.split("\t")[0] in {"quest", "start", "end", "goal", "guard"} else None)]
+    return groups[0] + [row for group in reversed(groups[1:]) for row in group]
+
+
 class Audit:
     def __init__(self, records):
         self.quests, self.sites, self.ready = {}, defaultdict(dict), {}
+        self.sides, self.changes, self.side = {}, {}, None
         self.guards, self.slots = defaultdict(list), Counter()
         self.events, self.results, self.summary = [], {}, []
         for record in records:
             tag, raw, *values = record.split("\t")
+            if tag == "identity":
+                require(not self.side and raw in ("A", "H"), "unknown faction")
+                self.side = raw
+                self.race, self.horizon, self.city = map(int, values)
+                require(self.race > 0 and self.race.bit_count() == 1, "unknown race")
+                continue
             i = int(raw)
             if tag == "xp":
                 self.curve = [0, i, *map(int, values)]
@@ -32,7 +46,11 @@ class Audit:
                 self.origin = (i, *map(int, values))
             elif tag == "party":
                 self.ready[i] = int(values[0])
+            elif tag == "change":
+                require(i not in self.changes, "duplicate change")
+                self.changes[i] = tuple(map(int, values))
             elif tag == "quest":
+                self.sides[i] = values.pop()
                 require(i not in self.quests, f"duplicate quest {i}")
                 self.quests[i] = Quest(*(None if v == "-" else int(v) for v in values[:10]), *values[10:])
             elif tag == "guard":
@@ -46,10 +64,13 @@ class Audit:
                 self.sites[i][key] = Site(*map(int, values[:4]), values[4], *map(int, values[5:7]),
                                           ids(values[7]) if tag == "goal" else set())
 
+        require(self.side, "missing character identity")
+
     def check(self, profile, cls, skills, trace):
+        skills = skills.copy()
         guards = defaultdict(set)
         for i, q in self.quests.items():
-            if (not q.races or q.races & 1) and (not q.classes or q.classes & cls) and q.hold != "faction":
+            if (not q.races or q.races & self.race) and (not q.classes or q.classes & cls) and q.hold != "faction":
                 for dest in ids(q.closedBy):
                     guards[dest].add(i)
             for primer, mask in self.guards[i]:
@@ -74,7 +95,7 @@ class Audit:
             target, amount, via, witness, log = map(int, values[6:])
             gain = 0
             if action == "train":
-                require(not i and amount == self.curve[level] - xp and level < 26 and
+                require(not i and amount == self.curve[level] - xp and level < self.horizon and
                         not any((entry, elapsed, slot, target, via, witness)) and dest == zone, "external XP")
                 gain = amount
                 extra += amount
@@ -88,9 +109,10 @@ class Audit:
                 require(entry not in self.ready or (profile != "solo" and level >= self.ready[entry]),
                         f"unprepared entry {entry}")
                 if action == "accept":
+                    require(self.sides[i] in (self.side, "unspecified"), f"wrong faction {i}")
                     require(i not in active and i not in done and q.hold == "-" and not slot
                             and (profile != "solo" or q.kind != "group-elite"), f"illegal pickup {i}")
-                    require((not q.races or q.races & 1) and (not q.classes or q.classes & cls)
+                    require((not q.races or q.races & self.race) and (not q.classes or q.classes & cls)
                             and level >= max(q.minimum, q.level - 5)
                             and (not q.skill or (level >= 5 and skills.get(q.skill, 0) >= q.rank)), f"gate {i}")
                     require(ids(q.all) <= done and (q.any == "-" or ids(q.any) & done),
@@ -112,6 +134,12 @@ class Audit:
                             and not (via or slot or witness) and amount == (q.xp or 0), f"premature hand-in {i}")
                     done.add(i)
                     gain = amount
+                    if i in self.changes:
+                        old, new, rank = self.changes[i]
+                        require(q.skill == old and skills.get(old) and new not in skills and rank > 0,
+                                f"invalid profession change {i}")
+                        del skills[old]
+                        skills[new] = rank
             if zone != dest:
                 arrivals[dest] += 1
             if entry != area:
@@ -130,8 +158,9 @@ class Audit:
             peak, zone, area = max(peak, log), dest, entry
             seconds += elapsed
             events.append(tsv(len(events) + 1, row, gain))
+        require(self.changes.keys() <= done, "missing profession trigger")
         require(not missed, f"missed breadcrumbs {sorted(missed)}")
-        require(level >= 26 and not active, "incomplete replay")
+        require(level >= self.horizon and not active, "incomplete replay")
         require(results.keys() == self.quests.keys(), "missing outcome")
         for i, reason in results.items():
             q = self.quests[i]
@@ -141,7 +170,7 @@ class Audit:
             reasons = {q.hold} if q.hold != "-" else set()
             if q.classes and not q.classes & cls:
                 reasons.add("class")
-            if q.races and not q.races & 1:
+            if q.races and not q.races & self.race:
                 reasons.add("race")
             if profile == "solo" and (q.kind == "group-elite" or
                                       any(s.area in self.ready for s in self.sites[i].values())):
@@ -165,7 +194,7 @@ class Audit:
         self.events.extend(events)
         self.summary.append(dict(profile=profile, total=len(results), credited=len(done), held=len(results)-len(done),
                                  level=level, events=len(events), peakLog=peak, extraXP=extra, travelSeconds=seconds,
-                                 cityReturns=max(0, arrivals[1453]-1), shared=shared,
+                                 cityReturns=max(0, arrivals[self.city]-1), shared=shared,
                                  **{name: visits[k] for k, name in AREAS.items()},
                                  missed=len(missed), unexplained=len(unexplained)))
 

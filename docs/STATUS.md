@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 30
+# Polestar Completionist • Phase 31
 
-**Phase 30 passed the offline Alliance regional gate.** See the [warrior trace](phases/30.md) and [all eleven profiles](alliance.tsv). [Requirements](REQUIREMENTS.md) cover 251 obligations, 216 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 31 passed the offline Horde and alternate-start gate.** See the [evidence and limits](phases/31.md) and [70 profiles](starts.tsv). [Requirements](REQUIREMENTS.md) cover 258 obligations, 223 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [starting roster](decisions/027-starts.md) covers 56 playable race, faction and class combinations. Identity follows the character across regions. A shared race token can have different faction masks. Keep a distant mandatory pickup ahead of local errands when the next quest can close it.
+- Zeppelins and airships now join boats and trams in scheduled travel comparisons. Require an explicit faction or confirmed neutral service, current access and timing evidence. Verify onward portal access independently. The offline checks assume arrival in alternate regions. Four credited IDs lack Codex observation markers and 69 profiles needed external XP.
 - The [regional replay](decisions/026-alliance.md) retains 607 IDs, including late levels and uncertain placements. Prepare directly reachable unlocks before entering a mine or dungeon. Distinguish exterior work, individual item credit, entry and later delivery.
 - A group warrior delivered 234 quests, a solo warrior 203. Each visited both Elwynn mines once. Only the group entered the Deadmines and Stockade, once each. No modeled breadcrumb was missed and every exclusion had a witness. All characters needed supplemental XP. Travel covers projected surface legs only.
 - The [simulator](decisions/025-offline-simulator.md) runs the existing ledger and planner against the same starting conditions and seeded drops as both baselines. It preserves missing targets and distinguishes deadlocks, policy stalls, unknown evidence and event limits.
@@ -242,4 +244,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - The earlier readiness, dungeon, objective, travel and simulator verifiers passed. The [report](phases/30.md) includes commands, assumptions, XP gaps, outcomes and hashes. The 600-run Phase 29 comparison reproduced exactly.
 - `python3 -B tools/addon.py check` passed 138 Python tests, packaged simulations, syntax and lint on 69 Lua files. Clean and working builds reproduced the unchanged 25-file, 308,937-byte addon ZIP, version `0.20.0-dev`.
 
-Phase 31 can begin independently. Keep [live checks](integration.md), travel and frame measurements, the live planner provider, full-world scenarios, unresolved items and [distribution rights](LICENSING.md) open. Stop after Phase 30.
+[Phase 31](phases/31.md) added tools/starts.py, tests/{test_starts,verify_starts}.py, docs/starts.tsv, docs/decisions/027-starts.md and docs/phases/31.md. Updated Travel.lua, Diagnostics.lua, both manifests, tools/{alliance.py,regional.py,regional.lua}, tests/{test_alliance,verify_alliance,test_contract,test_addon}.py, tests/{travel,diagnostics,runtime_replay}.lua, README and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS}.md.
+
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B -m tools.starts ../scratch generated/phase05 --out ../scratch/phase31-current` and a second run with `--reverse` in a separate directory produced identical summaries, 10,697 events and 12,092 outcomes. `python3 -B tests/verify_starts.py ../scratch generated/phase05 ../scratch/phase31-current` confirmed 448 distinct hand-ins, 56 introductions, ten alternate arrivals, four profession comparisons and 31 directed travel legs per start per manifest.
+- Runtime, travel, simulator and Phase 30 source checks passed. The [report](phases/31.md) records commands, assumptions, outstanding IDs and hashes. `python3 -B tools/addon.py check` passed 144 Python tests, packaged simulations, syntax and lint across 69 Lua files. Clean and working ZIPs matched at 309,200 bytes, version `0.21.0-dev`.
+
+Phase 32 can begin from the offline evidence. Keep [live checks](integration.md), server eligibility, real travel, progression, the live provider, full-world scenarios and [distribution rights](LICENSING.md) open. Stop after Phase 31.

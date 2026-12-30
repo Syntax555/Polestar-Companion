@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 30](docs/phases/30.md) follows 11 simulated Human characters from level 1 through five Alliance maps and two dungeon journals.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 31](docs/phases/31.md) checks all 56 supported race, faction and class combinations offline. The travel planner can now compare scheduled zeppelins and airships when the caller provides access and timing evidence.
 
 Phase 28 adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
 
@@ -201,6 +201,18 @@ python3 -B tests/verify_alliance.py ../scratch generated/phase05 ../scratch/phas
 
 Open `summary.tsv` for visits and travel, filter `events.tsv` by profile and quest, then check `coverage.tsv` for its prerequisites and outcome. For one character, add `--profile solo` to the first Python command. The verifier expects all 11 profiles. The [regional report](docs/phases/30.md) explains the 607-ID denominator, supplemental XP and limits on travel estimates. Only [aggregate results](docs/alliance.tsv) are checked in.
 
+## Check both factions and alternate starts
+
+Use the same [local inputs](docs/research/inventory.md) as the Alliance replay. Run from the repository root with Lua 5.1 and Python 3.12.
+
+```sh
+export GIT_NO_LAZY_FETCH=1
+python3 -B -m tools.starts ../scratch generated/phase05 --out ../scratch/phase31-run
+python3 -B tests/verify_starts.py ../scratch generated/phase05 ../scratch/phase31-run
+```
+
+Open [starts.tsv](docs/starts.tsv) to compare native starts, separate arrivals in another region and profession changes. For an individual case, filter the generated `events.tsv` and `coverage.tsv` by profile. The [report](docs/phases/31.md) explains the 31 directed travel links, assumed arrivals and supplemental XP. These checks use simulated characters and leave the game untouched.
+
 ## Replay global planning
 
 With Lua 5.1 on your path, run `lua5.1 tests/planner.lua addon/PolestarCompletionist`. The planner and a nearest-safe baseline each finished all eight quests from four starts. They tied three times. Starting in Ironforge, the planner saved 85 simulated seconds. The [phase report](docs/phases/21.md) explains the cost assumptions and the separate 6,593-ID replay.
@@ -248,7 +260,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.20.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.21.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 
