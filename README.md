@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 28** adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 29](docs/phases/29.md) adds an [offline simulator](#compare-routes-offline) for two level 1 starts.
+
+Phase 28 adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
 
 Use [future material checks](docs/phases/27.md) with an aggregated shopping list and optional tooltips.
 
@@ -171,6 +173,21 @@ The [scenarios](docs/phases/23.md) cover out-of-order credit, abandonment, recon
 Run `lua5.1 tests/objectives.lua addon/PolestarCompletionist --bench` to compare camps, replay a sequence of random drops and check cave exits under both manifests. In the Jasperlode example, a kill can advance three objectives. Only the player's quest log confirms which ones advanced.
 
 With the [pinned inventory](docs/phases/05.md) and local upstream inputs, run `python3 -B tests/verify_objectives.py ../scratch generated/phase05` and `python3 -B -m tools.walks ../scratch --exits`. The [Phase 22 report](docs/phases/22.md) separates the verified source links and mesh walks from simulated rates and player state. Live recommendations remain disabled.
+
+## Compare routes offline
+
+From the repository root, use Lua 5.1 to compare the companion planner, nearest quest and accepted-only strategies. No client, Rust build, network or upstream checkout is needed.
+
+```sh
+lua5.1 tools/simulate.lua
+lua5.1 tools/simulate.lua 29 --trace
+lua5.1 tools/simulate.lua 29 --no-group
+lua5.1 tools/simulate.lua --sweep > comparison.tsv
+```
+
+The default [results](docs/simulation.tsv) cover seeds 29, 742 and 2026. Choose an integer seed from 1 to 2147483646. The sweep uses seeds 1–100. The trace shows each pickup, attempt, wait and hand-in. Removing group availability shows why a run stopped and which IDs remain.
+
+Compare coverage first. Then compare walking seconds, site visits, returns, waiting and elapsed time. The [model](docs/decisions/025-offline-simulator.md) uses 13 verified early quests and synthetic sites, resource gates, group timing and drop rates. The [report](docs/phases/29.md) explains the results and limits. Nothing changes in the installed addon.
 
 ## Replay global planning
 

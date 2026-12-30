@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 28
+# Polestar Completionist • Phase 29
 
-**Phase 28 passed the offline diagnostics and compatibility gate.** Use `/pcdiag` for status and `/pcdiag export` to copy a sanitized report. [Requirements](REQUIREMENTS.md) cover 237 obligations, 202 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 29 passed the offline simulator gate.** Use `lua5.1 tools/simulate.lua` to compare three policies starting at level 1. [Requirements](REQUIREMENTS.md) cover 244 obligations, 209 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [simulator](decisions/025-offline-simulator.md) runs the existing ledger and planner against the same starting conditions and seeded drops as both baselines. It preserves missing targets and distinguishes deadlocks, policy stalls, unknown evidence and event limits.
+- The [100-seed comparison](phases/29.md) completed six Alliance and seven Horde targets in all 600 runs. Relative to nearest, the planner walked four seconds longer for Alliance and 16 seconds less for Horde. The latter saving became group wait time. Sites, costs and resource conditions are simulated.
 - [Diagnostics](decisions/024-diagnostics.md) report compatibility, missing data, planner reasons and measured work. Use `/pcdiag disable` to isolate the private readers for a session. Reopen reviews after `/pcdiag enable`.
 - [Failure tests and sample report](phases/28.md) cover privacy and corrupt storage. Back up SavedVariables with the client closed. Use `/pcsettings reset` for preferences. Explicit `/pcdiag repair` can discard damaged sections of a recognized character store.
 - [Future materials](decisions/023-future-materials.md) group selected requirements by item before subtracting carried and usable bank stock. Conditional needs stay separate. Use quest mode to include explicit reagent spends. No automatic inventory actions.
@@ -226,4 +228,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_client.py ../scratch/WoW-Addons` verified 64 character events and seven copy box methods. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` checked both UI counters, disabled and restored both loaded readers and kept all 6,593 IDs. Choice, guide and planner replays passed. The [report](phases/28.md) lists all commands. Dashboard and material callbacks peaked at 69.109 and 65.984 ms in simulation.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 64 Lua files. The clean build matched the 25-file, 308,937-byte `0.20.0-dev` ZIP.
 
-Phase 29 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 28.
+[Phase 29](phases/29.md) added tools/{simulator,simulate,sim_worlds}.lua, tests/simulator.lua, tests/{test_simulator,verify_simulator}.py, docs/simulation.tsv, docs/decisions/025-offline-simulator.md and docs/phases/29.md. Updated tools/addon.py, tests/test_contract.py, README.md and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS}.md.
+
+- `lua5.1 tests/simulator.lua addon/PolestarCompletionist` passed 30 paired input-order checks plus deadlock, resource, unknown and limit tests. `lua5.1 tools/simulate.lua | cmp - docs/simulation.tsv` matched all 18 default rows. `lua5.1 tools/simulate.lua --sweep` completed 600 runs. See the [report](phases/29.md) for trace and no-group commands.
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_simulator.py ../scratch generated/phase05` checked three catalogs, 13 IDs, the 787 discrepancy and three Forge XP costs. Inventory and planner replays passed. The two examples reach level 3. No full-world or live result is implied.
+- `python3 -B tools/addon.py check` passed 132 Python tests, packaged simulations, syntax and lint on 68 Lua files. Working and clean builds reproduced the unchanged 25-file, 308,937-byte Phase 28 addon ZIP, version `0.20.0-dev`.
+
+Phase 30 can begin independently. Keep [live checks](integration.md), travel and frame measurements, the live planner provider, full-world scenarios and [distribution rights](LICENSING.md) open. Stop after Phase 29.
