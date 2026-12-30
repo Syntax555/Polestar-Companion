@@ -9,6 +9,16 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Settings and localization
+
+**Pending in game.** Use two test characters and a private backup. Keep SavedVariables and owner identifiers off public reports.
+
+- [ ] Check `/pcsettings` on enUS and deDE. Confirm the same commands and numeric IDs. Test a decimal comma, a decimal point and an invalid fraction. Check that the invalid edit preserves the earlier destination.
+- [ ] Set a small budget, opt into auction suggestions, defer PvP and groups, choose a map and try low mode. Reload and verify persistence. Switch characters and check isolation. No edits should start a guide or auction search.
+- [ ] Compare normal and low dashboard scans. Measure both frame times and total scan time. Confirm an edit cancels a stale scan and All maps still shows the whole inventory.
+- [ ] With an ordinary guide and idle navigation, try `/pcguide destination` and return. Confirm an existing navigation target stays protected. Reset settings and check that bank observations, quest flags and hand-ins survive a reload.
+- [ ] When a live provider exists, check that deferred work still guards choices and that a numeric cap limits a whole review. Verify that disabled auction methods never supply a plan.
+
 ## Completion dashboard
 
 **Pending on the installed client.** Repeat with both languages. Record only build, locale, timings, numeric IDs and redacted errors.

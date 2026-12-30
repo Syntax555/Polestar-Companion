@@ -47,6 +47,8 @@ end
 local function setup(suffix)
     local c, f, e, _, ns = fixture(suffix)
     f:login()
+    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    f.settings("ah on")
     f:fire("AUCTION_HOUSE_SHOW")
     f:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2318)
     f.auction = c.AuctionStamp()
@@ -202,6 +204,16 @@ local function reservations(suffix)
     local row = f:set(2318, bank, listing)
     f.items[2318], f.stored[2318], f.usable = 11, 3, true
     f:fire("BANKFRAME_OPENED")
+    f.settings("ah off")
+    local disabled = plan({ light, leather })
+    assert(not disabled.steps and disabled.rejected[2318][2].reason == "auctionDisabled")
+    listing.evidence = "estimate"
+    assert(#plan({ light, leather }).estimates == 0)
+    listing.evidence = "observed"
+    f.settings("ah on")
+    f.settings("budget 19")
+    assert(plan({ light, leather }).state == "blocked" and run.budget == 2500)
+    f.settings("budget 20")
     local result = plan({ light, leather })
     assert(result.state == "feasible" and result.cost.copper == 20 and result.cost.slots == 1)
     assert(result.claims[768][1].count == 12 and result.claims[769][1].count == 4)

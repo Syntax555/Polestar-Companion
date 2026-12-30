@@ -184,8 +184,8 @@ local function report(text, first, second)
 end
 
 local function command(input)
-    local ok, locale = pcall(_G.GetLocale)
-    local text = ok and messages[locale] or messages.enUS
+    local locale = ns.Locale()
+    local text = messages[locale]
     if type(input) ~= "string" or #input > 32 then return print(text.usage) end
     local first, second = input:match("^%s*(%d+)%s+(%d+)%s*$")
     first = tonumber(first or input:match("^%s*(%d+)%s*$"))

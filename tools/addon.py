@@ -14,7 +14,7 @@ NAME = "PolestarCompletionist"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
 MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Character.lua", "Observations.lua",
-           "Status.lua", "Spike.lua", "Choices.lua", "Ledger.lua", "Actions.lua", "Readiness.lua", "Dungeons.lua",
+           "Status.lua", "Spike.lua", "Choices.lua", "Ledger.lua", "Actions.lua", "Settings.lua", "Readiness.lua", "Dungeons.lua",
            "Materials.lua", "Travel.lua", "City.lua", "Planner.lua", "Objectives.lua", "Recovery.lua", "Guide.lua", "Dashboard.lua")
 FILES = TOCS + MODULES
 DIST = ROOT / "dist"
@@ -128,6 +128,8 @@ def check():
             archive.extractall(tmp)
         run("lua5.1", "tests/scaffold.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/spike.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/settings.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/localization.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/dashboard.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/guide.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/choices.lua", str(Path(tmp) / NAME))

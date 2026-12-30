@@ -187,6 +187,18 @@ local function mechanics(suffix)
     d.f.pvp = true
     d:check(accept(5344), "pvp")
     m[5344].pvp = true
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("pvp defer")
+    d:check(accept(5344), "pvpDeferred")
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("pvp allow")
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("scope 1429")
+    d:check(accept(5344), "scope")
+    local function placed(a)
+        local fact = d.inspect(a)
+        fact.zone = 1429
+        return fact
+    end
+    assert(d.ns.Actions.Check(accept(5344), placed).state == "feasible")
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("scope world")
     local flagged = d:check(accept(5344))
     d.f.pvp = false
     assert(not d.ns.Recovery.Current(flagged))
@@ -209,11 +221,12 @@ local function mechanics(suffix)
     m[484].unsupported = true
     local manual = d:review(accept(484))
     assert(manual.state == "manual" and manual.rows[1].manual:find("manually"))
+    local offset = #d.f.captures
     d.e.SlashCmdList.POLESTARCOMPLETIONIST("recovery 654")
-    assert(d.f.captures[1]:find("timer") and d.f.captures[1]:find("bags"))
+    assert(d.f.captures[offset + 1]:find("timer") and d.f.captures[offset + 1]:find("bags"))
     d.f.locale = "deDE"
     d.e.SlashCmdList.POLESTARCOMPLETIONIST("recovery 654")
-    assert(d.f.captures[2]:find("Zeitlimit") and d.f.captures[2]:find("Taschen"))
+    assert(d.f.captures[offset + 2]:find("Zeitlimit") and d.f.captures[offset + 2]:find("Taschen"))
     assert(d:review(accept(484)).rows[1].manual:find("manuell"))
 end
 
@@ -233,6 +246,9 @@ local function interruptions(suffix)
     d.prices[484] = 81
     assert(d:review(b, a).selected.quest == 123)
     d.prices[484] = 80
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("stability steady")
+    assert(d:review(a, b).selected.quest == 123)
+    d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("stability flexible")
     assert(d:review(a, b).selected.quest == 484)
     d.prices[123] = 1
     local old = d:review(a, b)

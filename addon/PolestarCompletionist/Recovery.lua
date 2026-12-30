@@ -30,13 +30,17 @@ local advice = {
         "Prüfe, ob das Ziel da und erreichbar ist. Prüfe erneut, wenn es sich bewegt." },
     starter = { "Check your bags for the quest item before using it yourself.",
         "Prüfe deine Taschen auf den Questgegenstand, bevor du ihn selbst benutzt." },
+    budget = { "Review the spending limit in /pcsettings.", "Prüfe das Budget mit /pcsettings." },
+    scope = { "Check the selected map in /pcsettings.", "Prüfe die gewählte Karte mit /pcsettings." },
+    pvpDeferred = { "PvP is deferred. Check /pcsettings.", "PvP ist zurückgestellt. Prüfe /pcsettings." },
+    groupDeferred = { "Group work is deferred. Check /pcsettings.", "Gruppenaufgaben sind zurückgestellt. Prüfe /pcsettings." },
     pvp = { "Check PvP status and decide whether to participate.", "Prüfe den PvP-Status und entscheide selbst über die Teilnahme." },
     reputation = { "Check the required faction and standing.", "Prüfe die erforderliche Fraktion und Rufstufe." },
     seasonal = { "Check the event dates and time left for turn-in.", "Prüfe den Ereigniszeitraum und die Zeit bis zur Abgabe." },
 }
 
 function recovery.Manual(reason)
-    return (advice[reason] or advice.manual)[_G.GetLocale and _G.GetLocale() == "deDE" and 2 or 1]
+    return (advice[reason] or advice.manual)[ns.Locale() == "deDE" and 2 or 1]
 end
 
 local function condition()
@@ -103,6 +107,11 @@ end
 function recovery.Guard(a, facts, read, needs, now)
     local player, reason = condition()
     if not player then return reason end
+    local scope = ns.Settings.Get("scope")
+    if a.quest and scope ~= "world" and facts.zone ~= scope then return "scope", true end
+    if ns.Settings.Get("group") == "defer" and (a.kind == "group" or (a.quest and facts.group ~= false)) then
+        return "groupDeferred", true
+    end
     if not a.quest then return end
     local m = facts.mechanics
     if not plain(m) or m.known ~= true then return "manual" end
@@ -170,6 +179,7 @@ function recovery.Guard(a, facts, read, needs, now)
         end
     end
     if m.pvp ~= nil then
+        if ns.Settings.Get("pvp") == "defer" then return "pvpDeferred", true end
         if m.pvp ~= true or player.pvp ~= true then return "pvp" end
         needs.pvp = true
     end
@@ -354,7 +364,7 @@ function recovery.New()
             -- feasibility or an urgent commitment always overrides the dwell.
             if current and not moved and not best.lock and not kept then
                 local gain = current.seconds - best.seconds
-                if now - last.since < 30 or gain < 15 or gain < current.seconds * 0.2 then
+                if ns.Settings.Keep(now - last.since, current.seconds, gain) then
                     best, kept, report.reason = current, true, "stable"
                 end
             end

@@ -115,6 +115,8 @@ local function evidence(row, ledger, rule, fact)
     if fact.feasible ~= true then return "feasibility" end
     if not (fact.region == 0 or id(fact.region)) or not id(fact.zone) or not id(fact.area) then return "place" end
     row.region, row.zone, row.area = fact.region, fact.zone, fact.area
+    local hold = ns.Settings.Hold(fact)
+    if hold then return hold end
     if row.parent then
         -- Only a unique necessary predecessor can support a forecast.
         -- Its successor is never eligible on the basis of the forecast.
@@ -186,6 +188,7 @@ function planner.New(expected, rules, observe)
     if not id(expected) or expected > 8192 or type(rules) ~= "function" or type(observe) ~= "function" then
         return nil, "scope"
     end
+    local settingsRevision = ns.Settings.Revision()
     local book = ns.Ledger.New(rules, observe)
     local tree, fair = heap(immediate), heap(oldest)
     local rows, risks, windows, following, dirty = {}, {}, {}, {}, {}
@@ -271,6 +274,7 @@ function planner.New(expected, rules, observe)
     end
 
     function plan.Refresh(_, q, fact)
+        if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if broken then return nil, "invalidated" end
         if not id(q) or (not rows[q] and book.totals.total >= expected) then return nil, "scope" end
         version, issued = version + 1, nil
@@ -298,7 +302,7 @@ function planner.New(expected, rules, observe)
 
     function plan.Explain(_, q)
         local r, entry = rows[q], book.rows[q]
-        if not r or broken then return nil end
+        if not r or broken or ns.Settings.Revision() ~= settingsRevision then return nil end
         local risk = risks[q] and risks[q][1].value
         local keep = windows[q] and windows[q][1].value
         return { quest = q, current = entry.current, lifetime = entry.lifetime, gate = entry.reason,
@@ -310,6 +314,7 @@ function planner.New(expected, rules, observe)
     function plan.Review(_, price)
         if price ~= nil and type(price) ~= "function" then return nil, "scope" end
         local start = version
+        if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if broken then return nil, "invalidated" end
         if book.totals.total ~= expected then return nil, "coverage" end
         if pending > 0 then return nil, "stale" end
@@ -336,6 +341,7 @@ function planner.New(expected, rules, observe)
         if fair[1] and clock - fair[1].value.since >= 4 then add(fair[1].value) end
         table.sort(choices, choose)
         refine(choices, price)
+        if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if start ~= version then return nil, "changed" end
         local selected = choices[1]
         issued = selected and selected.quest
@@ -347,6 +353,7 @@ function planner.New(expected, rules, observe)
     -- Only an acknowledged recommendation advances fairness. It changes no
     -- eligibility, completion, profession, spend or character observations.
     function plan.Acknowledge(_, result)
+        if ns.Settings.Revision() ~= settingsRevision then return false end
         if not issued or not plain(result) or result.owner ~= owner or result.version ~= version or not plain(result.selected)
             or result.selected.quest ~= issued then return false end
         local c = rows[issued].candidate

@@ -125,6 +125,35 @@ local function exercise(suffix, german)
     bundle.at = at - 1
     ui:click(visits)
     assert(not ui:screen():find("mine"))
+    local settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    -- Each fake clock read advances 0.2 ms. The same visible callback
+    -- should yield earlier in low mode without changing the catalog.
+    e.debugprofilestop = function() clock = clock + 0.2 return clock end
+    local start = lookups
+    ui:click(refresh)
+    ui.frame.scripts.OnUpdate()
+    assert(lookups == start + 3)
+    settings("performance low")
+    ui.frame.scripts.OnUpdate()
+    assert(not ui.frame.scripts.OnUpdate)
+    ui:click(refresh)
+    ui.frame.scripts.OnUpdate()
+    assert(lookups == start + 4)
+    ui:finish()
+    ui:has("13 IDs")
+    settings("performance normal")
+    settings("scope 1412")
+    ui:click(refresh)
+    ui:finish()
+    ui:has("Quest 27")
+    ui:has("1/1")
+    ui:click(german and "Alle Karten" or "All maps")
+    ui:has("13 IDs")
+    settings("scope 1450")
+    ui:click(refresh)
+    ui:finish()
+    ui:has(german and "Keine Einträge" or "No rows")
+    ui:has("13 IDs")
     valid = false
     ui:click(shopping)
     assert(not ui:screen():find("13 IDs"))

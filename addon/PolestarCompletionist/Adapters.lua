@@ -7,8 +7,9 @@ local function read(check, fallback)
     return fallback
 end
 
-local function locale()
-    return _G.GetLocale() == "deDE" and "deDE" or "enUS"
+function ns.Locale()
+    local ok, value = pcall(_G.GetLocale)
+    return ok and value == "deDE" and "deDE" or "enUS"
 end
 
 local function client()
@@ -71,7 +72,7 @@ end
 
 function ns.Inspect()
     return {
-        locale = read(locale, "enUS"),
+        locale = ns.Locale(),
         client = ns.ClientBuild(),
         guides = read(guides, "unknown"),
         estimates = read(estimates, "unknown"),

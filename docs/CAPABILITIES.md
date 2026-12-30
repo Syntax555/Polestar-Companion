@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 26** • [Character settings](decisions/022-settings.md) control advisory spending, deferral, route changes and workload. The [offline gate](phases/26.md) checks both languages, migration and preservation of lifetime goals.
+
 **Phase 25** • The [completion dashboard](decisions/021-dashboard.md) shows world and map snapshots without touching the guide. The [UI replay](phases/25.md) checked paging, memory and guide independence with simulated client calls.
 
 **Phase 24** • [Native guides](decisions/020-native-guide.md) display chosen active quests, player waypoints and checked actions in Polestar. The [offline replay](phases/24.md) checks two engine revisions, including their progress retention and navigation behavior.
@@ -10,6 +12,11 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AE01 | Locale and numeric identity | REUSE | Centralize client language selection in Adapters.lua. [Compare packaged keys](../tests/localization.lua) and format fields. |
+| AE02–AE03 | Character preferences, validation and reset | EXTEND | [Settings tests](../tests/settings.lua) cover the owner boundary, nested version, bank migration and unknown versions. |
+| AE04–AE05 | Spending, opt-in and deferral | ADAPT | Check joint budgets, city errands, special mechanics, dungeon decisions and [global holds](decisions/022-settings.md). Retain loss guards. |
+| AE06 | Manual destination and scope | EXTEND | Save a validated travel request. Reuse guide guards only on explicit selection. Keep the full dashboard available. |
+| AE07 | Stability and performance presets | IMPLEMENT | [Recovery](../tests/recovery.lua), [scheduler](../tests/settings.lua) and [dashboard](../tests/dashboard.lua) simulations. Live timing remains blocked. |
 | AD01–AD03 | Loaded quest IDs, current and lifetime counts, reasons | EXTEND | [QuestDB guard](decisions/021-dashboard.md) borrows sorted IDs, reuses ledger policy and includes the unassigned map. No complete public enumeration. |
 | AD04–AD05 | Visit readiness, return gates, shopping and decisions | ADAPT | [Packaged tests](../tests/dashboard.lua) check review inputs, log needs and stale reports. Live recommendations remain blocked. |
 | AD06 | Lazy native controls and bounded work | IMPLEMENT | [Replay](../tests/dashboard_replay.lua) checks eight reusable rows, lookup by ID and full traversal under both manifests. Timing overruns remain open. |

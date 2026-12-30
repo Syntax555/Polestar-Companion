@@ -320,6 +320,23 @@ local function plans(suffix)
 end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
+    do
+        local d = setup(suffix)
+        d.run("destination", "/pcsettings")
+        local settings = d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+        settings("destination 1429 0.3 0.8")
+        assert(not d.builder and d.active == normal and d.writes == 0)
+        d.occupied = true
+        d.run("destination", "current navigation")
+        d.occupied = false
+        d.run("destination", "Guide open")
+        local point = d.steps()[1].goals[1]
+        assert(point.t == "goto" and point.map == 1429 and point.x == 30 and point.y == 80)
+        settings("destination clear")
+        d.run("update", "/pcsettings")
+        assert(d.registrations == 1 and d.writes == 0 and d.switches == 1)
+        d.run("back", "Returned")
+    end
     tracking(suffix)
     deferred(suffix)
     boundaries(suffix)

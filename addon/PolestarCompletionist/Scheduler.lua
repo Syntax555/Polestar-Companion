@@ -3,7 +3,7 @@ local _, ns = ...
 local scheduler = {}
 ns.Scheduler = scheduler
 
-local TARGET_MS, STEP_LIMIT, ID_LIMIT = 0.75, 64, 128
+local ID_LIMIT = 128
 local events = {
     QUEST_ACCEPTED = "quest", QUEST_REMOVED = "quest", QUEST_TURNED_IN = "quest",
     QUEST_WATCH_UPDATE = "quest", QUEST_LOG_UPDATE = "log", BAG_UPDATE_DELAYED = "bags",
@@ -82,7 +82,7 @@ local function snapshot()
     for id in pairs(pending.ids) do quests[#quests + 1] = id end
     table.sort(quests)
     return {
-        quests = quests, log = pending.log, bags = pending.bags, zone = pending.zone,
+        quests = quests, settings = pending.settings, log = pending.log, bags = pending.bags, zone = pending.zone,
         position = pending.position, kills = pending.kills, reconcile = pending.reconcile, recovery = pending.recovery,
     }
 end
@@ -100,7 +100,8 @@ local function slice(token)
     if generation ~= token then return end
     if not job then job = { changes = snapshot(), draft = {} } end
     local previous = start
-    for i = 1, STEP_LIMIT do
+    local target, limit = ns.Settings.Limits()
+    for i = 1, limit do
         local success, done = pcall(worker, job.changes, job.draft, token)
         -- Even the final step can cancel itself, stop, or invalidate another ID.
         if generation ~= token then return end
@@ -134,7 +135,7 @@ local function slice(token)
             job, pending = nil, nil
             return sleep("idle")
         end
-        if lastMs >= TARGET_MS then break end
+        if lastMs >= target then break end
     end
 end
 
@@ -164,6 +165,7 @@ local function mark(kind, id)
     elseif job then
         discard("superseded")
     end
+    if kind == "settings" then pending.reconcile = true end
     if kind ~= "quest" then
         pending[kind] = true
     elseif not pending.reconcile then
@@ -231,7 +233,7 @@ end
 
 function scheduler.Invalidate(kind, id)
     if not worker then return nil end
-    if kind == "quest" or kind == "log" or kind == "bags" or kind == "zone"
+    if kind == "settings" or kind == "quest" or kind == "log" or kind == "bags" or kind == "zone"
         or kind == "position" or kind == "kills" or kind == "recovery" then
         return mark(kind, id)
     end

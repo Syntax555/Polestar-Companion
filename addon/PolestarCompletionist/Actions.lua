@@ -223,6 +223,7 @@ local function check(input, inspect, token)
 
     if whole(facts.copper) then
         cost.copper = facts.copper
+        gate(cost.copper <= ns.Settings.Cap(cost.copper), "budget")
         if cost.copper > 0 then enough(read("money").copper, cost.copper, "money") end
     else gate(nil, "price") end
     if time(facts.seconds) then cost.seconds = facts.seconds
