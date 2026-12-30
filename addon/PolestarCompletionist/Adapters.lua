@@ -77,3 +77,41 @@ function ns.Inspect()
         estimates = read(estimates, "unknown"),
     }
 end
+
+-- The spike and normal playback share one v1 listener. A late host must
+-- show an ordinary guide before we know where to return the player.
+local session
+local function observe(host)
+    if type(host.On) ~= "function" or type(host.Off) ~= "function" then return end
+    if session and session.host == host then return session end
+    local s = { host = host }
+    s.handle = host.On("GUIDE_CHANGED", function(active)
+        local id = type(active) == "string" and active or nil
+        if id ~= s.active then
+            s.active, s.pending, s.refresh = id, nil, nil
+        end
+    end)
+    if not s.handle then return end
+    if session then
+        session.pending, session.refresh = nil, nil
+        pcall(session.host.Off, session.handle)
+    end
+    session = s
+    return s
+end
+
+function ns.GuideAccess(check)
+    if check.client ~= "match" or check.guides ~= "present"
+        or type(_G.IsLoggedIn) ~= "function" or _G.IsLoggedIn() ~= true then return nil, "unavailable" end
+    local host = _G.Polestar
+    local s = observe(host)
+    if not s then return nil, "unavailable" end
+    local api = host.Nav and host.Nav.API
+    if not api or api.version ~= 1 or type(api.Active) ~= "function" then return nil, "nav" end
+    return s, api
+end
+
+if _G.Polestar then
+    local check = ns.Inspect()
+    if check.client == "match" and check.guides == "present" then pcall(observe, _G.Polestar) end
+end

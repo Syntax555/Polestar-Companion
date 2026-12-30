@@ -2,7 +2,6 @@
 local _, ns = ...
 local kind, chapter = "polestarcompletionist", "spike"
 local id, owner = "lookup/" .. kind .. "/" .. chapter, "PolestarCompletionist.Spike"
-local session
 
 local messages = {
     enUS = {
@@ -52,21 +51,6 @@ local function steps(text, revision)
     }
 end
 
--- Observe the active ID even on releases without GetProgressSnapshot. Never infer it from saved data.
-local function observe(host)
-    if session and session.host == host then return session end
-    if type(host.On) ~= "function" or type(host.Off) ~= "function" then return end
-    local s = { host = host }
-    s.handle = host.On("GUIDE_CHANGED", function(active)
-        s.active = type(active) == "string" and active or nil
-        if s.active ~= id then s.pending = nil end
-    end)
-    if not s.handle then return end
-    if session then pcall(session.host.Off, session.handle) end
-    session = s
-    return s
-end
-
 local function open(s, text)
     local host, previous = s.host, s.active
     if previous == id and s.revision then return "opened" end
@@ -106,7 +90,7 @@ local function update(s, text, retry)
     local token = {}
     s.pending = token
     local ok = pcall(timer.After, 0, function()
-        if session ~= s or s.pending ~= token then return end
+        if s.pending ~= token then return end
         s.pending = nil
         if _G.Polestar == s.host and s.active == id then command("update", true) end
     end)
@@ -133,13 +117,9 @@ local function run(input, check, text, retry)
     local op, args = input:match("^%s*(%S+)%s*(.-)%s*$")
     if op ~= "nav" and (args ~= "" or
             (op ~= "open" and op ~= "update" and op ~= "cancel" and op ~= "back")) then return "help" end
-    if check.client ~= "match" or check.guides ~= "present"
-            or type(_G.IsLoggedIn) ~= "function" or _G.IsLoggedIn() ~= true then return "unavailable" end
-    local host = _G.Polestar
-    local s = observe(host)
-    if not s then return "unavailable" end
-    local api = host.Nav and host.Nav.API
-    if not api or api.version ~= 1 or type(api.Active) ~= "function" then return "nav" end
+    local s, api = ns.GuideAccess(check)
+    if not s then return api end
+    local host = s.host
     local active, who = api.Active()
     if op == "cancel" then
         if not s.navigating or active ~= true or who ~= owner then return "unowned" end
@@ -170,10 +150,5 @@ command = function(input, retry)
     print("Polestar Completionist — " .. message)
 end
 
--- OptionalDeps normally lets us observe the login selection. A late host binds on the next command.
-if _G.Polestar then
-    local check = ns.Inspect()
-    if check.client == "match" and check.guides == "present" then pcall(observe, _G.Polestar) end
-end
 _G.SLASH_POLESTARCOMPLETIONISTSPIKE1 = "/pcspike"
 _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE = function(input) command(input, false) end

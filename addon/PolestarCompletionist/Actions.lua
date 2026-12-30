@@ -50,6 +50,10 @@ local function request(input)
     return copy
 end
 
+-- Share the exact request schema with the presentation adapter. A copy
+-- is only a typed request, never proof that the action is feasible.
+actions.Request = request
+
 -- Shared by the immediate validator and the cumulative material planner.
 function actions.BagSlots(quantity, stackSize, stackRoom)
     if positive(quantity) and positive(stackSize) and whole(stackRoom) then
@@ -156,6 +160,7 @@ local function check(input, inspect, token)
             elseif obj.finished or (positive(obj.need) and obj.have >= obj.need) or q.ready then
                 gate(false, "finished")
             elseif obj.finished ~= false or q.ready ~= false or q.complete ~= false then gate(nil, "objective") end
+            if obj and positive(obj.need) then needs.objectiveTotal = obj.need end
             effects.attempt = a.objective
         end
     elseif kind == "travel" then

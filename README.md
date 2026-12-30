@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 23** adds [recovery checks](docs/decisions/019-recovery.md) for interrupted plans, timed starts and special quest mechanics. Use `/pcstatus recovery 654` to see what to check manually. A timed pickup needs enough time for the work, travel, hand-in and a safety margin. Every quest action stays with the player.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 24** adds [native Polestar guides](docs/decisions/020-native-guide.md). Track quests from your log, set a guide waypoint and return to your previous guide. Select each change yourself with `/pcguide`.
+
+The [recovery checks](docs/decisions/019-recovery.md) cover interrupted plans, timed starts and special quest mechanics. Use `/pcstatus recovery 654` to see what to check manually. A timed pickup needs enough time for the work, travel, hand-in and a safety margin. Every quest action stays with the player.
 
 The [local objective optimizer](docs/decisions/018-objectives.md) groups objectives at a camp, checks the way out and uses observed progress to decide when to move. The [global planner](docs/decisions/017-planner.md) checks which quests could be lost, looks ahead to the next unlock and gives overlooked work a turn. The [city planner](docs/decisions/016-travel.md) groups errands into one visit, checks travel options and leaves training optional. The [material planner](docs/decisions/015-materials.md) compares ways to gather, craft or buy supplies while reserving enough for each quest. The [dungeon planner](docs/decisions/014-dungeons.md) checks pickups, access and possible return trips for one run. The [area review](docs/decisions/013-readiness.md) groups objectives for a visit. The [quest ledger](docs/decisions/011-ledger.md) explains current eligibility and lifetime credit separately. The companion provides [read-only QuestDB access](docs/decisions/008-runtime-access.md) and reports pack readiness in English and German. Offline tools cover [dungeons and raids](docs/instance-coverage.md), the [Deadmines and Stockade chains](docs/instance-audit.md), [item source checks](docs/decisions/006-acquisition.md) and [objective clusters](docs/decisions/005-geography.md). The [mine report](docs/cluster-inspection.md) shows where quests share a walk and where a path is still unknown. The development addon can also register a test guide, update it while preserving manual progress, navigate to an explicit point and return to your guide. There is no automatic routing or ForeverDB subscription.
 
@@ -40,6 +42,23 @@ The client saves `PolestarCompletionistCharDB` per character. It contains the ch
 
 **Deutsch** · `/pcstatus recovery 654` gibt Hinweise zur manuellen Prüfung. Achte vor der Verwendung des Questgegenstands auf das Zeitlimit. `/pcstatus character` zeigt Charakterwerte und den Speicherstatus. Mit `/pcstatus item 733` prüfst du den Bestand. Öffne dafür die Charakterbank. Bei geschlossener Bank ist der gespeicherte Wert ein früherer Stand. Ein `?` bedeutet, dass der Wert unbekannt ist.
 
+### Use a native Polestar guide
+
+On the [reference build](docs/research/forever-api.md), sign in with Polestar enabled. Select an ordinary guide on a step without a navigation target. If Polestar loaded late, try the tracking command once, reselect the ordinary guide and try again. Both guide and navigation API v1 are required.
+
+| Command | What it does |
+|---|---|
+| `/pcguide track 287 151` | Replace the example numbers with up to eight distinct active quest IDs in your preferred order. Polestar tracks the objectives. An unavailable row holds the entire update. |
+| `/pcguide point 1429 0.3 0.8` | Use your own UI map ID and decimal coordinates from 0 to 1. This example means 30%, 80%. Polestar supplies the arrow and pin. Verify the destination yourself. |
+| `/pcguide update` | Refresh the current chapter. Repeat `track` with a different order to move quests. |
+| `/pcguide back` | Return to the ordinary guide observed before opening Completionist. The return point expires at reload. |
+
+`/pcguide open` requires a current action from the internal planner. This development build starts no planning worker. Use `track` or `point` independently. A manual tick in Polestar records checklist progress only. Confirm actual credit with `/pcledger`. The adapter leaves active Free Mode, other Lookup guides and unrelated navigation alone. Finish or clear an ambiguous target in Polestar first.
+
+**Deutsch** · Wähle einen normalen Guide ohne aktives Navigationsziel. Mit `/pcguide track` und bis zu acht aktiven Quest-IDs legst du die Reihenfolge fest. `/pcguide point` erwartet eine Karten-ID und Koordinaten zwischen 0 und 1. Mit `/pcguide back` kehrst du zurück. Ein Häkchen allein bestätigt keinen Questabschluss.
+
+See the [Phase 24 report](docs/phases/24.md) and [live checklist](docs/integration.md) for limits, tests and instructions after a reload.
+
 ### Optional guide test
 
 The test requires the [reference client](docs/research/forever-api.md) 1.60.1 build 70790, interface 16001, plus Polestar guide and navigation API v1. Use a test character. Select an ordinary pack guide with no navigation target. Polestar can persist guide ticks and tab choices. See the [live checklist](docs/integration.md) for setup, limits and recovery.
@@ -72,6 +91,10 @@ python3 -B tests/verify_runtime.py ../scratch generated/phase05
 ```
 
 The generator writes two private evaluation files under `generated/phase12/` and prints the [versioned manifest](docs/runtime-manifest.json). Keep the generated files local. Normal builds need neither those files nor an upstream installation. The builder checks both private reader hashes and the license gate. Recheck the manifest and rerun the replay when changing either reader.
+
+## Replay native guides
+
+Run `lua5.1 tests/guide.lua addon/PolestarCompletionist` for both manifests. With the [pinned checkout](docs/phases/04.md) available locally, run `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_spike.py ../scratch/polestar`. The optional replay checks the packaged addon against both versions of Polestar's engine with simulated game calls.
 
 ## Replay interrupted plans
 
@@ -132,7 +155,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.15.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.16.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

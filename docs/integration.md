@@ -9,6 +9,19 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Native guide playback
+
+**Pending on the installed client.** Use a test character and unmodified Polestar. Repeat on enUS and deDE. Record only redacted build numbers, guide and quest IDs, commands, observed outcomes and errors. The [offline report](phases/24.md) uses simulated game calls.
+
+- [ ] **Load and versions.** With Polestar absent, `/pcguide track` with an active ID must leave the guide alone. Test normal and late loading on matching versions. When a different client build or an incompatible guide or navigation API is available, check the refusal and the unchanged tab. Do not edit version fields to manufacture a mismatch.
+- [ ] **Open and return.** Choose an ordinary pack guide with idle navigation. Record the active step, a manual tick and other open tabs. Use `/pcguide track` with three distinct, active, nonfailed quest IDs. Check that the selected tab shows the right quests in order. Run `/pcguide back` and compare the prior guide, progress and tabs.
+- [ ] **Retain progress.** Open the same list. Tick the first step, skip the second and reverse those two IDs with `track`. Expect the tick and skip to move with the corresponding quests and the third to remain live. Try `/pcguide update` twice. Check for duplicate guides, new events or progress loss. Confirm no change to character credit. Observe a real objective update during ordinary play.
+- [ ] **Refuse partial updates.** Add a duplicate or inactive ID. The prior chapter should stay intact. Test while in combat and after reconnect. If Polestar returns busy, switch tabs before the next frame and verify the retry cannot replace the new selection.
+- [ ] **Navigation.** Pick a known accessible point. Use `/pcguide point <uiMapID> <x> <y>` with decimal fractions. Compare the arrow, world pin, minimap and destination. Test two points on one map. With a manual pin or another owner's target, `back` and a new command must leave it intact. Finish or clear it manually, then return. Without Nav minor 1 target evidence, wait until navigation is idle.
+- [ ] **Coexistence.** Record Free Mode selections and exclusions. While it or another Lookup guide is active, try `track`, `point`, `open`, `update` and `back`. Check the original state remains intact. Repeat with Free Mode open in a background tab while switching between an ordinary guide and Completionist.
+- [ ] **Action preview.** Without a worker, `/pcguide open` should report that no checked action is available. In an instrumented build check a fresh suggestion, a superseded generation, a timed hold and manual steps. No companion command should accept a quest, use an item, change an automation setting or choose a reward.
+- [ ] **Reload.** Reload the UI. Re-select a normal guide before explicitly reopening the tracker. Inspect saved marks against retained goals and document any lost future marks. Confirm the old session's return point is gone. Check frame costs and errors on a full eight-step update.
+
 ## QuestDB readiness
 
 - [ ] With Polestar absent, `/pcstatus` should show QuestDB unavailable. With Polestar enabled, record whether its quest features have already loaded the pack. Confirm the companion leaves load state unchanged.
@@ -98,7 +111,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.15.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no planning worker in `0.16.0-dev`. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.

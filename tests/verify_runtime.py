@@ -40,7 +40,8 @@ def ledger_rows(directory, temp):
     """Derive independent zone, gate and disagreement checks from the hashed inventory."""
     require(ledger.REPORT.read_bytes() == ledger.report(directory).encode(), "stale zone counts")
     seen = set()
-    targets = {28: ("object", 15885), 55: ("use", 7297), 151: ("item", 1528), 287: ("kill", 1123)}
+    targets = {28: ("object", 15885), 55: ("use", 7297), 151: ("item", 1528),
+               287: ("kill", 1123), 1090: ("talk", 4276)}
     with (directory / "master.jsonl").open(encoding="utf-8") as source, (
             temp / "ledger.tsv").open("w", encoding="ascii") as output:
         for row in map(json.loads, source):
@@ -55,6 +56,13 @@ def ledger_rows(directory, temp):
                 matches = (target in first.get("use", []) if kind == "use" else
                            (first.get("kind"), first.get("id")) == (kind, target))
                 require(matches, f"changed action fixture {key}")
+                if key in (151, 287, 1090):
+                    count = {151: 8, 287: 5, 1090: 1}[key]
+                    require(set(row["sources"]) == {"codex", "forge", "questdb"}, f"catalogs for {key}")
+                    for source_row in row["sources"].values():
+                        obj = source_row["objectives"][0]
+                        require((obj["kind"], obj["id"], obj["count"]) == (kind, target, count),
+                                f"changed guide objective {key}")
             disputed = any(c.get(k) != q.get(k) for k in ("side", "classes", "races", "minLevel", "zone", "skill"))
             disputed |= any(sorted(c.get(k, [])) != sorted(q.get(k, [])) for k in ("all", "any", "closedBy"))
             starts = q.get("start", [])

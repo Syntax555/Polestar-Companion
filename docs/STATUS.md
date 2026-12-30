@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 23
+# Polestar Completionist • Phase 24
 
-**Phase 23 passed the offline recovery gate under both packaged manifests.** The addon now offers manual checks with `/pcstatus recovery 654`. Internal advice holds a timed pickup until the full trip fits. [Requirements](REQUIREMENTS.md) cover 202 obligations, 167 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 24 passed the offline guide simulations and supplied the [live checklist](integration.md).** Use `/pcguide track` with active quest IDs or `/pcguide point` with a map and decimal fractions. [Requirements](REQUIREMENTS.md) cover 209 obligations, 174 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [guide adapter](decisions/020-native-guide.md) projects selected log entries and one current checked action into a native chapter. A player command selects the guide. Quest offers, reward decisions and unsupported actions remain manual. A tick cannot establish credit.
+- The [Phase 24 replay](phases/24.md) confirmed reordered ticks and skips, busy recovery, native waypoint and pin, previous guide restoration and Free Mode isolation with both pinned engines. The live client, visible UI and complete planning provider remain open. No automatic route worker starts.
 - The [recovery review](decisions/019-recovery.md) observes changes to the quest log, location and player condition. Recheck a proposed retake after a removal. Keep an active timer or escort ahead of ordinary work. Withhold an unsafe step and give manual guidance in English or German.
 - [Phase 23](phases/23.md) verifies ten quest examples and replays all 35 timer fields and 486 quests with item starters. Use the staged review for a shortlist of up to eight actions. Some steps exceeded the scheduler target in simulations. Live evidence and profiling remain open.
 - The [local optimizer](decisions/018-objectives.md) preserves a committed camp through ordinary movement and partial gains. A changed requirement, regressing count, unlikely dry streak or unsafe route prompts another comparison. Only observed quest state grants credit.
@@ -52,7 +54,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. The integration test uses documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. Recovery and the local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. Native playback and the integration test use documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. Recovery and the local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -186,4 +188,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_recovery.py ../scratch generated/phase05` and the same command with seed 742 checked ten quests. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` checked 64 character events and 35 scheduler events. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` retained all 6,593 IDs on both manifests.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 50 Lua files. A clean export reproduced the twenty-file, 210,749-byte `0.15.0-dev` ZIP.
 
-Phase 24 can begin independently. Keep the installed build, [live checks](integration.md), timer units, event delivery, route evidence, player consent, sightings, seasonal windows, performance and [distribution rights](LICENSING.md) open. Stop after Phase 23.
+[Phase 24](phases/24.md) added addon/PolestarCompletionist/Guide.lua, tests/guide.lua, docs/decisions/020-native-guide.md and docs/phases/24.md. Updated {Actions,Adapters,Spike}.lua and both TOCs in the addon, tools/addon.py, tests/replay_spike.lua, tests/{test_addon,test_contract,verify_runtime}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/guide.lua addon/PolestarCompletionist` checked both manifests, all 13 action kinds, manual guidance, invalid inputs, stale actions, busy retries, navigation ownership and version mismatch.
+- `GIT_NO_LAZY_FETCH=1 PYTHONHASHSEED=1 python3 -B tests/verify_spike.py ../scratch/polestar` and the same command with seed 742 replayed Polestar release and development against a stub client. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` checked guide objective identities and retained all 6,593 IDs. See the [report](phases/24.md) for all commands.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 52 Lua files. A clean export reproduced the twenty-one-file, 228,585-byte `0.16.0-dev` ZIP.
+
+Phase 25 can begin independently. Keep the installed build, [in-game guide checklist](integration.md), progress across reloads, real map rendering, planning provider, frame costs and [distribution rights](LICENSING.md) open. Stop after Phase 24.
