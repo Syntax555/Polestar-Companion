@@ -1,7 +1,8 @@
 -- Offline regional replay. Input is a finite typed projection, never Lua code.
 local sim = assert(loadfile("tools/simulator.lua"))(arg[1])
 local profile, class, party = arg[2], assert(tonumber(arg[3])), arg[4] == "group"
-local skills = {}
+local skills, changes = {}, {}
+local side, race, horizon
 for i = 5, #arg, 2 do skills[tonumber(arg[i])] = assert(tonumber(arg[i+1])) end
 local function list(raw)
     local result = {}
@@ -18,14 +19,21 @@ for row in io.lines() do
     local tag, id = f[1], tonumber(f[2])
     if tag == "xp" then
         for j = 2, #f do levels[j-1] = assert(tonumber(f[j])) end
+    elseif tag == "identity" then
+        assert(not side and (f[2] == "A" or f[2] == "H"))
+        side, race, horizon = f[2], assert(tonumber(f[3])), assert(tonumber(f[4]))
+    elseif tag == "change" then
+        assert(not changes[id])
+        changes[id] = { old = tonumber(f[3]), new = tonumber(f[4]), rank = tonumber(f[5]) }
     elseif tag == "origin" then
         here = { map = id, x = tonumber(f[3]), y = tonumber(f[4]), area = 0 }
     elseif tag == "party" then
         ready[id] = assert(tonumber(f[3]))
     elseif tag == "quest" then
-        assert(#f == 17 and not quests[id])
-        local r = { complete = true, side = "A", minLevel = tonumber(f[6]), races = tonumber(f[9]),
+        assert(#f == 18 and not quests[id])
+        local r = { complete = true, minLevel = tonumber(f[6]), races = tonumber(f[9]),
             classes = tonumber(f[10]), any = list(f[13]), all = list(f[14]), closedBy = list(f[15]) }
+        if f[18] == "A" or f[18] == "H" then r.side = f[18] end
         if f[11] ~= "0" then r.skill, r.skillRank = tonumber(f[11]), tonumber(f[12]) end
         local q = { id = id, rule = r, level = tonumber(f[7]), xp = f[8] == "-" and 0 or assert(tonumber(f[8])), goals = {}, slot = 1 }
         if f[16] ~= "-" then q.hold = f[16] end
@@ -52,11 +60,11 @@ for row in io.lines() do
     end
 end
 table.sort(ids)
-assert(here and #ids > 0 and #levels >= 26)
+assert(here and #ids > 0 and side and race > 0 and horizon > 0 and #levels > horizon)
 
 local s = { level = 1, xp = 0, log = 0 }
 local function observe(kind, id)
-    if kind == "identity" then return { side = "A", raceBit = 1, classBit = class, level = s.level } end
+    if kind == "identity" then return { side = side, raceBit = race, classBit = class, level = s.level } end
     if kind == "skill" then return { rank = s.level >= 5 and (skills[id] or 0) or 0 } end
     if kind == "flags" and quests[id] then
         local q = quests[id]
@@ -187,15 +195,30 @@ local function choose()
     end
     -- A ready prerequisite elsewhere can bring one more task to this
     -- entrance. Do not deadlock if two entrances would wait on each other.
-    local pending = {}
+    local pending, protected = {}, {}
     for _, id in ipairs(pool) do
         if actions[id] and not available[id] then
-            local parent = plan:Explain(id).prerequisite
-            local step = available[parent]
+            local why = plan:Explain(id)
+            local step = available[why.prerequisite]
             if step then
+                -- A mandatory precursor at risk of closure must not sit
+                -- behind every local errand just because its pickup is away.
+                if why.risk == why.prerequisite and step.area == 0 then protected[id] = true end
                 for _, work in ipairs(quests[id].goals) do
                     if step.area ~= work.area then pending[work.area] = true end
                 end
+            end
+        end
+    end
+    if next(protected) then
+        for id, a in pairs(available) do
+            local keep = false
+            for _, child in ipairs(quests[id].rule.closedBy) do
+                if protected[child] and a.area == 0 then keep = true end
+            end
+            if not keep then
+                assert(plan:Refresh(id))
+                available[id] = nil
             end
         end
     end
@@ -227,7 +250,7 @@ local stopped = false
 for _ = 1, 10000 do
     local a, available = choose()
     if not a then
-        if s.level >= 26 then stopped = true break end
+        if s.level >= horizon then stopped = true break end
         -- Explicit external XP only when no regional step remains at this level.
         local short = levels[s.level] - s.xp
         sim.gain(s, short, levels)
@@ -238,6 +261,11 @@ for _ = 1, 10000 do
         q.done, q.active, s.log = true, false, s.log - 1
         sim.gain(s, q.xp, levels)
         emit("turnin", a, q.xp)
+        local change = changes[q.id]
+        if change then
+            assert(q.rule.skill == change.old and skills[change.old] and not skills[change.new] and change.rank > 0)
+            skills[change.old], skills[change.new] = nil, change.rank
+        end
     elseif a.tag == "start" and a.area == 0 then
         pickup(quests[a.id], a)
     else

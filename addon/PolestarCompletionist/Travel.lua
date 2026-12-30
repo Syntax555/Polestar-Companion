@@ -59,7 +59,10 @@ local function capability(leg, ctx, trip)
         if not known then return "nodes" end
         if known[leg.origin] == false or known[leg.destination] == false then return "undiscovered", "blocked" end
         if not known[leg.origin] or not known[leg.destination] then return "nodes" end
-    elseif k == "boat" or k == "tram" then
+    elseif k == "boat" or k == "tram" or k == "zeppelin" or k == "airship" then
+        -- A missing restriction is not evidence that a service is neutral.
+        if not leg.faction and leg.neutral ~= true then return "faction" end
+        if leg.faction and leg.neutral == true then return "faction" end
         if not seconds(leg.wait) then return "schedule" end
         trip.delay = leg.wait
     elseif k == "portal" then

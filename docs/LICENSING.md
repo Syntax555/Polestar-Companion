@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 30 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 31 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Horde and alternate starts](decisions/027-starts.md) | Original travel and replay changes, reduced numerical fixtures and profile totals. Check roster and transport facts locally. Exclude archives, upstream code, text, map data, catalogs and detailed traces from the package. |
 | [Alliance acceptance](decisions/026-alliance.md) | Original replay, reduced numeric tests and aggregate results. Keep input records, map frames and detailed generated traces local. No upstream archive, engine, catalog or guide text enters the package. |
 | [Offline simulator](decisions/025-offline-simulator.md) | Original tools and tests, 13 reduced numeric quest cases, three verified XP costs, simulated conditions and aggregate results. No Forge implementation, upstream packs or simulator files ship in the addon. Retain all source and data restrictions below. |
 | [Diagnostics](decisions/024-diagnostics.md) | Original code and text. The local report uses a fixed set of fields. No external service, Polestar logs, report code or player records ship in the ZIP. |

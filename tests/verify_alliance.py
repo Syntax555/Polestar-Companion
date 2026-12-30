@@ -1,6 +1,5 @@
 """Rebuild the regional projection and replay all characters in reversed quest order."""
 import csv
-from itertools import groupby
 from pathlib import Path
 import sys
 import tempfile
@@ -8,16 +7,14 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import addon, alliance
 from tools.catalogs import require
-from tools.regional import Audit, write_reports
+from tools.regional import Audit, reverse_blocks, write_reports
 
 
 def verify(root, directory, output):
     region = alliance.Region(root, directory)
     require(len(region.ids) == 607 and len(region.journal) == 16, "scope changed")
     records = list(region.records())
-    preamble, *blocks = [list(group) for _, group in groupby(records, lambda r:
-                         r.split("\t")[1] if r.split("\t")[0] not in {"xp", "origin", "party"} else None)]
-    reversed_rows = preamble + [row for block in reversed(blocks) for row in block]
+    reversed_rows = reverse_blocks(records)
     audit = Audit(reversed_rows)
     require(audit.ready == {34: 24, 36: 17}, "changed party levels")
     require(audit.quests[3903].any == "18" and audit.quests[3903].all == "33", "lost Forge condition")

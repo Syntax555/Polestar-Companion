@@ -116,6 +116,83 @@ local function setup(suffix)
     return f, run, plan, api, ns
 end
 
+-- Verified travel records are supplied by verify_starts.py. Both ends are
+-- assumed accessible for this test so the leg's own restriction must decide.
+if arg[2] == "--services" then
+    for _, suffix in ipairs({ "", "_Camelot" }) do
+        local f, run, _, _, ns = setup(suffix)
+        for row in io.lines(arg[3]) do
+            local fields = {}
+            for v in row:gmatch("%S+") do fields[#fields+1] = v end
+            local service = leg(fields[3], tonumber(fields[4]), tonumber(fields[5]), tonumber(fields[6]))
+            service.wait, service.open = tonumber(fields[7]), true
+            if fields[8] == "both" then service.neutral = true else service.faction = fields[8] end
+            if fields[9] ~= "-" then service.race = fields[9] end
+            f.side, f.race, f.map = fields[1], fields[2], service.from
+            run.city.faction, run.city.map, run.routes = nil, service.to, { route(1, service) }
+            local result = assert(ns.Travel.Compare(run, 0, 0))
+            assert(result.state == fields[10], row)
+            if result.route then assert(result.route.total == service.seconds + service.wait) end
+            assert(not f.acted)
+        end
+    end
+    return
+end
+
+local function airships(suffix)
+    local f, run, _, _, ns = setup(suffix)
+    local ship = leg("zeppelin", 1411, 1420, 131)
+    ship.faction, ship.wait = "Horde", 188
+    f.side, f.race, f.map = "Horde", "Orc", ship.from
+    run.city.map, run.city.faction, run.routes = ship.to, nil, { route(1, ship) }
+    local function compare() return assert(ns.Travel.Compare(run, 0, 0)) end
+    assert(compare().route.total == 319)
+    f.side, f.race = "Alliance", "Human"
+    assert(compare().alternatives[1].reason == "faction" and compare().state == "blocked")
+    f.side, f.race = "Horde", "Scourge"
+    ship.from, ship.to, ship.seconds = 1420, 1411, 105
+    assert(compare().state == "unknown")
+    f.map, run.city.map = ship.from, ship.to
+    assert(compare().route.total == 293)
+    ship.wait = nil
+    assert(compare().alternatives[1].reason == "schedule")
+    ship.wait, ship.hostile = 188, true
+    assert(compare().state == "blocked")
+    ship.hostile, ship.access = false, nil
+    assert(compare().state == "unknown")
+    ship.access, ship.neutral = true, true
+    assert(compare().state == "unknown")
+    ship.faction, ship.neutral = nil, nil
+    for _, kind in ipairs({ "boat", "tram", "zeppelin", "airship" }) do
+        ship.kind = kind
+        assert(compare().state == "unknown")
+    end
+    -- Zephras Isle departures are faction-specific. The onward portal
+    -- independently checks the race token. The transfer walk is synthetic.
+    local sky, walk, portal = leg("airship", 2521, 1416, 131), leg("walk", 1416, 1416, 20),
+        leg("portal", 1416, 1453, 6.5)
+    sky.wait, sky.faction = 189, "Alliance"
+    portal.race, portal.faction, portal.open = "Skyborne", "Alliance", true
+    f.map, run.city.map, run.routes = sky.from, portal.to, { route(1, sky, walk, portal) }
+    f.race = "Skyborne"
+    assert(compare().state == "blocked")
+    f.side = "Alliance"
+    assert(compare().route.total == 346.5)
+    f.race = "Human"
+    assert(compare().alternatives[1].reason == "race" and compare().state == "blocked")
+    f.race, sky.access = "Skyborne", nil
+    assert(compare().state == "unknown")
+    sky.access, portal.open = true, nil
+    assert(compare().state == "unknown")
+    local horde = leg("airship", 2521, 1412, 147)
+    horde.wait, horde.faction = 170, "Horde"
+    run.city.map, run.routes = horde.to, { route(1, horde) }
+    assert(compare().state == "blocked")
+    f.side = "Horde"
+    assert(compare().route.total == 317)
+    assert(not f.acted)
+end
+
 local function journeys(suffix)
     local f, run, plan = setup(suffix)
     local flight, boat, tram, portal, teleport, hearth = network()
@@ -208,7 +285,7 @@ local function journeys(suffix)
     assert(plan().reason == "hostile")
     run.city.hostile, f.side = false, "Horde"
     assert(plan().reason == "faction")
-    if suffix == "" then print("Travel | flight, mount, hearth, boat, tram, portal, teleport, faction and fare checks") end
+    if suffix == "" then print("Travel | flight, mount, hearth, boat, tram, zeppelin, airship, portal, teleport, faction and fare checks") end
 end
 
 local function stormwind(suffix)
@@ -356,6 +433,7 @@ end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     journeys(suffix)
+    airships(suffix)
     stormwind(suffix)
     unknowns(suffix)
 end

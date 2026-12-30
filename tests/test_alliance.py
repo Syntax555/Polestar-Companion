@@ -9,12 +9,12 @@ from tools.regional import Audit, write_reports
 
 def cases(reverse=False):
     # Use a fixed test grid. Every delivered task costs a separate event.
-    rows = [line("xp", *([10000] * 40)), line("origin", 1429, 0, 0), line("party", 36, 17)]
+    rows = [line("xp", *([10000] * 40)), line("origin", 1429, 0, 0), line("identity", "A", 1, 26, 1453), line("party", 36, 17)]
     blocks = []
 
     def quest(i, minimum, start, end, goal=None, pre="-", closes="-", cls=0, skill=0, rank=0, hold="-"):
         block = [line("quest", i, 1429, 0, 0, minimum, minimum, 40, 1, cls, skill, rank, pre, "-", closes,
-                      hold, "normal")]
+                      hold, "normal", "A")]
         blocks.append(block)
         if hold != "-":
             return
@@ -39,7 +39,7 @@ def cases(reverse=False):
     quest(2040, 15, 6579, 6579, (36, "item", 7365, 1, 642))
     blocks[-1].append(line("guard", 2040, 2041, 0))
     quest(92753, 9, 253092, 253279, hold="unknownObjective/1")
-    blocks.append([line("quest", 373, 1453, 1519, 36, 16, 22, 2050, 1, 0, 0, 0, "-", "-", "-", "-", "dungeon"),
+    blocks.append([line("quest", 373, 1453, 1519, 36, 16, 22, 2050, 1, 0, 0, 0, "-", "-", "-", "-", "dungeon", "A"),
                    line("start", 373, 1436, 50, 0, 36, "npc", 639, 2874),
                    line("end", 373, 1453, 60, 0, 0, "npc", 1646, 0)])
     if reverse:
@@ -106,18 +106,18 @@ class Alliance(unittest.TestCase):
     def test_uncertainty(self):
         row = dict(minLevel=1, level=1, side="A")
         sources = dict(codex=row, questdb=row.copy())
-        self.assertEqual(restriction(sources, set(), False), "unknownEndpoint")
+        self.assertEqual(restriction(sources, set(), False, "A", 26), "unknownEndpoint")
         row["objectives"] = [dict(kind="kill", tame=True)]
-        self.assertEqual(restriction(sources, set(), False), "specialObjective")
+        self.assertEqual(restriction(sources, set(), False, "A", 26), "specialObjective")
         row["classes"] = 1
-        self.assertEqual(restriction(sources, set(), False), "disputedGate")
+        self.assertEqual(restriction(sources, set(), False, "A", 26), "disputedGate")
         with self.assertRaises(ValueError):
             line("quest", "1\t2")
         # No XP assertion must stay distinguishable from a sourced zero.
         rows = cases()
-        parts = rows[3].split("\t")
+        parts = rows[4].split("\t")
         parts[7] = "-"
-        rows[3] = line(*parts)
+        rows[4] = line(*parts)
         audit = Audit(rows)
         trace = replay(rows, "warrior")
         audit.check("warrior", *PROFILES["warrior"], trace)
