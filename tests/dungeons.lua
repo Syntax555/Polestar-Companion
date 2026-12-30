@@ -64,6 +64,7 @@ end
 local function setup(suffix, dungeon)
     local c, f, e, ledger, ns = fixture(suffix)
     f:login()
+    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
     f.level, f.class, f.race, f.items, f.finished = 60, 2, 1, {}, {}
     e.C_QuestLog.IsOnQuest = function(q) return f.log[q] == true end
     e.C_QuestLog.IsQuestDisabledForSession = function() return false end
@@ -156,6 +157,10 @@ local function stockade(suffix)
     local dusk = get(partial.before, 377).work
     assert(dusk.pickupMap == 1431 and dusk.pickupNPC == 270 and dusk.actor == 1663)
     assert(table.concat(partial.pickups, ",") == "377,386,387,388" and partial.slots == 5)
+    f.settings("group defer")
+    local deferred = plan()
+    assert(deferred.decision == "defer" and deferred.reason == "groupDeferred" and #deferred.rows == #partial.rows)
+    f.settings("group allow")
     run.mode = "defer"
     assert(plan().decision == "defer")
     run.mode, run.group = "opportunity", false

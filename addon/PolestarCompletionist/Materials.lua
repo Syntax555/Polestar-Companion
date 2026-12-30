@@ -167,7 +167,9 @@ local function catalog(run, totals, inspect, report)
                 local method = { key = k, kind = o.kind, lot = o.lot, copper = o.copper, seconds = o.seconds,
                     uncertainty = o.uncertainty, vendor = o.vendor, skill = o.skill, spell = o.spell, inputs = {} }
                 local why, state
-                if o.kind == "auction" and o.evidence == "estimate" then
+                if o.kind == "auction" and not ns.Settings.Get("ah") then
+                    why, state = "auctionDisabled", "blocked"
+                elseif o.kind == "auction" and o.evidence == "estimate" then
                     why = "estimate"
                     if whole(o.copper) and id(o.lot) then
                         local estimates = report.estimates
@@ -207,7 +209,7 @@ end
 
 local function price(run, money, cost, m, lots, newSlots, shared)
     local copper = cost.copper + m.copper * lots
-    if not whole(copper) or copper > run.budget then return nil, "budget", "blocked" end
+    if not whole(copper) or copper > ns.Settings.Cap(run.budget) then return nil, "budget", "blocked" end
     if copper > 0 and not whole(money) then return nil, "money" end
     if copper > 0 and copper > money then return nil, "money", "blocked" end
     if not newSlots then return nil, "stack" end

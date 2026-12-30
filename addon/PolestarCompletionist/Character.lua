@@ -80,6 +80,7 @@ local function reset()
     timers, timerCount = {}, 0
     removed, removedCount, uncertainRemovals = {}, 0, false
     session = {}
+    ns.Settings.Load(nil)
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
     owner, store, storage, bankCount, bankOpen, savesAt = nil, nil, "unavailable", 0, false, nil
@@ -97,6 +98,7 @@ local function connect()
         owner = guid
         local ok, db, reason = pcall(mount, guid, now)
         if ok then store, storage = db, reason else storage = "invalid" end
+        ns.Settings.Load(store)
     end
     return now
 end
@@ -320,6 +322,17 @@ end
 function character.Stamp()
     local ok, now = pcall(connect)
     if ok and now and registrations then return serial, now end
+end
+
+-- Replace only the preference section. Settings changes invalidate the
+-- active snapshot, checked action, pending work and older route decisions.
+function character.SaveSettings(value)
+    if not character.Stamp() or not store or store ~= _G.PolestarCompletionistCharDB
+        or store.owner ~= owner or store.version ~= 2 or not ns.Settings.Replace(store, value) then return false end
+    serial = serial + 1
+    ledgerChange = serial
+    ns.Scheduler.Invalidate("settings")
+    return true
 end
 
 function character.LedgerStamp()

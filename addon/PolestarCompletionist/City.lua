@@ -37,6 +37,8 @@ local function ordered(tasks)
 end
 
 local function check(t, run, free)
+    if t.kind == "auction" and not ns.Settings.Get("ah") then return "auctionDisabled" end
+    if t.kind == "dungeon" and ns.Settings.Get("group") == "defer" then return "groupDeferred" end
     if t.map ~= run.city.map or t.matches ~= true then return "target" end
     if t.current ~= true then return "stale" end
     if t.hostile ~= nil and t.hostile ~= false then return "hostile" end

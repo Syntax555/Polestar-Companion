@@ -50,6 +50,8 @@ end
 local function setup(suffix)
     local c, f, e, ledger, ns = fixture(suffix)
     f:login()
+    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    f.settings("ah on")
     f.map, f.level, f.cash, f.bind = westfall, 27, 200, inn
     f.items, f.finished, f.skillRank = { [6948] = 1, [17031] = 1 }, {}, 50
     f.nodes = { { nodeID = 4, isUndiscovered = false }, { nodeID = 2, isUndiscovered = false } }
@@ -240,6 +242,15 @@ local function stormwind(suffix)
     assert(result.stops[2].tasks[3].instance == 34 and result.stops[3].tasks[1].quest == 373)
     assert(#result.optional == 2 and result.route.copper == 160 and result.route.total == 137)
     assert(#result.held == 1 and result.held[1].after == 373 and not f.flags[373])
+    f.settings("budget 159")
+    assert(plan().state == "blocked" and run.budget == 160)
+    f.settings("budget wallet")
+    f.settings("ah off")
+    f.settings("group defer")
+    local held = plan().held
+    assert(held[1].reason == "auctionDisabled" and held[2].reason == "groupDeferred")
+    f.settings("group allow")
+    f.settings("ah on")
     run.budget = 159
     assert(plan().state == "blocked" and not plan().stops)
     run.budget, run.limit = 160, 136

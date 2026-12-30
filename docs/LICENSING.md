@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 25 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 26 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Settings and localization](decisions/022-settings.md) | Original Lua and messages. The project reuses no host profile data or locale assets. Test settings and simulated owner IDs stay out of the addon. |
 | [Completion dashboard](decisions/021-dashboard.md) | Original Lua and localized strings use native client templates. The addon borrows IDs from the installed pack on request. The complete reference inventory, third-party UI, fixtures and exports remain outside the ZIP. |
 | [Native guide playback](decisions/020-native-guide.md) | Original Lua and localized text using documented v1 calls and native step tables. The local replay loads pinned engine code, navigation and stubs only in a temporary directory. No Polestar code, guides, UI assets or catalog data ship in the ZIP. |
 | [Dynamic recovery](decisions/019-recovery.md) | Original logic and localized guidance. Tests use reduced numeric fixtures, local source checks and simulated events. No upstream scripts, quest records, guide text or player data ship in the ZIP. |

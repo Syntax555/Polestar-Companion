@@ -330,8 +330,8 @@ function ledger.Label(locale, value)
 end
 
 local function command(input)
-    local ok, locale = pcall(_G.GetLocale)
-    local text = ok and messages[locale] or messages.enUS
+    local locale = ns.Locale()
+    local text = messages[locale]
     local id = type(input) == "string" and #input <= 32 and tonumber(input:match("^%s*(%d+)%s*$") or "")
     if not valid(id) then return print(text.usage) end
     local success, row = pcall(ledger.Lookup, id)

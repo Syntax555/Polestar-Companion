@@ -253,6 +253,10 @@ local function decide(plan, run, save)
     if run.safe ~= true then block("safety") end
     if run.group ~= true then block(run.group == false and "groupUnavailable" or "groupUnknown") end
     if not save or save.compatible ~= true then block("lockout") end
+    if ns.Settings.Get("group") == "defer" then
+        plan.reason = "groupDeferred"
+        return "defer"
+    end
     if run.mode == "defer" then return "defer" end
     if #plan.blockers > 0 then return "blocked" end
     if run.mode == "opportunity" and plan.preparation then

@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 25** adds a [completion dashboard](docs/decisions/021-dashboard.md). Run `/pcdash` to check your progress, inspect blocked quests or review item needs.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 26** adds [per-character settings](docs/decisions/022-settings.md). Use `/pcsettings` to see your preferences and command syntax in English or German.
+
+The [completion dashboard](docs/decisions/021-dashboard.md) shows world and map totals. Run `/pcdash` to check your progress, inspect blocked quests or review item needs.
 
 The companion supports [native Polestar guides](docs/decisions/020-native-guide.md). Track quests from your log, set a guide waypoint and return to your previous guide. Select each change yourself with `/pcguide`.
 
@@ -17,6 +19,26 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Set preferences for this character
+
+Enter `/pcsettings` followed by one of the commands below. Changes apply to the current character. Refresh an open dashboard after an edit.
+
+| Command after `/pcsettings` | Effect |
+|---|---|
+| `show` or `help` | See the saved values or syntax. |
+| `budget 5000` or `budget wallet` | Limit a review to 5,000 copper in this example. Zero prevents paid suggestions. The default `wallet` keeps existing funds and planner limits. |
+| `ah on` or `ah off` | Allow or exclude observed Auction House offers and auction errands. Off by default. No queries or purchases. |
+| `pvp defer` or `group defer` | Postpone that work while keeping lifetime targets and warnings. Use `pvp allow` or `group allow` to restore consideration. Participation and readiness still require evidence. |
+| `scope 1429` or `scope world` | Start on one map or use the world view. Limit global recommendations to that map where selected. |
+| `destination 1429 0.3 0.8` or `destination clear` | Save or forget a map point. Coordinates range from 0 to 1. Run `/pcguide destination` separately to open it. Clearing a preference leaves current navigation alone. |
+| `stability flexible`, `stability balanced` or `stability steady` | Adjust how long recovery keeps a safe route. Balanced is the default. |
+| `performance low` or `performance normal` | Reduce work per scan and scheduler slice, or restore normal limits. A scan may take more frames in low mode. |
+| `reset` | Restore preferences and clear the saved destination. Keep the character’s bank records, turn-ins and completion history. |
+
+**Deutsch** · `/pcsettings` zeigt die Einstellungen dieses Charakters. Die Befehle bleiben gleich. `budget 5000` begrenzt die Kosten pro Prüfung auf 5.000 Kupfer. Das Auktionshaus ist standardmäßig aus. `pvp defer` und `group defer` verschieben Aufgaben, ohne Ziele zu löschen. Mit `allow` lässt du sie wieder zu. `destination 1429 0,3 0,8` speichert ein Ziel. Öffne es mit `/pcguide destination`. `reset` setzt nur die Einstellungen zurück.
+
+The [Phase 26 report](docs/phases/26.md) covers migration and tests. Planner controls take effect when a caller supplies a review. There is no live planning worker.
 
 ### Explore completion
 
@@ -167,7 +189,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.17.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.18.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

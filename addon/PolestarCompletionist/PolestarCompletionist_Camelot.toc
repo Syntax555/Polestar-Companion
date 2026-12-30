@@ -3,7 +3,7 @@
 ## Notes: Development build. Check interfaces with /pcstatus and quest choices with /pcchoice <ID> [ID].
 ## Notes-deDE: Entwicklungsversion. Mit /pcstatus die Schnittstellen und mit /pcchoice <ID> [ID] Questentscheidungen prüfen.
 ## Author: Syntax555
-## Version: 0.17.0-dev
+## Version: 0.18.0-dev
 ## OptionalDeps: Polestar
 ## SavedVariablesPerCharacter: PolestarCompletionistCharDB
 
@@ -17,6 +17,7 @@ Spike.lua
 Choices.lua
 Ledger.lua
 Actions.lua
+Settings.lua
 Readiness.lua
 Dungeons.lua
 Materials.lua

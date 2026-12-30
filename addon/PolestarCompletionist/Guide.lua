@@ -6,7 +6,8 @@ local kind = "polestarcompletionistroute"
 local prefix = "lookup/" .. kind .. "/"
 local messages = {
     enUS = {
-        help = "/pcguide track <quest IDs>, point <mapID> <x> <y> (0–1), open [quest IDs], update, back",
+        help = "/pcguide track <quest IDs>, point <mapID> <x> <y> (0–1), destination, open [quest IDs], update, back",
+        destination = "Set a destination first with /pcsettings destination <mapID> <x> <y>.",
         unavailable = "Check /pcstatus. Sign in on the reference build with Polestar guide API v1.",
         nav = "Navigation API v1 is unavailable. Check your map manually.",
         occupied = "Finish or clear the current navigation target first.",
@@ -36,7 +37,8 @@ local messages = {
         defer = "Leave quest %d pending. Check /pcledger %d before continuing.",
     },
     deDE = {
-        help = "/pcguide track <Quest-IDs>, point <Karten-ID> <x> <y> (0–1), open [Quest-IDs], update, back",
+        help = "/pcguide track <Quest-IDs>, point <Karten-ID> <x> <y> (0–1), destination, open [Quest-IDs], update, back",
+        destination = "Setze zuerst ein Ziel mit /pcsettings destination <Karten-ID> <x> <y>.",
         unavailable = "Prüfe /pcstatus. Melde dich mit dem Referenzbuild und Polestar-Guide-API v1 an.",
         nav = "Navigations-API v1 fehlt. Prüfe die Karte selbst.",
         occupied = "Beende oder lösche zuerst das aktuelle Navigationsziel.",
@@ -140,6 +142,9 @@ local function project(input, t)
             or not ns.Recovery.Current(action) then return nil, "stale" end
         a, needs, token = ns.Actions.Request(action.request), action.requires, generation
         if not a or not needs then return nil, "stale" end
+    elseif op == "destination" and args == "" then
+        a, needs = ns.Settings.Get("destination"), {}
+        if not a then return nil, "destination" end
     elseif op == "point" then
         local map, x, y = args:match("^(%d+)%s+([%d.]+)%s+([%d.]+)$")
         a = ns.Actions.Request({ kind = "travel", map = tonumber(map), x = tonumber(x), y = tonumber(y) })

@@ -163,7 +163,7 @@ function travel.Compare(run, work, copper)
     end
     local who, position, state = read("identity"), read("map"), read("travel")
     local ctx = { who = who, map = position.uiMapID, bind = state.bind, timed = run.timed,
-        city = city, money = read("money").copper, budget = run.budget, limit = run.limit,
+        city = city, money = read("money").copper, budget = ns.Settings.Cap(run.budget), limit = run.limit,
         preference = run.secondsPerCopper, work = work }
     local reason, status = access(city, who)
     if reason then return { state = status or "unknown", reason = reason } end

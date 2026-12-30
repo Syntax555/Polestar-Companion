@@ -16,6 +16,7 @@ local function labels(de)
         retry = l("Check login, build and combat, then refresh.", "Anmeldung, Version und Kampf prüfen, dann aktualisieren."),
         changed = l("Evidence changed. Refresh to check again.", "Daten geändert. Bitte aktualisieren."),
         find = l("Quest ID", "Quest-ID"), absent = l("Quest ID outside this snapshot", "Quest-ID fehlt in diesem Stand"),
+        noZone = l("No rows for map %d. Showing all maps.", "Keine Einträge für Karte %d. Alle Karten werden angezeigt."),
         empty = l("No entries in this view", "Keine Einträge in dieser Ansicht"),
         now = l("Now", "Jetzt"), life = l("Lifetime", "Insgesamt"), goals = l("One-time goals", "Einmalige Ziele"),
         counts = l("%d IDs   %d done   %d active   %d open   %d unclear", "%d IDs   %d fertig   %d aktiv   %d offen   %d unklar"),
@@ -39,6 +40,7 @@ local function labels(de)
         nearby = l("Nearby", "In der Nähe"), external = l("Elsewhere", "Andernorts"), later = l("Later", "Später"),
         uncertain = l("Uncertain", "Unklar"), review = l("Review", "Prüfen"), blocked = l("Blocked", "Gesperrt"),
         defer = l("Defer", "Verschieben"), partial = l("Partial", "Teilweise"), opportunity = l("Group opportunity", "Gruppengelegenheit"),
+        groupDeferred = l("Group work deferred", "Gruppenaufgaben zurückgestellt"),
         access = l("Access", "Zugang"), safety = l("Safety", "Sicherheit"), groupUnavailable = l("No group", "Keine Gruppe"),
         groupUnknown = l("Group uncertain", "Gruppe unklar"), lockout = l("Lockout", "Sperrzeit"),
         combine = l("Prepare together", "Zusammen vorbereiten"), committed = l("Already committed", "Bereits festgelegt"),
@@ -171,7 +173,7 @@ local function reports(w, page)
         local key = area and area.area
         if type(key) ~= "string" or #key > 30 or not key:match("^[%w_./-]+$") then key = "?" end
         visit(t.area, area, key, area and (#area.visit .. "  " .. t.prepared .. "    " .. #area.prepare .. "  " .. t.prepare))
-        visit(t.dungeon, dungeon, dungeon and t.zone .. " " .. number(dungeon.map), dungeon and label(dungeon.decision))
+        visit(t.dungeon, dungeon, dungeon and t.zone .. " " .. number(dungeon.map), dungeon and label(dungeon.reason or dungeon.decision))
     elseif page == 6 then
         if materials then
             line(t.carried, label(materials.state), materials.limited and t.limited or nil)
@@ -341,15 +343,16 @@ local function scan(w, job)
     if w.job ~= job then return end
     if not w.frame:IsVisible() then return clear(w, "") end
     if _G.UnitAffectingCombat("player") ~= false then return clear(w, w.t.retry) end
+    local target, limit = ns.Settings.Limits()
     local start = _G.debugprofilestop()
     if not job.catalog then
         job.catalog = ns.QuestData.Catalog()
         if not job.catalog then return clear(w, w.t.missing) end
-        if _G.debugprofilestop() - start >= 0.75 then return end
+        if _G.debugprofilestop() - start >= target then return end
     end
     local catalog = job.catalog
     if not current(job) then return clear(w, w.t.changed) end
-    for _ = 1, 32 do
+    for _ = 1, math.min(32, limit) do
         local n = #job.world.quests + 1
         collect(job, catalog.at(n))
         if w.job ~= job then return end
@@ -357,9 +360,16 @@ local function scan(w, job)
             table.sort(job.zones)
             w.frame:SetScript("OnUpdate", nil)
             w.job, w.data = nil, job
-            return selectTab(w, 1)
+            local zone = ns.Settings.Get("scope")
+            if job.maps[zone] then
+                w.zone = zone
+                return selectTab(w, 2)
+            end
+            selectTab(w, 1)
+            if w.data and zone ~= "world" then w.note:SetText(w.t.noZone:format(zone)) end
+            return
         end
-        if _G.debugprofilestop() - start >= 0.75 then break end
+        if _G.debugprofilestop() - start >= target then break end
     end
     w.note:SetText(w.t.scan:format(#job.world.quests, catalog.count))
 end
@@ -377,7 +387,7 @@ local function refresh(w)
 end
 
 local function create()
-    local locale = _G.GetLocale()
+    local locale = ns.Locale()
     local t = labels(locale == "deDE")
     local f = _G.CreateFrame("Frame", nil, _G.UIParent)
     f:Hide()

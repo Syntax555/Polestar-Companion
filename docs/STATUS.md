@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 25
+# Polestar Completionist • Phase 26
 
-**Phase 25 passed the offline dashboard and guide checks.** Use `/pcdash` with the compatible QuestDB loaded. [Requirements](REQUIREMENTS.md) cover 216 obligations, 181 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 26 passed the offline settings and localization gate.** Use `/pcsettings` after login. [Requirements](REQUIREMENTS.md) cover 223 obligations, 188 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Character settings](decisions/022-settings.md) constrain advisory work. Auction House methods start off. Deferral keeps lifetime goals and loss guards. The existing version 2 store holds a separate versioned section. Reset preserves credit and bank records.
+- The [Phase 26 tests](phases/26.md) checked 299 English and German text pairs, invalid edits, owner changes, migration and workload presets. Use `/pcguide destination` to open a saved point explicitly. Rebuild stale planner indexes after a settings change.
 - The [dashboard](decisions/021-dashboard.md) distinguishes current gates, lifetime credit and one-time goals. Choose a map or enter a quest ID. Review item deficits and conditions for returning. Upcoming visits, material plans and decision rankings depend on fresh reports.
 - The [Phase 25 replay](phases/25.md) covered 6,197 loaded IDs and the 6,593-ID offline union with eight reusable rows. The window shows the 396-ID gap. Collection stops on hide. Individual callbacks exceeded the time target. No guide or planner needs the window.
 - The [guide adapter](decisions/020-native-guide.md) projects selected log entries and one current checked action into a native chapter. A player command selects the guide. Quest offers, reward decisions and unsupported actions remain manual. A tick cannot establish credit.
@@ -202,4 +204,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_runtime.py ../scratch generated/phase05` traversed 775 and 825 pages under each TOC. Final pack scans measured 1,518–1,646 KiB of added Lua memory and up to 10.880 ms per callback. `python3 -B tests/verify_client.py ../scratch/WoW-Addons` and `python3 -B tests/verify_choices.py ../scratch/Polestar-0.5.1.zip` passed. `python3 -B tests/verify_spike.py ../scratch/polestar` advanced ordinary guides with the dashboard unopened on both pins.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 56 Lua files. A clean export reproduced the 22-file, 255,218-byte `0.17.0-dev` ZIP. See the [phase report](phases/25.md) for all commands and timing limits.
 
-Phase 26 can begin independently. Keep [live checks](integration.md), scan costs, missing planner inputs and [distribution rights](LICENSING.md) open. Stop after Phase 25.
+[Phase 26](phases/26.md) added addon/PolestarCompletionist/Settings.lua, tests/{settings,localization}.lua, docs/decisions/022-settings.md and docs/phases/26.md. Updated {Actions,Adapters,Character,Choices,City,Dashboard,Dungeons,Guide,Ledger,Materials,Planner,Recovery,Scheduler,Travel}.lua and both TOCs in the addon, docs/runtime-manifest.json, tools/addon.py, tests/{actions,dashboard,dungeons,guide,materials,recovery,travel}.lua, tests/{test_addon,test_contract}.py, README.md and docs/{STATUS,CAPABILITIES,LICENSING,REQUIREMENTS,integration}.md.
+
+- `lua5.1 tests/settings.lua addon/PolestarCompletionist`, `lua5.1 tests/localization.lua addon/PolestarCompletionist` and `lua5.1 tests/dashboard.lua addon/PolestarCompletionist` passed on both manifests. Invalid input preserved valid settings. A settings reset kept completion and bank records.
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_client.py ../scratch/WoW-Addons`, `python3 -B tests/verify_choices.py ../scratch/Polestar-0.5.1.zip` and `python3 -B tests/verify_spike.py ../scratch/polestar` passed. The [report](phases/26.md) lists the six additional pinned replays including `python3 -B tests/verify_runtime.py ../scratch generated/phase05`. Both manifests kept 6,593 IDs. The normal dashboard scan peaked at 61.171 ms in simulation.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 59 Lua files. The clean build matched the 23-file, 268,010-byte `0.18.0-dev` package.
+
+Phase 27 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 26.
