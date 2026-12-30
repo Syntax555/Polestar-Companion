@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 29** • The [offline simulator](decisions/025-offline-simulator.md) compares three policies on equal targets. The [report](phases/29.md) separates travel, visits and waiting.
+
 **Phase 28** • [Local diagnostics](decisions/024-diagnostics.md) expose compatibility, sanitized decisions, counters and recovery guidance. The [report](phases/28.md) includes a reproducible sample.
 
 **Phase 27** • [Future materials](decisions/023-future-materials.md) forecast one selected set of items or quests. [Tests and limits](phases/27.md) cover the pinned readers and a simulated client.
@@ -16,6 +18,13 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AH01 | Early level curve and quest facts | REUSE | [Verify](../tests/verify_simulator.py) three Forge thresholds and the two starting areas against pinned sources. Keep the 787 disagreement visible. |
+| AH02 | Level 1 to first hand-ins | ADAPT | Use Forge's step model with the [existing ledger](decisions/011-ledger.md). Preserve accepted quests through log pressure. |
+| AH03–AH04 | Resources, groups, log and movement | IMPLEMENT | [Model](../tools/simulator.lua) one stack slot, copper, rank, standing, group availability, two log entries and synthetic walking times. |
+| AH05 | Fixed-seed attempts | EXTEND | Separate streams per quest. [Replay](../tests/simulator.lua) drop outcomes across orders, seeds and policies. |
+| AH06 | Equal targets and safe alternatives | EXTEND | Run the [planner](decisions/017-planner.md) and both baselines against the same eligible actions and loss guards. |
+| AH07 | Termination and comparison report | IMPLEMENT | [Compare](simulation.tsv) first credit, travel, visits, returns and waiting. Explain unfinished targets without discarding them. |
+| AH01–AH07 | Generalization to live play | BLOCKED | No observed client events, travel calibration or verified full-world scenarios. No supplemental data needed for this experiment. |
 | AG01 | Build, API, event and storage status | REUSE | Use the existing [client checks](../addon/PolestarCompletionist/Adapters.lua) and mounted state. No character read or login initiated. |
 | AG02 | Data gaps and feature probes | EXTEND | Check reader readiness and function presence separately. Distinguish failed calls and missing records from the [pinned gap](runtime-manifest.json). |
 | AG03–AG04 | Decisions and performance | EXTEND | Count scheduler and UI slices and retain allowlisted review, explanation and refusal categories. [Test](../tests/diagnostics.lua) changing inputs and invalid clocks. |

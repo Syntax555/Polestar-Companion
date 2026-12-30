@@ -146,6 +146,7 @@ def check():
         run("lua5.1", "tests/future.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/travel.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/planner.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/simulator.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/objectives.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/recovery.lua", str(Path(tmp) / NAME))
     return artifact

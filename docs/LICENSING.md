@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 28 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 29 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Offline simulator](decisions/025-offline-simulator.md) | Original tools and tests, 13 reduced numeric quest cases, three verified XP costs, simulated conditions and aggregate results. No Forge implementation, upstream packs or simulator files ship in the addon. Retain all source and data restrictions below. |
 | [Diagnostics](decisions/024-diagnostics.md) | Original code and text. The local report uses a fixed set of fields. No external service, Polestar logs, report code or player records ship in the ZIP. |
 | [Future materials](decisions/023-future-materials.md) | Original logic and messages. Read the installed host on request. Only local verification extracts the release hook, item and quest records. No host files, reverse map or player data enter the ZIP. |
 | [Settings and localization](decisions/022-settings.md) | Original Lua and messages. The project reuses no host profile data or locale assets. Test settings and simulated owner IDs stay out of the addon. |
