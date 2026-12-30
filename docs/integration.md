@@ -9,6 +9,16 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Diagnostics and compatibility
+
+**Pending on the client.** Use disposable test data and a private backup. Repeat in English and German.
+
+- [ ] Compare `/pcdiag` with Polestar absent, present, in Lite Mode and with the quest and language packs fully loaded. Check no pack loads or navigation changes are triggered by the report. Compare the client, guide, navigation and data version codes.
+- [ ] With reviews open, run `/pcdiag disable`. Check the window closes, tooltips stop, private readers report disabled and native observations still work. Run `/pcdiag enable`, reopen a review and verify the host guide still works.
+- [ ] Run `/pcdiag export` twice, copy the selected text and check escape, close, focus, wrapping and local fallback in combat. Inspect the text privately for player names, location, balance, history, raw errors or saved data. Never publish the character file.
+- [ ] Compare counters before and after a dashboard scan and a material review. Measure real frame cost independently. Check that unknown timings remain distinct from zero.
+- [ ] On a disposable profile only, test a broken bank sample and corrupt preferences separately. Back up files with the client closed. Check repair and reset preserve existing valid credit across reload. Verify refusal for another owner and future versions.
+
 ## Future materials and tooltips
 
 **Pending in game.** Repeat on enUS and deDE. Use existing character profiles without changing professions.

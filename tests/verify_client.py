@@ -141,7 +141,14 @@ def check_character(globals_, named, events):
                              ("QUEST_DATA_LOAD_RESULT", "questID:number, success:bool")):
         if fields(events[event]) != signature:
             raise ValueError(f"unverified character payload {event}")
-    print(f"PASS: {len(names)} character events and additional native reads")
+    for method, signature in (("SetMultiLine", "multiline:bool=false"), ("SetText", "text:cstring"),
+                              ("SetAutoFocus", "autoFocus:bool=false"), ("SetFontObject", "font:SimpleFont"),
+                              ("SetFocus", ""), ("ClearFocus", ""), ("HighlightText", "start:number=0, stop:number=-1")):
+        actual = [(fields(f["arguments"]), fields(f["returns"])) for system, f, _ in named[method]
+                  if system == "SimpleEditBoxAPI"]
+        if actual != [(signature, "")]:
+            raise ValueError(f"unverified copy box API {method}")
+    print(f"PASS: {len(names)} character events, additional native reads and seven copy box methods")
 
 
 def render(folder):

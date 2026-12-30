@@ -101,6 +101,7 @@ function settings.Replace(db, value)
     return true
 end
 
+function settings.Status() return state or "ready" end
 function settings.Revision() return revision end
 function settings.Get(key)
     if key == "destination" then return ns.Actions.Request(active.destination) end

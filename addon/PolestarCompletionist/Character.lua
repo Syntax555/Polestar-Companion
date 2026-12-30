@@ -7,6 +7,7 @@ local owner, store, storage, bankCount, bankOpen, savesAt, gossipOpen
 local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
 local untracked = {}
 local active, session = false, {}
+local rejected
 local auctionOpen = false
 local invite, summon = false, false
 local timers, timerCount = {}, 0
@@ -40,12 +41,18 @@ end
 
 -- v1 is a migration fixture for a single timestamp shared by the bank.
 -- Validate the whole bounded input before changing the SavedVariables root.
-local function mount(guid, now)
-    local old = _G.PolestarCompletionistCharDB
+local function sampleValid(item, sample, now)
+    return id(item) and type(sample) == "table" and getmetatable(sample) == nil and integer(sample.count)
+        and integer(sample.at, 1) and sample.at <= now
+end
+
+local function mount(guid, now, replacement)
+    local old = replacement or _G.PolestarCompletionistCharDB
     if old == nil then
         old = { version = 2, owner = guid, bank = {}, turnedIn = {} }
     end
-    if type(old) ~= "table" or old.owner ~= guid then return nil, "owner" end
+    if type(old) ~= "table" or getmetatable(old) ~= nil then return nil, "unsupported" end
+    if old.owner ~= guid then return nil, "owner" end
     if old.version ~= 1 and old.version ~= 2 then return nil, "version" end
     if type(old.bank) ~= "table" then return nil, "invalid" end
     local legacy = old.version == 1
@@ -62,8 +69,7 @@ local function mount(guid, now)
     for item, sample in pairs(old.bank) do
         count = count + 1
         if legacy then sample = { at = old.bankAt, count = sample } end
-        if count > LIMIT or not id(item) or type(sample) ~= "table" or not integer(sample.count)
-            or not integer(sample.at, 1) or sample.at > now then return nil, "invalid" end
+        if count > LIMIT or not sampleValid(item, sample, now) then return nil, "invalid" end
         if legacy then migrated[item] = sample end
     end
     if legacy then
@@ -79,7 +85,7 @@ local function reset()
     invite, summon = false, false
     timers, timerCount = {}, 0
     removed, removedCount, uncertainRemovals = {}, 0, false
-    session = {}
+    session, rejected = {}, nil
     ns.Settings.Load(nil)
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
@@ -98,6 +104,7 @@ local function connect()
         owner = guid
         local ok, db, reason = pcall(mount, guid, now)
         if ok then store, storage = db, reason else storage = "invalid" end
+        if storage == "invalid" then rejected = _G.PolestarCompletionistCharDB end
         ns.Settings.Load(store)
     end
     return now
@@ -324,14 +331,70 @@ function character.Stamp()
     if ok and now and registrations then return serial, now end
 end
 
+-- Diagnostic reads never connect, mount or retrieve character fields.
+function character.Status()
+    local events = not registrations and "unavailable" or next(untracked) and "partial" or "ready"
+    return storage or "unavailable", events
+end
+
+function character.InvalidateReviews()
+    serial = serial + 1
+    ledgerChange = serial
+    ns.Scheduler.Invalidate("settings")
+end
+
+-- Only a player request can replace an invalid, recognized, same-owner root.
+-- Preserve history maps intact. Individual timestamps are validated on read.
+function character.Repair()
+    if not rejected or rejected ~= _G.PolestarCompletionistCharDB then return false end
+    local serialBefore, now = character.Stamp()
+    if not serialBefore or storage ~= "invalid" or store or ns.ClientBuild() ~= "match"
+        or readable(_G.UnitAffectingCombat("player")) ~= false then return false end
+    local old = _G.PolestarCompletionistCharDB
+    if old ~= rejected or type(old) ~= "table" or getmetatable(old) ~= nil or old.owner ~= owner
+        or (old.version ~= 1 and old.version ~= 2) then return false end
+    local legacy = old.version == 1
+    for field in next, old do
+        if field ~= "owner" and field ~= "version" and field ~= "bank" then
+            if legacy then
+                if field ~= "bankAt" then return false end
+            elseif field ~= "turnedIn" and field ~= "completedAt" and field ~= "settings" then return false end
+        end
+    end
+    local copy = { owner = owner, version = 2, bank = {}, turnedIn = {} }
+    for _, key in ipairs({ "turnedIn", "completedAt", "settings" }) do
+        if type(old[key]) == "table" then
+            if getmetatable(old[key]) ~= nil then return false end
+            copy[key] = old[key]
+        end
+    end
+    if type(copy.settings) == "table" and copy.settings.version ~= nil and copy.settings.version ~= 1 then
+        return false
+    end
+    if type(old.bank) == "table" then
+        local n = 0
+        for item, value in next, old.bank do
+            n = n + 1
+            if n > LIMIT then return false end
+            local sample = legacy and { at = old.bankAt, count = value } or value
+            if sampleValid(item, sample, now) then copy.bank[item] = { at = sample.at, count = sample.count } end
+        end
+    end
+    if player() ~= owner or serial ~= serialBefore or _G.PolestarCompletionistCharDB ~= old then return false end
+    store, storage = mount(owner, now, copy)
+    if not store then return false end
+    rejected = nil
+    ns.Settings.Load(store)
+    character.InvalidateReviews()
+    return true
+end
+
 -- Replace only the preference section. Settings changes invalidate the
 -- active snapshot, checked action, pending work and older route decisions.
 function character.SaveSettings(value)
     if not character.Stamp() or not store or store ~= _G.PolestarCompletionistCharDB
         or store.owner ~= owner or store.version ~= 2 or not ns.Settings.Replace(store, value) then return false end
-    serial = serial + 1
-    ledgerChange = serial
-    ns.Scheduler.Invalidate("settings")
+    character.InvalidateReviews()
     return true
 end
 

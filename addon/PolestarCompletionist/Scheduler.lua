@@ -24,6 +24,7 @@ local frame, worker, inspect, armed, running, combat
 local pending, job, published
 local generation, state = 0, "stopped"
 local lastSteps, lastMs, refusal = 0, nil, nil
+local slices, steps, overruns, peak = 0, 0, 0, nil
 
 -- Borrowed read-only result. The old plan remains visible during work as stale.
 function scheduler.Plan()
@@ -36,6 +37,7 @@ end
 function scheduler.Status()
     return {
         state = state, generation = generation, count = pending and pending.count or 0, refusal = refusal,
+        slices = slices, totalSteps = steps, overruns = overruns, peakMs = peak,
         reconcile = pending and pending.reconcile or false, steps = lastSteps, elapsedMs = lastMs,
     }
 end
@@ -130,6 +132,8 @@ local function slice(token)
             return discard("clockUnknown")
         end
         previous, lastMs = now, now - start
+        if not peak or lastMs > peak then peak = lastMs end
+        if lastMs > target then overruns = overruns + 1 end
         if done ~= false then
             published = { plan = checked and { action = checked } or job.draft, token = token }
             job, pending = nil, nil
@@ -149,6 +153,7 @@ local function wake()
         if running or armed ~= tick or token ~= generation then return end
         running = true
         local ok = pcall(slice, token)
+        slices, steps = slices + 1, steps + lastSteps
         running = false
         if not ok and generation == token then discard("unknown") end
     end

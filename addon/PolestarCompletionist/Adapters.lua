@@ -21,8 +21,8 @@ local function client()
             or type(interface) ~= "number" or interface <= 0 or interface % 1 ~= 0 then
         return "unknown"
     end
-    if version == "1.60.1" and build == "70790" and interface == 16001 then return "match" end
-    return "different"
+    local match = version == "1.60.1" and build == "70790" and interface == 16001
+    return match and "match" or "different", build, interface
 end
 
 function ns.ClientBuild()
@@ -71,9 +71,11 @@ function ns.EstimateTravel(map, x, y)
 end
 
 function ns.Inspect()
+    local ok, state, build, interface = pcall(client)
     return {
         locale = ns.Locale(),
-        client = ns.ClientBuild(),
+        client = ok and state or "unknown",
+        build = ok and build or nil, interface = ok and interface or nil,
         guides = read(guides, "unknown"),
         estimates = read(estimates, "unknown"),
     }

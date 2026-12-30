@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 28** • [Local diagnostics](decisions/024-diagnostics.md) expose compatibility, sanitized decisions, counters and recovery guidance. The [report](phases/28.md) includes a reproducible sample.
+
 **Phase 27** • [Future materials](decisions/023-future-materials.md) forecast one selected set of items or quests. [Tests and limits](phases/27.md) cover the pinned readers and a simulated client.
 
 **Phase 26** • [Character settings](decisions/022-settings.md) control advisory spending, deferral, route changes and workload. The [offline gate](phases/26.md) checks both languages, migration and preservation of lifetime goals.
@@ -14,6 +16,13 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AG01 | Build, API, event and storage status | REUSE | Use the existing [client checks](../addon/PolestarCompletionist/Adapters.lua) and mounted state. No character read or login initiated. |
+| AG02 | Data gaps and feature probes | EXTEND | Check reader readiness and function presence separately. Distinguish failed calls and missing records from the [pinned gap](runtime-manifest.json). |
+| AG03–AG04 | Decisions and performance | EXTEND | Count scheduler and UI slices and retain allowlisted review, explanation and refusal categories. [Test](../tests/diagnostics.lua) changing inputs and invalid clocks. |
+| AG05 | Copyable support report | ADAPT | Use native edit box methods and [localized](../tests/localization.lua) instructions. Omit host logs, personal fields and automatic submission. |
+| AG06 | Session isolation | IMPLEMENT | [Replay](../tests/runtime_replay.lua) both private readers off and on. Existing public guide and native character guards stay independent. |
+| AG07 | Explicit storage repair | EXTEND | Salvage supported same-owner records only. Reuse preference reset. Keep unsupported files intact. |
+| AG01–AG07 | Live client and frame measurements | BLOCKED | No target client. [Checklist](integration.md) covers copy, isolation, storage, privacy and timing. |
 | AF01 | Reverse links | REUSE | [QuestDB replay](../tests/future_replay.lua) checks the host's asynchronous index. Pending and absent both return nil. |
 | AF02–AF03 | Scoped shopping list and character gates | EXTEND | Group distinct quest slots by item. Reuse ledger credit and current ranks in [simulations](../tests/future.lua). |
 | AF04 | Reagent consumption | ADAPT | Use Codex event spends in quest mode. Objective counts alone leave consumption unknown. |

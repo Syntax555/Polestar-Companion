@@ -7,7 +7,7 @@ local access = {}
 ns.QuestData = access
 
 local function reader()
-    if not enabled then return "disabled" end
+    if not enabled or ns.PrivateDisabled then return "disabled" end
     local host = _G.Polestar
     if not host or not host.QuestDB then return "missing" end
     local q = host.QuestDB
@@ -38,6 +38,16 @@ end
 function access.Status()
     local ok, state = pcall(reader)
     return ok and state or "unknown"
+end
+
+-- Presence only. Never call a cold index or register a tooltip for a report.
+function access.Features()
+    local _, q = reader()
+    if not q then return end
+    local hooks = _G.Polestar.Hooks
+    return { catalog = type(q.QuestIds) == "function", items = type(q.ItemQuests) == "function"
+        and q.F.OBJ == 12 and q.F.ITEMS == 19 and q.F.START_ITEM == 9,
+        tips = type(hooks) == "table" and type(hooks.ItemLines) == "function" and type(hooks.AddLine) == "function" }
 end
 
 local function valid(id)
@@ -131,9 +141,17 @@ local function lookup(id, gates)
     return row, "ok"
 end
 
+-- Count outcomes only. Do not retain the requested ID, row or exception.
+local misses, failures = 0, 0
+function access.Gaps() return misses, failures end
+
 function access.Lookup(id, gates)
     local ok, row, reason = pcall(lookup, id, gates)
-    if not ok then return nil, "unknown" end
+    if not ok or reason == "unknown" then
+        failures = failures + 1
+        return nil, "unknown"
+    end
+    if reason == "unresolved" then misses = misses + 1 end
     return row, reason
 end
 

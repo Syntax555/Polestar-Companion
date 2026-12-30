@@ -46,21 +46,32 @@ end
 
 -- Quest() may load the pack itself unless IsLoaded() succeeds. Reject name-only
 -- fallbacks and fail the whole query if even one needed record is incompatible.
-local function reader()
+local function source()
+    if not enabled or ns.PrivateDisabled then return "disabled" end
     local host = _G.Polestar
-    assert(enabled and type(host) == "table" and host.version == "0.5.1")
-    assert(type(host.API) == "table" and host.API.version == 1)
-    -- On localized clients even the reader's Names.Cached() can load a pack.
-    -- Ready() is true by default in English and final after a pack decision.
-    local names = host.Names
-    assert(names == nil or type(names) == "table" and type(names.Ready) == "function" and names.Ready() == true)
-    local codex = host.Codex
-    assert(type(codex) == "table" and type(codex.IsLoaded) == "function" and codex.IsLoaded() == true)
-    assert(type(codex.Meta) == "function" and type(codex.Quest) == "function")
+    if not host or not host.Codex then return "missing" end
+    if type(host) ~= "table" or host.version ~= "0.5.1" or type(host.API) ~= "table"
+        or host.API.version ~= 1 then return "incompatible" end
+    -- Names.Cached() can initiate a load. Wait for the language decision.
+    local names, codex = host.Names, host.Codex
+    if names ~= nil then
+        if type(names) ~= "table" or type(names.Ready) ~= "function" then return "incompatible" end
+        if names.Ready() ~= true then return "loading" end
+    end
+    if type(codex) ~= "table" or type(codex.IsLoaded) ~= "function"
+        or type(codex.Meta) ~= "function" or type(codex.Quest) ~= "function" then return "incompatible" end
+    local loaded = codex.IsLoaded()
+    if loaded ~= true then return loaded == false and "unloaded" or "unknown" end
     local meta = codex.Meta()
-    assert(type(meta) == "table" and meta.schema == 1 and meta.build == "1.60.1.70888"
-        and meta.builtAt == "2026-12-21T10:01:28.000Z" and meta.localExtras == false
-        and type(meta.counts) == "table" and meta.counts.quest == 6197)
+    if type(meta) ~= "table" or meta.schema ~= 1 or meta.build ~= "1.60.1.70888"
+        or meta.builtAt ~= "2026-12-21T10:01:28.000Z" or meta.localExtras ~= false
+        or type(meta.counts) ~= "table" or meta.counts.quest ~= 6197 then return "incompatible" end
+    return "ready", codex
+end
+
+local function reader()
+    local _, codex = source()
+    assert(codex)
     return function(id, gates, slot, needed)
         local q = codex.Quest(id)
         assert(type(q) == "table" and q.id == id and type(q.objectives) == "table"
@@ -106,10 +117,17 @@ local function reader()
     end
 end
 
+function ns.CodexStatus()
+    local ok, state, codex = pcall(source)
+    if not ok then return "unknown" end
+    return state, codex and type(codex.Item) == "function"
+end
+
 -- Guard against a language or Codex pack becoming ready partway through
 -- a dashboard scan. A failed readiness probe still permits QuestDB alone.
 function ns.CodexSource()
-    if pcall(reader) then return _G.Polestar.Codex end
+    local ok, _, codex = pcall(source)
+    if ok then return codex end
 end
 
 -- Optional catalog hint for a live item deficit. Never used as spending evidence.

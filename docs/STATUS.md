@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 27
+# Polestar Completionist • Phase 28
 
-**Phase 27 passed the offline future materials gate.** Run `/pcmaterials 2318` or `/pcmaterials quest 768 769` after login. [Requirements](REQUIREMENTS.md) cover 230 obligations, 195 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 28 passed the offline diagnostics and compatibility gate.** Use `/pcdiag` for status and `/pcdiag export` to copy a sanitized report. [Requirements](REQUIREMENTS.md) cover 237 obligations, 202 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Diagnostics](decisions/024-diagnostics.md) report compatibility, missing data, planner reasons and measured work. Use `/pcdiag disable` to isolate the private readers for a session. Reopen reviews after `/pcdiag enable`.
+- [Failure tests and sample report](phases/28.md) cover privacy and corrupt storage. Back up SavedVariables with the client closed. Use `/pcsettings reset` for preferences. Explicit `/pcdiag repair` can discard damaged sections of a recognized character store.
 - [Future materials](decisions/023-future-materials.md) group selected requirements by item before subtracting carried and usable bank stock. Conditional needs stay separate. Use quest mode to include explicit reagent spends. No automatic inventory actions.
 - The [Phase 27 replay](phases/27.md) checked 6,556 links over 4,157 item IDs. Enable `/pcmaterials tips on` for the latest review. A 49-link command yielded between slices, with a peak of 11.125 ms in simulation.
 - [Character settings](decisions/022-settings.md) constrain advisory work. Auction House methods start off. Deferral keeps lifetime goals and loss guards. The existing version 2 store holds a separate versioned section. Reset preserves credit and bank records.
@@ -218,4 +220,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_runtime.py ../scratch generated/phase05` checked both pinned reader paths and tooltip dispatch. `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` checked 17,632 uses. Client, choice and guide replays passed. The [report](phases/27.md) lists commands and limitations.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 62 Lua files. The clean build matched the 24-file, 288,432-byte `0.19.0-dev` ZIP.
 
-Phase 28 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 27.
+[Phase 28](phases/28.md) added addon/PolestarCompletionist/Diagnostics.lua, tests/diagnostics.lua, docs/decisions/024-diagnostics.md and docs/phases/28.md. Updated {Adapters,Character,Choices,Dashboard,Future,Planner,QuestData,Scheduler,Settings}.lua and both TOCs in the addon, docs/runtime-manifest.json, tools/addon.py, tests/{localization,runtime_replay}.lua, tests/{test_addon,test_contract,verify_client}.py, README.md and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS,integration}.md.
+
+- `lua5.1 tests/diagnostics.lua addon/PolestarCompletionist --sample` checked fault handling, local copy fallback, planner reasons, counters, reader isolation and bounded repair on both manifests. `lua5.1 tests/localization.lua addon/PolestarCompletionist` passed 364 bilingual pairs.
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_client.py ../scratch/WoW-Addons` verified 64 character events and seven copy box methods. `python3 -B tests/verify_runtime.py ../scratch generated/phase05` checked both UI counters, disabled and restored both loaded readers and kept all 6,593 IDs. Choice, guide and planner replays passed. The [report](phases/28.md) lists all commands. Dashboard and material callbacks peaked at 69.109 and 65.984 ms in simulation.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 64 Lua files. The clean build matched the 25-file, 308,937-byte `0.20.0-dev` ZIP.
+
+Phase 29 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 28.

@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 27** adds [future material checks](docs/phases/27.md) with an aggregated shopping list and optional tooltips.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 28** adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
+
+Use [future material checks](docs/phases/27.md) with an aggregated shopping list and optional tooltips.
 
 The companion has [per-character settings](docs/decisions/022-settings.md). Use `/pcsettings` to see your preferences and command syntax in English or German.
 
@@ -21,6 +23,16 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Troubleshoot an issue
+
+1. Reproduce the problem and run `/pcdiag`. Check the client build, API versions, data packs, event registration and storage. A question mark means the check lacks evidence. `lastReview=notRun` and `scheduler=stopped` are normal without a planner worker.
+2. Run `/pcdiag export` to select a short report for copying. If the window is unavailable, the same report appears in local chat. Add what you did, what you expected and what happened. **Keep SavedVariables, names and screenshots with private details out of bug reports.** Nothing is sent automatically.
+3. To isolate a compatibility problem, use `/pcdiag disable` and retry a native check such as `/pcstatus character`. This stops the scheduler, closes the dashboard and turns off private QuestDB and Codex reads and material tooltips for this session. Public guide controls stay available subject to their own checks. Use `/pcdiag enable` or reload to restore the readers. Reopen reviews and re-enable tips manually.
+
+**Before repair, back up the character’s SavedVariables with the client closed.** For `settings=corrupt` use `/pcsettings reset`. For `storage=invalid` try `/pcdiag repair` outside combat. It can discard broken bank samples or replace a malformed history section. It preserves valid history tables. Check the result with `/pcdiag`. For another owner, an unknown format or a failed repair, restore a compatible private backup. See the [recovery limits](docs/decisions/024-diagnostics.md).
+
+**Deutsch** · `/pcdiag` prüft Versionen, Daten und Speicher. Mit `/pcdiag export` kannst du den Bericht kopieren. Teile nur den Bericht und die Schritte zum Nachstellen. `/pcdiag disable` schaltet die privaten Datenzugriffe aus, `/pcdiag enable` wieder ein. Sichere vor einer Reparatur die SavedVariables bei geschlossenem Spiel. Bei defekten Einstellungen hilft `/pcsettings reset`. Bei `storage=invalid` kann `/pcdiag repair` beschädigte Bereiche verwerfen.
 
 ### Check future materials
 
@@ -207,7 +219,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.19.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.20.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 
