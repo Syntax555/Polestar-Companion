@@ -107,6 +107,8 @@ def check_scheduler(globals_, named, events):
 def check_character(globals_, named, events):
     """Audit the shipped listener and reads beyond the Phase 02 matrix."""
     for path, inputs, outputs in (
+            ("C_Timer.After", "seconds:number, callback:TimerCallback", ""),
+            ("C_Container.GetContainerNumFreeSlots", "bagIndex:BagIndex", "numFreeSlots:number, bagFamily:number?"),
             ("GetMoney", "", "result:number"),
             ("C_GossipInfo.GetAvailableQuests", "", "info:GossipQuestUIInfo[]"),
             ("C_QuestLog.IsQuestDisabledForSession", "questID:number", "isDisabled:bool"),

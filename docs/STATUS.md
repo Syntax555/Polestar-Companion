@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 26
+# Polestar Completionist • Phase 27
 
-**Phase 26 passed the offline settings and localization gate.** Use `/pcsettings` after login. [Requirements](REQUIREMENTS.md) cover 223 obligations, 188 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 27 passed the offline future materials gate.** Run `/pcmaterials 2318` or `/pcmaterials quest 768 769` after login. [Requirements](REQUIREMENTS.md) cover 230 obligations, 195 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- [Future materials](decisions/023-future-materials.md) group selected requirements by item before subtracting carried and usable bank stock. Conditional needs stay separate. Use quest mode to include explicit reagent spends. No automatic inventory actions.
+- The [Phase 27 replay](phases/27.md) checked 6,556 links over 4,157 item IDs. Enable `/pcmaterials tips on` for the latest review. A 49-link command yielded between slices, with a peak of 11.125 ms in simulation.
 - [Character settings](decisions/022-settings.md) constrain advisory work. Auction House methods start off. Deferral keeps lifetime goals and loss guards. The existing version 2 store holds a separate versioned section. Reset preserves credit and bank records.
 - The [Phase 26 tests](phases/26.md) checked 299 English and German text pairs, invalid edits, owner changes, migration and workload presets. Use `/pcguide destination` to open a saved point explicitly. Rebuild stale planner indexes after a settings change.
 - The [dashboard](decisions/021-dashboard.md) distinguishes current gates, lifetime credit and one-time goals. Choose a map or enter a quest ID. Review item deficits and conditions for returning. Upcoming visits, material plans and decision rankings depend on fresh reports.
@@ -210,4 +212,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_client.py ../scratch/WoW-Addons`, `python3 -B tests/verify_choices.py ../scratch/Polestar-0.5.1.zip` and `python3 -B tests/verify_spike.py ../scratch/polestar` passed. The [report](phases/26.md) lists the six additional pinned replays including `python3 -B tests/verify_runtime.py ../scratch generated/phase05`. Both manifests kept 6,593 IDs. The normal dashboard scan peaked at 61.171 ms in simulation.
 - `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 59 Lua files. The clean build matched the 23-file, 268,010-byte `0.18.0-dev` package.
 
-Phase 27 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 26.
+[Phase 27](phases/27.md) added addon/PolestarCompletionist/Future.lua, tests/{future,future_replay}.lua, docs/decisions/023-future-materials.md and docs/phases/27.md. Updated {Choices,QuestData,Observations}.lua and both TOCs in the addon, docs/runtime-manifest.json, tools/addon.py, tests/{localization,runtime_replay}.lua, tests/{test_addon,test_contract,verify_client,verify_runtime}.py, README.md and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS,integration}.md.
+
+- `lua5.1 tests/future.lua addon/PolestarCompletionist` passed shared materials, credit, stale bank and profession change tests. `lua5.1 tests/localization.lua addon/PolestarCompletionist` checked 343 bilingual pairs.
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_runtime.py ../scratch generated/phase05` checked both pinned reader paths and tooltip dispatch. `python3 -B tests/verify_acquisition.py ../scratch generated/phase05` checked 17,632 uses. Client, choice and guide replays passed. The [report](phases/27.md) lists commands and limitations.
+- `python3 -B tools/addon.py check` passed 129 Python tests, packaged simulations, syntax and lint on 62 Lua files. The clean build matched the 24-file, 288,432-byte `0.19.0-dev` ZIP.
+
+Phase 28 can begin independently. Keep [live checks](integration.md), frame costs, the live planner provider and [distribution rights](LICENSING.md) open. Stop after Phase 27.

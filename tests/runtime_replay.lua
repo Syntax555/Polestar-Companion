@@ -139,6 +139,7 @@ local function hostReplay()
         dofile("tests/ledger_replay.lua")(ns, folder)
         dofile("tests/dashboard_replay.lua")(ns, env, folder)
         assert(loads == 1 and fired == 1)
+        dofile("tests/future_replay.lua")(ns, env, folder, run)
     end
     if toc:find("Camelot") then return ledger() end
 

@@ -301,6 +301,19 @@ register("bag", "bags", true, function(r, bag, slot)
     requireFields(r, "itemID", "count", "locked", "bound")
 end)
 
+-- General-purpose space only. Specialty bags and partial stacks need
+-- item-specific fit checks before any actual acquisition.
+register("space", "bags", false, function(r)
+    local free = 0
+    for bag = 0, 4 do
+        local result = tuple(_G.C_Container.GetContainerNumFreeSlots, bag)
+        local slots, family = integer(result[1]), integer(result[2])
+        if not slots or (slots > 0 and not family) then return unknown(r) end
+        if family == 0 then free = free + slots end
+    end
+    r.free = free
+end)
+
 register("bank", "bank", true, function(r, item)
     local bank, types = _G.C_Bank or {}, (_G.Enum or {}).BankType or {}
     local kind = integer(types.Character)

@@ -9,6 +9,15 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Future materials and tooltips
+
+**Pending in game.** Repeat on enUS and deDE. Use existing character profiles without changing professions.
+
+- [ ] Check the disabled and partially loaded states, then try `/pcmaterials 2318 2320` twice around the host's first index build. Time the first request and item 15407 separately.
+- [ ] With Codex loaded, compare `/pcmaterials quest 768 769` for characters with different ranks and credit. Compare quest 96018 against current event progress where available.
+- [ ] Compare bag and bank counts before, during and after a bank visit. Include specialty bags, locked items and a nearly full backpack. Verify that a stale count never offsets the shortage.
+- [ ] Enable `/pcmaterials tips on`, hover a reviewed item in bags and in chat, change stock, reopen the tooltip and retry. Check no duplicate lines, guide changes or item operations. Disable with `/pcmaterials tips off` and verify reload defaults to off.
+
 ## Settings and localization
 
 **Pending in game.** Use two test characters and a private backup. Keep SavedVariables and owner identifiers off public reports.

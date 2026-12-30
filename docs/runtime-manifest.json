@@ -75,8 +75,8 @@
     "version": "0.5.1"
   },
   "readers": {
-    "Choices.lua": "89660759962d0a24754cbad76575d11a071f7791d404da97501cf57efd57d941",
-    "QuestData.lua": "a2a4823280be4f6c1ed973c94cec707f66f70ce157095eab56d5466c54d66cb6"
+    "Choices.lua": "0634f5eec0b925cb00ef455880b37daa45628580b6c439cc8cef3d9da49ee739",
+    "QuestData.lua": "70639d8b9032d7105bc3f9d12bc10075818865226016c216963c8f158b671548"
   },
   "schema": 1,
   "tags": {

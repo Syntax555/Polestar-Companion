@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 26** adds [per-character settings](docs/decisions/022-settings.md). Use `/pcsettings` to see your preferences and command syntax in English or German.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 27** adds [future material checks](docs/phases/27.md) with an aggregated shopping list and optional tooltips.
+
+The companion has [per-character settings](docs/decisions/022-settings.md). Use `/pcsettings` to see your preferences and command syntax in English or German.
 
 The [completion dashboard](docs/decisions/021-dashboard.md) shows world and map totals. Run `/pcdash` to check your progress, inspect blocked quests or review item needs.
 
@@ -19,6 +21,22 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Check future materials
+
+After login, use up to eight space-separated IDs per review. Commands work in English and German.
+
+| Command | What it checks |
+|---|---|
+| `/pcmaterials 2318 2320` | Find quests that reference either item in the loaded Polestar 0.5.1 QuestDB. Retry after the first lookup while Polestar builds its index. |
+| `/pcmaterials quest 768 769` | Build one shopping list from selected Codex objectives. Shared stock counts once. Use quest mode for explicit reagents such as those in quest 96018. |
+| `/pcmaterials tips on` | Add the last review to tooltips for those items this session. Requires the loaded QuestDB and compatible Polestar hooks. Use `tips off` to remove it. |
+
+**Read the forecast before buying.** The total assumes separate provision for each potential objective. The explicit spend is part of that total. Conditional needs stay separate. Check the quest lines for credit, exclusions, tools and handouts. A bag gap can remain even when bank stock covers it. A question mark means the evidence is insufficient. Old bank counts never reduce a shortage.
+
+Check any suggested seller, recipe or drop yourself. Full bags can favor storing extras, especially when another source exists. No sale, deletion, purchase or transfer is automatic. Rerun your command after changes or when the 30-second tooltip snapshot expires.
+
+**Deutsch** · `/pcmaterials 2318` zeigt Quests zu einem Gegenstand. Mit `/pcmaterials quest 768 769` erhältst du eine gemeinsame Einkaufsliste. Der ausgewiesene Verbrauch ist im Bedarf enthalten. Bedingter Bedarf steht separat. Frühere Bankbestände werden nicht angerechnet. `/pcmaterials tips on` zeigt die letzte Prüfung im Tooltip, `tips off` schaltet sie aus.
 
 ### Set preferences for this character
 
@@ -189,7 +207,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.18.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.19.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

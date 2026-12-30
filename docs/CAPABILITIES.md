@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 27** • [Future materials](decisions/023-future-materials.md) forecast one selected set of items or quests. [Tests and limits](phases/27.md) cover the pinned readers and a simulated client.
+
 **Phase 26** • [Character settings](decisions/022-settings.md) control advisory spending, deferral, route changes and workload. The [offline gate](phases/26.md) checks both languages, migration and preservation of lifetime goals.
 
 **Phase 25** • The [completion dashboard](decisions/021-dashboard.md) shows world and map snapshots without touching the guide. The [UI replay](phases/25.md) checked paging, memory and guide independence with simulated client calls.
@@ -12,6 +14,13 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AF01 | Reverse links | REUSE | [QuestDB replay](../tests/future_replay.lua) checks the host's asynchronous index. Pending and absent both return nil. |
+| AF02–AF03 | Scoped shopping list and character gates | EXTEND | Group distinct quest slots by item. Reuse ledger credit and current ranks in [simulations](../tests/future.lua). |
+| AF04 | Reagent consumption | ADAPT | Use Codex event spends in quest mode. Objective counts alone leave consumption unknown. |
+| AF05 | Bag and bank ownership | REUSE | The character adapter separates carried items, accessible bank stock and historical observations. |
+| AF06 | Storage advice and alternative sources | IMPLEMENT | [Native free slots](../tests/verify_client.py) and Codex leads inform advisory text only. Live stock and actual fit remain unknown. |
+| AF07 | Optional tooltip lines | ADAPT | Use the pinned host dispatcher for a recent review. No cold catalog query on hover. |
+| AF01–AF07 | Live validation | BLOCKED | No installed client. Follow the [checklist](integration.md) before relying on behavior or timings. |
 | AE01 | Locale and numeric identity | REUSE | Centralize client language selection in Adapters.lua. [Compare packaged keys](../tests/localization.lua) and format fields. |
 | AE02–AE03 | Character preferences, validation and reset | EXTEND | [Settings tests](../tests/settings.lua) cover the owner boundary, nested version, bank migration and unknown versions. |
 | AE04–AE05 | Spending, opt-in and deferral | ADAPT | Check joint budgets, city errands, special mechanics, dungeon decisions and [global holds](decisions/022-settings.md). Retain loss guards. |

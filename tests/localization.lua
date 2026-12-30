@@ -41,7 +41,7 @@ end
 for _, suffix in ipairs({ "", "_Camelot" }) do
     local _, _, e, _, ns = fixture(suffix)
     local count = 0
-    for _, name in ipairs({ "", "SPIKE", "CHOICE", "LEDGER", "GUIDE", "SETTINGS" }) do
+    for _, name in ipairs({ "", "SPIKE", "CHOICE", "LEDGER", "GUIDE", "SETTINGS", "MATERIALS" }) do
         local cmd = e.SlashCmdList["POLESTARCOMPLETIONIST" .. name]
         local t = assert(upvalue(cmd, "messages"), name)
         count = count + compare(t.enUS, t.deDE, name)

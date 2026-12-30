@@ -198,3 +198,66 @@ end
 
 _G.SLASH_POLESTARCOMPLETIONISTCHOICE1 = "/pcchoice"
 _G.SlashCmdList.POLESTARCOMPLETIONISTCHOICE = command
+
+-- Copy only numeric evidence from the reviewed reader. QuestDB's reverse
+-- index does not include reagents spent by event objectives.
+local function length(rows, limit)
+    local n = 0
+    for i in next, rows do
+        assert(valid(i) and i <= limit)
+        n = n + 1
+    end
+    for i = 1, n do assert(type(rows[i]) == "table") end
+    return n
+end
+
+function ns.CodexNeeds(quest)
+    local ok, rows = pcall(function()
+        assert(valid(quest))
+        local q = ns.CodexSource().Quest(quest)
+        assert(q.id == quest and q.start and q["end"])
+        local result = {}
+        for slot = 1, length(q.objectives, 64) do
+            local o = q.objectives[slot]
+            local function add(role, item, count)
+                assert(valid(item) and (count == nil or valid(count)))
+                result[#result + 1] = { quest = quest, slot = slot, item = item, role = role, count = count }
+            end
+            if o.type == "item" then add("objective", o.id, o.count) end
+            if o.reagent then add("spent", o.reagent.item, o.reagent.count) end
+            if o.useItem then add("tool", o.useItem) end
+            if o.summonItem then add("tool", o.summonItem) end
+        end
+        return result
+    end)
+    if ok then return rows end
+end
+
+local sourceKey = { vendor = "npc", drop = "npc", object = "object", quest = "quest", craft = "spell",
+    rep = "npc", pvp = "npc", gift = "npc", container = "item" }
+
+function ns.CodexSources(item)
+    local ok, rows, partial = pcall(function()
+        assert(valid(item))
+        local r = ns.CodexSource().Item(item)
+        assert(r.id == item and not r.status)
+        local result, seen = {}, {}
+        -- One example per method, including independent non-profession options.
+        assert(type(r.sources) == "table")
+        local n = #r.sources
+        for i = 1, math.min(n, 96) do
+            local s = r.sources[i]
+            local key = sourceKey[s.type]
+            if key and valid(s[key]) and not seen[s.type] then
+                seen[s.type] = true
+                local row = { kind = s.type, id = s[key], limited = s.limited == true }
+                if s.type == "craft" and valid(s.skillLine) and valid(s.skill) then
+                    row.skill, row.rank = s.skillLine, s.skill
+                end
+                result[#result + 1] = row
+            end
+        end
+        return result, n > 96
+    end)
+    if ok then return rows, partial end
+end
