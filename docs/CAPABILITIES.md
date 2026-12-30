@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 25** • The [completion dashboard](decisions/021-dashboard.md) shows world and map snapshots without touching the guide. The [UI replay](phases/25.md) checked paging, memory and guide independence with simulated client calls.
+
 **Phase 24** • [Native guides](decisions/020-native-guide.md) display chosen active quests, player waypoints and checked actions in Polestar. The [offline replay](phases/24.md) checks two engine revisions, including their progress retention and navigation behavior.
 
 [Recovery](decisions/019-recovery.md) rechecks quest advice after interruptions and holds timed starts until the route through delivery is ready. [Scenarios](phases/23.md) cover ten quests and manual guidance in both locales.
@@ -8,10 +10,14 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AD01–AD03 | Loaded quest IDs, current and lifetime counts, reasons | EXTEND | [QuestDB guard](decisions/021-dashboard.md) borrows sorted IDs, reuses ledger policy and includes the unassigned map. No complete public enumeration. |
+| AD04–AD05 | Visit readiness, return gates, shopping and decisions | ADAPT | [Packaged tests](../tests/dashboard.lua) check review inputs, log needs and stale reports. Live recommendations remain blocked. |
+| AD06 | Lazy native controls and bounded work | IMPLEMENT | [Replay](../tests/dashboard_replay.lua) checks eight reusable rows, lookup by ID and full traversal under both manifests. Timing overruns remain open. |
+| AD07 | Independent guide operation | REUSE | [Pinned engines](../tests/replay_spike.lua) advance an ordinary guide without a dashboard. Client rendering remains unverified. |
 | D01–D09, W01–W07 | Project workflow | REUSE | Contract and reporting forms established in [Phase 00](phases/00.md). |
 | R01, S01, I03 | Compatibility | ADAPT | [Two Polestar pins](research/release.md) share a version but disagree on snapshot and pack support. Check each callable. |
 | R02, P03–P09 | Free Mode | ADAPT | [Log-driven planner](research/quest-data.md) offers grouping and replan patterns. Its hint filters omit grey and unseen quests. Keep the existing tab intact. |
-| R02, P04–P09, I01 | Runtime catalog enumeration or unrestricted private access | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. H06 covers one isolated read-only exception. |
+| R02, P04–P09, I01 | Complete public catalog enumeration or unrestricted private access | BLOCKED | [6,197 shared IDs](research/release.md) and 31 prerequisite discrepancies. No complete public enumeration verified. H06 covers one isolated read-only exception. |
 | R02, I08 | Forge | ADAPT | [Build and validation stages](research/quest-data.md) demonstrate provenance and gate checks. No compiler requirement for dynamic guides. |
 | R03, I03 | RegisterPack | REUSE | [Separate pack contract](research/polestar-api.md) only if a compiled pack is needed. Skip for dynamic Lookup. |
 | R03, P11, I01 | RegisterGuide and Lookup | EXTEND | [Register a new planner kind](research/polestar-api.md) and submit a fresh guide. No core modification. |

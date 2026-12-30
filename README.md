@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 24** adds [native Polestar guides](docs/decisions/020-native-guide.md). Track quests from your log, set a guide waypoint and return to your previous guide. Select each change yourself with `/pcguide`.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. **Phase 25** adds a [completion dashboard](docs/decisions/021-dashboard.md). Run `/pcdash` to check your progress, inspect blocked quests or review item needs.
+
+The companion supports [native Polestar guides](docs/decisions/020-native-guide.md). Track quests from your log, set a guide waypoint and return to your previous guide. Select each change yourself with `/pcguide`.
 
 The [recovery checks](docs/decisions/019-recovery.md) cover interrupted plans, timed starts and special quest mechanics. Use `/pcstatus recovery 654` to see what to check manually. A timed pickup needs enough time for the work, travel, hand-in and a safety margin. Every quest action stays with the player.
 
@@ -15,6 +17,16 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
 
 **Deutsch** · Prüfe vor der Annahme mit `/pcchoice 555`, welche Quests diese Quest sperren könnten. Mit `/pcchoice 287 282` prüfst du beide Richtungen für genau dieses Paar. Die Abfrage zeigt nur bekannte Hinweise aus dem geladenen Polestar-Codex. Sie prüft weder deinen Fortschritt noch alle Risiken und verhindert keine Spielaktion.
+
+### Explore completion
+
+Run `/pcdash` after login with the supported Polestar 0.5.1 QuestDB loaded. Keep the window open during the scan. Select a map to narrow **Quests** and **Blocked**, or choose **All maps**. Use the wheel or page buttons. Select a quest or enter its ID and press Enter to see the reasons for its current and lifetime status.
+
+**Returns** lists conditions worth checking again. **Shopping** shows remaining item counts by log objective. Verify any Codex item hint in the game. Visits, material plans and recommendations need current planner reports. This build has no live planning worker. Use **Refresh** after changes. Close the window or repeat `/pcdash` to stop the scan. Normal Polestar guides work independently.
+
+**Deutsch** · Öffne die Übersicht mit `/pcdash`. Wähle eine Karte oder gib eine Quest-ID ein und drücke die Eingabetaste. **Warum?** erklärt die Einstufung. **Einkauf** zeigt den Restbedarf pro Questziel. Prüfe Gegenstände im Spiel. Nutze **Aktualisieren** nach Änderungen.
+
+See the [Phase 25 results](docs/phases/25.md) and [in-game checklist](docs/integration.md#completion-dashboard).
 
 ### Check a quest
 
@@ -155,7 +167,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.16.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.17.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

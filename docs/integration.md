@@ -9,6 +9,16 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Completion dashboard
+
+**Pending on the installed client.** Repeat with both languages. Record only build, locale, timings, numeric IDs and redacted errors.
+
+- [ ] Before using `/pcdash`, select an ordinary guide, advance a manual step, switch tabs and return. Verify saved progress, normal navigation and Free Mode.
+- [ ] Check the unavailable message with QuestDB off. Let Polestar load its supported pack. Open and close during the scan. Check that work stops and the guide, pins and target stay unchanged.
+- [ ] Refresh outside combat. Check the 6,197-ID scope, 396 unresolved notice, unassigned map, current and lifetime counts and unknown denominator. Compare individual rows with `/pcledger`. Test numeric search, wheel, buttons, dragging, long German labels and UI scaling.
+- [ ] Check active item deficits against the log. Confirm that missing visits or material plans show unavailable evidence. Check fresh and expired recommendations when a live provider exists.
+- [ ] Move during collection, then change quest state. Check refresh behavior, combat cancellation, frame spikes, memory after closing and guide progress after reload.
+
 ## Native guide playback
 
 **Pending on the installed client.** Use a test character and unmodified Polestar. Repeat on enUS and deDE. Record only redacted build numbers, guide and quest IDs, commands, observed outcomes and errors. The [offline report](phases/24.md) uses simulated game calls.

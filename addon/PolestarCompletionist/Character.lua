@@ -101,7 +101,11 @@ local function connect()
     return now
 end
 
+-- Map movement and unrelated events must not discard a visible ledger sweep.
+local ledgerChange = 0
+local ledgerDomains = { quest = true, identity = true, skills = true, recipes = true, reputation = true, offer = true }
 local function invalidate(domain, key)
+    if ledgerDomains[domain] then ledgerChange = serial end
     if key then
         local bucket = keyed[domain] or { count = 0 }
         if not bucket[key] then bucket.count = bucket.count + 1 end
@@ -316,6 +320,10 @@ end
 function character.Stamp()
     local ok, now = pcall(connect)
     if ok and now and registrations then return serial, now end
+end
+
+function character.LedgerStamp()
+    if character.Stamp() then return math.max(epoch, ledgerChange) end
 end
 
 -- Only the generation of an open, tracked auction window. Never start a
