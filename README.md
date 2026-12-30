@@ -1,6 +1,6 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 29](docs/phases/29.md) adds an [offline simulator](#compare-routes-offline) for two level 1 starts.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 30](docs/phases/30.md) follows 11 simulated Human characters from level 1 through five Alliance maps and two dungeon journals.
 
 Phase 28 adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
 
@@ -188,6 +188,18 @@ lua5.1 tools/simulate.lua --sweep > comparison.tsv
 The default [results](docs/simulation.tsv) cover seeds 29, 742 and 2026. Choose an integer seed from 1 to 2147483646. The sweep uses seeds 1–100. The trace shows each pickup, attempt, wait and hand-in. Removing group availability shows why a run stopped and which IDs remain.
 
 Compare coverage first. Then compare walking seconds, site visits, returns, waiting and elapsed time. The [model](docs/decisions/025-offline-simulator.md) uses 13 verified early quests and synthetic sites, resource gates, group timing and drop rates. The [report](docs/phases/29.md) explains the results and limits. Nothing changes in the installed addon.
+
+## Replay the Alliance region
+
+With the [local release and inventory](docs/research/inventory.md) and Lua 5.1, run the following from the repository root. Choose a fresh output directory for the three TSV files.
+
+```sh
+export GIT_NO_LAZY_FETCH=1
+python3 -B -m tools.alliance ../scratch generated/phase05 --out ../scratch/phase30-run
+python3 -B tests/verify_alliance.py ../scratch generated/phase05 ../scratch/phase30-run
+```
+
+Open `summary.tsv` for visits and travel, filter `events.tsv` by profile and quest, then check `coverage.tsv` for its prerequisites and outcome. For one character, add `--profile solo` to the first Python command. The verifier expects all 11 profiles. The [regional report](docs/phases/30.md) explains the 607-ID denominator, supplemental XP and limits on travel estimates. Only [aggregate results](docs/alliance.tsv) are checked in.
 
 ## Replay global planning
 
