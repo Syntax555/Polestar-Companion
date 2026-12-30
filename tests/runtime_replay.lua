@@ -140,6 +140,19 @@ local function hostReplay()
         dofile("tests/dashboard_replay.lua")(ns, env, folder)
         assert(loads == 1 and fired == 1)
         dofile("tests/future_replay.lua")(ns, env, folder, run)
+        local lines = {}
+        env.print = function(line) lines[#lines + 1] = line end
+        local command = env.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+        command("")
+        local report = table.concat(lines, "\n")
+        assert(report:find("QuestDB=ready Codex=ready", 1, true), report)
+        assert(report:find("catalog=yes itemIndex=yes tips=yes sources=yes", 1, true))
+        assert(report:match("dashboard slices=[1-9]") and report:match("materials slices=[1-9]"))
+        command("disable")
+        assert(access.Status() == "disabled" and ns.CodexStatus() == "disabled")
+        command("enable")
+        assert(access.Status() == "ready" and ns.CodexStatus() == "ready" and loads == 1)
+        print("PASS diagnostics with loaded release, both UI counters and session reader isolation")
     end
     if toc:find("Camelot") then return ledger() end
 

@@ -261,6 +261,12 @@ local function tooltip(item)
     return "PC • " .. summary(t, last.items[item])
 end
 
+function future.Stop()
+    local stop = remove
+    active, last, remove = nil, nil, nil
+    if stop then pcall(stop) end
+end
+
 local function command(input, t)
     assert(type(input) == "string" and #input <= 128)
     input = input:match("^%s*(.-)%s*$")
@@ -276,6 +282,7 @@ local function command(input, t)
         remove = remove or assert(ns.QuestData.ItemLines(tooltip))
         return print(t.enabled)
     end
+    assert(not ns.PrivateDisabled)
     local quests, ids = input:match("^quest%s+(.+)$"), {}
     for token in (quests or input):gmatch("%S+") do
         ids[#ids + 1] = assert(token:match("^%d+$") and tonumber(token))
@@ -302,7 +309,7 @@ local function command(input, t)
     end
     local function advance()
         if active ~= draft then return end
-        if not pcall(slice) then
+        if not ns.Diagnostics.Measure("materials", slice) then
             active = nil
             print(t.failed)
         elseif active == draft then

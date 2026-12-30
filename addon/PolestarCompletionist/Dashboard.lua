@@ -382,7 +382,7 @@ local function refresh(w)
     w.job = job
     w.note:SetText(w.t.scan:format(0, 0))
     w.frame:SetScript("OnUpdate", function()
-        if not pcall(scan, w, job) and (w.job == job or w.data == job) then clear(w, w.t.missing) end
+        if not ns.Diagnostics.Measure("dashboard", scan, w, job) and (w.job == job or w.data == job) then clear(w, w.t.missing) end
     end)
 end
 
@@ -475,6 +475,10 @@ local function create()
     button("<", 530, 469, 55, function() turn(-1) end)
     button(">", 590, 469, 55, function() turn(1) end)
     return w
+end
+
+function ns.CloseDashboard()
+    if window then window.frame:Hide() end
 end
 
 _G.SLASH_POLESTARCOMPLETIONISTDASH1 = "/pcdash"

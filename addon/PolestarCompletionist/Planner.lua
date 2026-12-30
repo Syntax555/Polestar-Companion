@@ -279,7 +279,11 @@ function planner.New(expected, rules, observe)
         if not id(q) or (not rows[q] and book.totals.total >= expected) then return nil, "scope" end
         version, issued = version + 1, nil
         local ok, entry = pcall(update, q, fact)
-        if not ok then broken = true return nil, "provider" end
+        if not ok then
+            broken = true
+            ns.Diagnostics.Decision("refused", "provider")
+            return nil, "provider"
+        end
         return entry
     end
 
@@ -305,13 +309,15 @@ function planner.New(expected, rules, observe)
         if not r or broken or ns.Settings.Revision() ~= settingsRevision then return nil end
         local risk = risks[q] and risks[q][1].value
         local keep = windows[q] and windows[q][1].value
-        return { quest = q, current = entry.current, lifetime = entry.lifetime, gate = entry.reason,
+        local explanation = { quest = q, current = entry.current, lifetime = entry.lifetime, gate = entry.reason,
             reason = dirty[q] and "stale" or risk and "loss"
                 or keep and not r.pickupOnly and "keepActive" or r.reason or "candidate",
             risk = risk, keep = keep, prerequisite = r.parent, region = r.region, zone = r.zone, area = r.area }
+        ns.Diagnostics.Explained(explanation.reason)
+        return explanation
     end
 
-    function plan.Review(_, price)
+    local function review(price)
         if price ~= nil and type(price) ~= "function" then return nil, "scope" end
         local start = version
         if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
@@ -348,6 +354,13 @@ function planner.New(expected, rules, observe)
         return { state = selected and "feasible" or "held", mode = "advisory", version = version, owner = owner,
             total = expected, available = #fair, held = expected - #fair, limited = #fair > #choices,
             selected = selected, candidates = choices }
+    end
+
+    function plan.Review(_, price)
+        local result, reason = review(price)
+        ns.Diagnostics.Decision(result and result.state or "refused",
+            reason or (result.selected and result.selected.reason) or "noCandidate")
+        return result, reason
     end
 
     -- Only an acknowledged recommendation advances fairness. It changes no

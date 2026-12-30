@@ -1,0 +1,33 @@
+# Decision 024 • Local diagnostics and recovery
+
+**Accepted for Phase 28, AG01–AG07.** A player needs enough information to reproduce an integration failure without sending a character file. Generate a short report on request. Store only counters and the latest reason categories in memory. Keep the report independent of the dashboard, external services and automatic data loading.
+
+## Evidence and reuse
+
+Paths below refer to [Polestar 0.5.1](https://github.com/Polestar-Guides/polestar/tree/79cbcf04f8bce5496ad9e2faecb8aca1255f2cab). The [runtime manifest](../runtime-manifest.json) pins release and reader digests. The [licensing review](../LICENSING.md) covers GPL code, pack notices and development-only client references. No host code, reports or external records enter the ZIP.
+
+| Capability | Decision and boundary |
+|---|---|
+| Host report | ADAPT the copy interaction. `docs/API.md` 1–20 describes the public v1 boundary. `addon/Polestar/Core/Init.lua` 13–19 and 287–328 exposes version and debug state. `UI/Report.lua` 1–45 and 91–110 includes location, settings and errors. Avoid importing that content or depending on its internal UI. |
+| Copy controls | ADAPT the pattern in `addon/Polestar/Theme/Widgets.lua` 3584–3653, `W.CopyBox(parent, opts)`, `W.SetCopyText(e, text)` and `W.SelectCopy(e)`. An independent multiline EditBox works even when the host is absent. |
+| Reader readiness | EXTEND [the two guarded adapters](008-runtime-access.md). In `addon/Polestar/Quests/QuestDB.lua` 128–169 and 798–910 check readiness and the surface for `QuestIds()`, `ItemQuests(itemID)` and `QuestRecord(questID)`. In `Lookup/Codex.lua` 727–758 and 798–820 use `IsLoaded()` before `Meta()`. Check for `Quest(id)` and `Item(id)`. Inspect the two `Core/Hooks.lua` 72–136 functions used by [material tips](023-future-materials.md). No catalog enumeration, cold index, dispatch or registration for a report. |
+| Client and store | REUSE [build and owner guards](010-character-state.md), [settings](022-settings.md) and [scheduler](009-scheduler.md). EXTEND with explicit, bounded repair. IMPLEMENT session isolation and a fixed report vocabulary. No supplemental data is needed. |
+
+[WoW-Addons 3ac3338](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758b56643d405c38959cd01a49f655) supplies development evidence in `types/WowForeverAPI.lua`. Check `GetBuildInfo() → version, build, date, interface` (9608), `issecretvalue(v)` (15461), `debugprofilestop()` (15540), `GetLocale()` (19375) and `UnitAffectingCombat("player")` (31615). Repair reuses `IsLoggedIn()` (19850), `GetServerTime()` (22506) and `UnitGUID("player")` (29234). The [signature test](../../tests/verify_client.py) checks seven SimpleEditBoxAPI methods at 25459–25696, including `SetAutoFocus(false)`, `SetMultiLine(true)`, `SetFontObject(font)`, `SetText(text)`, `SetFocus()`, `ClearFocus()` and `HighlightText(start=0, stop=-1)`. The globals inventory establishes the presence of CreateFrame. Actual layout, focus, selection and combat behavior require [live checks](../integration.md).
+
+The target is Forever 1.60.1 build 70790, interface 16001. QuestDB schema 2 has no proven client build. Codex schema 1 declares 1.60.1.70888. The development checkout `9f56f01aac0498f838c356a80ffac883a151de69` shares a release label but has a different QuestDB surface (`FollowUpsReady`). Keep rejecting that reader. A matching version string alone cannot settle S02.
+
+## Report contract
+
+- `/pcdiag` prints local lines. `/pcdiag export` selects the same report in a reusable window for manual copying. Escape or Close releases focus. An uncertain build, combat or a UI failure falls back to local chat. No send, upload, persistent log, free text input or clipboard automation.
+- `Inspect()`, `Character.Status()` and `Settings.Status()` report the current guards without mounting storage or reading character fields. `QuestData.Status()`, `Features()` and `CodexStatus()` distinguish readiness from function presence. Unknowns appear as `unknown` or `?`. `lookupMiss` and `lookupError` count point lookup outcomes, including repeated calls. `pinnedGap` records 396 unresolved IDs in the 6,593-ID offline union. It cannot describe an individual character.
+- `Diagnostics.Decision` and `Explained` retain the latest global planner outcome, reason and explanation category. Strip numeric gate parameters. The worker reports its state and action refusal separately. A stopped scheduler and `notRun` are normal with no provider. Only allowlisted codes, validated numbers and fixed localized text can enter the report. Exclude character identifiers, quest or item IDs, balances, coordinates, history, settings contents, provider strings and exceptions.
+- `Scheduler.Status()` exposes queued IDs, steps, slices, peak measured time and overruns. `Diagnostics.Measure` times dashboard and material callbacks and counts thrown errors without replaying work. Use the existing clock without resetting it. Missing or invalid timing leaves an unmeasured peak unknown. Targets are 0.75 ms normally and 0.35 ms on low. These session measurements omit rendering and cannot guarantee frame cost.
+
+## Isolation and recovery
+
+`/pcdiag disable` stops scheduled work, invalidates reviews, closes the dashboard, clears material tips and blocks both private readers. Native observations and guide controls retain their own checks. `/pcdiag enable` or a reload restores guarded access. Reopen reviews and opt into tips again. No worker starts automatically.
+
+**Back up SavedVariables with the client closed.** For isolated preference damage use `/pcsettings reset`. For `storage=invalid`, only `/pcdiag repair` attempts replacement. Outside combat on a matching client, `Character.Repair()` checks the rejected root, owner, version and observation revision again before mounting a validated replacement. It accepts known v1/v2 layouts, migrates v1, keeps valid samples from up to 128 bank entries and preserves existing history tables with timestamp checks on access. Supported settings remain subject to normal validation. Broken bank samples and malformed sections can be lost. There is no reconstruction of missing credit.
+
+Refuse foreign, swapped, unsupported, oversized or newer state and unknown root fields during repair. Leave the file untouched on refusal. Restore a compatible private backup if necessary. [Fault tests and pinned replays](../phases/28.md) cover the offline boundary. On version drift, disable the readers and review the pins before changing guards. To roll back the addon, reinstall Phase 27 and restore the private backup if a repair discarded data. No new storage schema is required.
