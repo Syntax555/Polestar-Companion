@@ -148,3 +148,62 @@ function access.Bits(identity)
     end)
     if ok then return class, race end
 end
+
+-- ItemQuests returns nil both during the host's sliced build and for a miss.
+-- Only a positive result can establish a set of links.
+function access.ItemLinks(item)
+    local ok, links = pcall(function()
+        local _, q = reader()
+        assert(valid(item) and q.F.OBJ == 12 and q.F.ITEMS == 19 and q.F.START_ITEM == 9)
+        local ids = q.ItemQuests(item)
+        assert(type(ids) == "table")
+        local rows = {}
+        for _, quest in ipairs(group(ids, nil, 64)) do
+            local r = q.QuestRecord(quest)
+            local obj = r[12] or {}
+            local last, found = 0, false
+            -- Triples can have missing IDs or counts. Never use # on this array.
+            for k in next, obj do
+                assert(valid(k) and k <= 192)
+                last = math.max(last, k)
+            end
+            for i = 1, last, 3 do
+                assert(valid(obj[i]) and obj[i] <= 5)
+                if obj[i] == 2 and obj[i + 1] == item then
+                    local count = obj[i + 2]
+                    assert(count == nil or valid(count))
+                    rows[#rows + 1] = { quest = quest, slot = (i + 2) / 3, role = "objective", count = count }
+                    found = true
+                end
+            end
+            for _, field in ipairs({ 9, 19 }) do
+                for _, id in ipairs(group(r[field], nil, 64)) do
+                    if id == item then
+                        rows[#rows + 1] = { quest = quest, role = field == 9 and "starter" or "provided" }
+                        found = true
+                    end
+                end
+            end
+            assert(found and #rows <= 64)
+        end
+        return rows
+    end)
+    if ok then return links end
+end
+
+-- Polestar owns tooltip filtering, hook installation and duplicate suppression.
+function access.ItemLines(callback)
+    local _, q = reader()
+    if not q then return end
+    local h = _G.Polestar.Hooks
+    assert(type(h.AddLine) == "function")
+    local function draw(tip, _, item)
+        if valid(item) then
+            local ok, line = pcall(callback, item)
+            if ok and line then h.AddLine(tip, line, nil, 0.4, 0.9, 1) end
+        end
+    end
+    if h.ItemLines(ns, draw) == true then
+        return function() h.ItemLines(ns, nil) end
+    end
+end

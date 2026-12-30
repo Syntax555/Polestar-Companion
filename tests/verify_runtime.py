@@ -18,10 +18,18 @@ def expectations(z, temp):
     host = catalogs.questdb(z.read("Polestar_QuestDB/Quests.lua").decode(), "quests")
     codex = catalogs.codex([z.read(f"Polestar_Codex/Quests{i}.lua").decode() for i in (1, 2)], "quest")
     require(host.keys() == codex.keys() and len(host) == 6197, "primary ID coverage")
-    refs = []
+    refs, uses = [], {}
     with (temp / "quests.tsv").open("w", encoding="ascii") as output:
         for q in sorted(host):
             term = catalogs.questdb_quest(host[q])
+            for slot, obj in enumerate(term.get("objectives", []), 1):
+                if obj["kind"] == "item":
+                    uses.setdefault(obj["id"], []).append(f"{q}/objective/{slot}/{obj.get('count') or 0}")
+            for kind, item in term.get("start", []):
+                if kind == "item":
+                    uses.setdefault(item, []).append(f"{q}/starter/0/0")
+            for item in term.get("handsOver", []):
+                uses.setdefault(item, []).append(f"{q}/provided/0/0")
             other = catalogs.codex_quest(*codex[q])
             values = [",".join(map(str, sorted(term.get(k, [])))) for k in ("any", "all", "closedBy", "doneBy")]
             print(q, *values, sep="\t", file=output)
@@ -30,6 +38,10 @@ def expectations(z, temp):
                 for member in [group] if isinstance(group, int) else group:
                     if member not in term.get(key, []):
                         refs.append((member, q, tag))
+    require(len(uses) == 4157, "reverse item coverage")
+    with (temp / "uses.tsv").open("w", encoding="ascii") as output:
+        for item, links in sorted(uses.items()):
+            print(item, ",".join(links), file=output)
     require(len(refs) == 78 and len({r[0] for r in refs}) == 57, "changed delta")
     with (temp / "expected.tsv").open("w", encoding="ascii") as output:
         for row in sorted(refs):
@@ -97,7 +109,8 @@ def verify(root, directory):
             expectations(z, temp)
             ledger_rows(directory, temp)
             for name in ("Polestar/Core/Names.lua", "Polestar/Lookup/Codex.lua", "Polestar_Codex/Meta.lua",
-                         "Polestar_Codex/Quests1.lua", "Polestar_Codex/Quests2.lua"):
+                         "Polestar_Codex/Quests1.lua", "Polestar_Codex/Quests2.lua", "Polestar/Core/Hooks.lua",
+                         *(f"Polestar_Codex/Items{i}.lua" for i in range(1, 7))):
                 z.extract(name, temp)
             for name in (*ri.CORE, ri.TOC, *("Polestar_QuestDB/" + f for f in ri.PACK)):
                 data = z.read(name)
