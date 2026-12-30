@@ -61,6 +61,18 @@ local function exercise(suffix)
     q.FollowUpsReady, q.F.PRE = nil, 11
     missing(4604, "incompatible")
     q.F.PRE = 10
+    assert(not access.Catalog())
+    local sample = { 27, 28 }
+    q.QuestIds = function() return sample end
+    assert(not pcall(access.Catalog))
+    sample[6197] = 555
+    for i = 3, 6196 do sample[i] = 28 end
+    local catalog = access.Catalog()
+    assert(catalog.current() and catalog.at(2) == 28 and not pcall(catalog.at, 3))
+    sample[2] = nil
+    assert(not pcall(catalog.at, 2))
+    q.QuestIds = function() error("restricted") end
+    assert(not catalog.current())
     env.SlashCmdList.POLESTARCOMPLETIONIST()
     assert(printed:find("QuestDB ready") and calls == 0)
     locale = "deDE"

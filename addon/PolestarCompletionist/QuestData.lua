@@ -44,6 +44,31 @@ local function valid(id)
     return type(id) == "number" and id > 0 and id <= 2147483647 and id % 1 == 0
 end
 
+-- Borrow the host's ordered IDs only for a visible dashboard scan. Never
+-- expose the shared array. Reject holes, duplicates and changes of host.
+function access.Catalog()
+    local state, q = reader()
+    if not q then return nil, state end
+    if type(q.QuestIds) ~= "function" then return nil, "incompatible" end
+    local ids = q.QuestIds()
+    assert(type(ids) == "table" and #ids == 6197)
+    return {
+        count = #ids, outside = 396, -- reviewed Phase 05 union, no supplemental IDs bundled
+        current = function()
+            local ok, current = pcall(function()
+                local _, host = reader()
+                return host == q and q.QuestIds() == ids and #ids == 6197
+            end)
+            return ok and current
+        end,
+        at = function(i)
+            local id = ids[i]
+            assert(valid(id) and (i == 1 or id > ids[i - 1]))
+            return id
+        end,
+    }
+end
+
 -- Query-owned arrays. Reject sparse or oversized groups before exposing any field.
 local function group(value, owner, limit, check)
     check = check or valid

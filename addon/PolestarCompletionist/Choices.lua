@@ -61,11 +61,16 @@ local function reader()
     assert(type(meta) == "table" and meta.schema == 1 and meta.build == "1.60.1.70888"
         and meta.builtAt == "2026-12-21T10:01:28.000Z" and meta.localExtras == false
         and type(meta.counts) == "table" and meta.counts.quest == 6197)
-    return function(id, gates)
+    return function(id, gates, slot, needed)
         local q = codex.Quest(id)
         assert(type(q) == "table" and q.id == id and type(q.objectives) == "table"
             and type(q.start) == "table" and type(q["end"]) == "table")
         assert(q.parent == nil or valid(q.parent) and q.parent ~= id)
+        if slot then
+            local objective = q.objectives[slot]
+            assert(objective.type == "item" and valid(objective.id) and objective.count == needed)
+            return objective.id
+        end
         local row = {
             id = id, closedBy = references(q.closedBy, id, 12),
             parent = q.parent, active = references(q.activePre, id, 1)[1],
@@ -99,6 +104,21 @@ local function reader()
         end
         return row
     end
+end
+
+-- Guard against a language or Codex pack becoming ready partway through
+-- a dashboard scan. A failed readiness probe still permits QuestDB alone.
+function ns.CodexSource()
+    if pcall(reader) then return _G.Polestar.Codex end
+end
+
+-- Optional catalog hint for a live item deficit. Never used as spending evidence.
+function ns.CodexItem(id, slot, needed)
+    local ok, item = pcall(function()
+        assert(valid(id) and valid(slot) and slot <= 64 and valid(needed))
+        return reader()(id, false, slot, needed)
+    end)
+    if ok then return item end
 end
 
 local function blockedBy(q, id)

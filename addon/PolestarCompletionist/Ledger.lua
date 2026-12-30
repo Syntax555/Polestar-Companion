@@ -323,6 +323,12 @@ local messages = {
     },
 }
 
+function ledger.Label(locale, value)
+    local text = messages[locale] or messages.enUS
+    local code, key = value:match("^(%a+)/?(%d*)$")
+    return (text[code] or text.unknown) .. (key and key ~= "" and " " .. key or "")
+end
+
 local function command(input)
     local ok, locale = pcall(_G.GetLocale)
     local text = ok and messages[locale] or messages.enUS
@@ -330,10 +336,7 @@ local function command(input)
     if not valid(id) then return print(text.usage) end
     local success, row = pcall(ledger.Lookup, id)
     if not success then return print(text.unknown) end
-    local function reason(value)
-        local code, key = value:match("^(%a+)/?(%d*)$")
-        return (text[code] or text.unknown) .. (key ~= "" and " " .. key or "")
-    end
+    local function reason(value) return ledger.Label(locale, value) end
     local summary = text.format:format(id, text[row.current], reason(row.reason), text[row.lifetime],
         reason(row.lifetimeReason), row.zone > 0 and row.zone or "?")
     if row.choice then summary = summary .. " " .. text.choice .. " " .. row.choice .. "." end
