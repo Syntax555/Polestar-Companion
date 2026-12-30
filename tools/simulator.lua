@@ -7,6 +7,15 @@ for _, name in ipairs({ "Ledger", "Settings", "Planner", "Diagnostics" }) do
     setfenv(assert(loadfile(folder .. "/" .. name .. ".lua")), env)("PolestarCompletionist", ns)
 end
 ns.Settings.Load({})
+sim.newPlan = ns.Planner.New
+
+function sim.pick(plan, actions)
+    local report = assert(plan:Review())
+    if not report.selected then return end
+    local action = assert(actions[report.selected.quest])
+    assert(plan:Acknowledge(report))
+    return action
+end
 
 local function integer(n, low, high)
     return type(n) == "number" and n >= low and n <= high and n % 1 == 0
@@ -59,7 +68,7 @@ local function initial(w, seed)
         if kind == "skill" and key == w.skill then return { rank = s.rank } end
         if kind == "reputation" and key == w.faction then return { reaction = 4, lower = 0, standing = s.rep } end
     end
-    return s, assert(ns.Planner.New(#s.ids, function(id) return s.rules[id] end, read))
+    return s, assert(sim.newPlan(#s.ids, function(id) return s.rules[id] end, read))
 end
 
 local function progress(s, q)
@@ -132,29 +141,27 @@ local function selectAction(w, s, plan, policy)
         end
     end
     if policy == "planner" then
-        local report = assert(plan:Review())
-        assert((best ~= nil) == (report.selected ~= nil), "candidate disagreement")
-        if report.selected then
-            best = assert(actions[report.selected.quest])
-            assert(plan:Acknowledge(report))
-        end
+        local choice = sim.pick(plan, actions)
+        assert((best ~= nil) == (choice ~= nil), "candidate disagreement")
+        best = choice
     end
     if best then return best end
     if later then return { kind = "wait", id = 0, site = s.site, travel = 0 } end
     return nil, unknown and "unknown" or outside and "policyStall" or "deadlock"
 end
 
-local function gain(s, xp)
+function sim.gain(s, xp, curve)
+    curve = curve or sim.xp
     s.xp = s.xp + xp
-    while sim.xp[s.level] and s.xp >= sim.xp[s.level] do
-        s.xp, s.level = s.xp - sim.xp[s.level], s.level + 1
+    while curve[s.level] and s.xp >= curve[s.level] do
+        s.xp, s.level = s.xp - curve[s.level], s.level + 1
     end
 end
 
 local function attempt(s, q)
     if q.kind == "kill" then
         s.active[q.id] = s.active[q.id] + 1
-        gain(s, 50)
+        sim.gain(s, 50)
         s.seconds = s.seconds + 11
         return "kill"
     end
@@ -196,7 +203,7 @@ local function advance(w, s, a)
         s.done[q.id], s.credited = true, s.credited + 1
         s.copper, s.rep = s.copper + q.copper, s.rep + 10
         if q.practice and s.rank > 0 then s.rank = s.rank + 1 end
-        gain(s, q.xp)
+        sim.gain(s, q.xp)
     end
     assert(s.copper >= 0 and s.log <= w.logCap and s.bags <= w.slots)
     s.logPeak, s.bagPeak = math.max(s.logPeak, s.log), math.max(s.bagPeak, s.bags)

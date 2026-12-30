@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 30** • The [Alliance replay](decisions/026-alliance.md) reconciles 607 regional IDs per profile. The [report](phases/30.md) traces shared work, city returns, travel and exclusions.
+
 **Phase 29** • The [offline simulator](decisions/025-offline-simulator.md) compares three policies on equal targets. The [report](phases/29.md) separates travel, visits and waiting.
 
 **Phase 28** • [Local diagnostics](decisions/024-diagnostics.md) expose compatibility, sanitized decisions, counters and recovery guidance. The [report](phases/28.md) includes a reproducible sample.
@@ -18,6 +20,13 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AI01 | Regional denominator and actor evidence | REUSE | Read the [inventory](research/inventory.md), spawn points, mine clusters, map frames and two dungeon journals locally. |
+| AI02–AI03 | Progression and breadcrumb safety | EXTEND | Reuse the simulator, ledger and planner. Preserve external protection even with no local route to the earlier quest. |
+| AI04 | Visit preparation and shared objectives | ADAPT | Use [entrance groups](../tools/regional.lua) and direct unlocks. A source may serve multiple objectives. Credit each slot independently. |
+| AI05 | Journey and return accounting | IMPLEMENT | [Replay](../tools/regional.py) projected legs, portal transitions and later visits to Stormwind. Surface estimates exclude interior paths. |
+| AI06 | Character comparisons | EXTEND | [Check](../tests/verify_alliance.py) seven class letters, five skill gates and a solo control. No actual character changes. |
+| AI07 | Regional acceptance | IMPLEMENT | Reconcile 6,677 outcomes with [all 11 summaries](alliance.tsv) and compare reversed input byte for byte. |
+| AI01–AI07 | Live eligibility, actual drops, group access and timing | BLOCKED | No live observations or build equivalence. No supplementary source required for the regional comparison. |
 | AH01 | Early level curve and quest facts | REUSE | [Verify](../tests/verify_simulator.py) three Forge thresholds and the two starting areas against pinned sources. Keep the 787 disagreement visible. |
 | AH02 | Level 1 to first hand-ins | ADAPT | Use Forge's step model with the [existing ledger](decisions/011-ledger.md). Preserve accepted quests through log pressure. |
 | AH03–AH04 | Resources, groups, log and movement | IMPLEMENT | [Model](../tools/simulator.lua) one stack slot, copper, rank, standing, group availability, two log entries and synthetic walking times. |

@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 29
+# Polestar Completionist • Phase 30
 
-**Phase 29 passed the offline simulator gate.** Use `lua5.1 tools/simulate.lua` to compare three policies starting at level 1. [Requirements](REQUIREMENTS.md) cover 244 obligations, 209 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 30 passed the offline Alliance regional gate.** See the [warrior trace](phases/30.md) and [all eleven profiles](alliance.tsv). [Requirements](REQUIREMENTS.md) cover 251 obligations, 216 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [regional replay](decisions/026-alliance.md) retains 607 IDs, including late levels and uncertain placements. Prepare directly reachable unlocks before entering a mine or dungeon. Distinguish exterior work, individual item credit, entry and later delivery.
+- A group warrior delivered 234 quests, a solo warrior 203. Each visited both Elwynn mines once. Only the group entered the Deadmines and Stockade, once each. No modeled breadcrumb was missed and every exclusion had a witness. All characters needed supplemental XP. Travel covers projected surface legs only.
 - The [simulator](decisions/025-offline-simulator.md) runs the existing ledger and planner against the same starting conditions and seeded drops as both baselines. It preserves missing targets and distinguishes deadlocks, policy stalls, unknown evidence and event limits.
 - The [100-seed comparison](phases/29.md) completed six Alliance and seven Horde targets in all 600 runs. Relative to nearest, the planner walked four seconds longer for Alliance and 16 seconds less for Horde. The latter saving became group wait time. Sites, costs and resource conditions are simulated.
 - [Diagnostics](decisions/024-diagnostics.md) report compatibility, missing data, planner reasons and measured work. Use `/pcdiag disable` to isolate the private readers for a session. Reopen reviews after `/pcdiag enable`.
@@ -234,4 +236,10 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_simulator.py ../scratch generated/phase05` checked three catalogs, 13 IDs, the 787 discrepancy and three Forge XP costs. Inventory and planner replays passed. The two examples reach level 3. No full-world or live result is implied.
 - `python3 -B tools/addon.py check` passed 132 Python tests, packaged simulations, syntax and lint on 68 Lua files. Working and clean builds reproduced the unchanged 25-file, 308,937-byte Phase 28 addon ZIP, version `0.20.0-dev`.
 
-Phase 30 can begin independently. Keep [live checks](integration.md), travel and frame measurements, the live planner provider, full-world scenarios and [distribution rights](LICENSING.md) open. Stop after Phase 29.
+[Phase 30](phases/30.md) added tools/{alliance.py,regional.lua,regional.py}, tests/{test_alliance,verify_alliance}.py, docs/alliance.tsv, docs/decisions/026-alliance.md and docs/phases/30.md. Updated tools/simulator.lua, tests/test_contract.py, README.md and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS}.md.
+
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B -m tools.alliance ../scratch generated/phase05 --out ../scratch/phase30-checked` produced 6,994 events. `python3 -B tests/verify_alliance.py ../scratch generated/phase05 ../scratch/phase30-checked` reproduced every output in reversed quest order and reconciled 6,677 outcomes. Seven class masks and five skills yielded 256 distinct delivered IDs.
+- The earlier readiness, dungeon, objective, travel and simulator verifiers passed. The [report](phases/30.md) includes commands, assumptions, XP gaps, outcomes and hashes. The 600-run Phase 29 comparison reproduced exactly.
+- `python3 -B tools/addon.py check` passed 138 Python tests, packaged simulations, syntax and lint on 69 Lua files. Clean and working builds reproduced the unchanged 25-file, 308,937-byte addon ZIP, version `0.20.0-dev`.
+
+Phase 31 can begin independently. Keep [live checks](integration.md), travel and frame measurements, the live planner provider, full-world scenarios, unresolved items and [distribution rights](LICENSING.md) open. Stop after Phase 30.
