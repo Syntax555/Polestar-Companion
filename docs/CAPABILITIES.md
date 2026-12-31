@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 32** • The [worldwide audit](decisions/028-worldwide.md) reconciles every ID across 76 profiles. The [report](phases/32.md) separates catalog coverage, simulated credit and potential losses.
+
 **Phase 31** • The [starting roster](decisions/027-starts.md) covers both factions, all 56 class combinations and ten separate arrivals. The [report](phases/31.md) compares profession changes and scheduled travel.
 
 **Phase 30** • The [Alliance replay](decisions/026-alliance.md) reconciles 607 regional IDs per profile. The [report](phases/30.md) traces shared work, city returns, travel and exclusions.
@@ -22,6 +24,14 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AK01 | Inventory and reporting geography | REUSE | Join the [master](research/inventory.md), ledger map rule and pinned frame tables. Retain every [unknown world](world/zones.tsv). |
+| AK02 | Overlapping content | EXTEND | Preserve [journal roles](world/instances.tsv), authoring exclusions, historical gates, reputation effects, seasonal, grey and hidden markers. |
+| AK03 | Profile replay | ADAPT | [Feed](../tools/world.lua) 70 histories and six boundary controls into the packaged ledger in both manifests. |
+| AK04 | Unresolved records and reasons | IMPLEMENT | [Reconcile](../tools/world.py) every ID against the profile and source evidence. List the [396 unresolved IDs](world/unresolved.tsv) separately. |
+| AK05 | Structural deadlocks and loss | EXTEND | Check four graph readings and replay acceptances and deliveries in order. Preserve five disputed opportunities for review. |
+| AK06 | Planner starvation | ADAPT | [Stress](../tools/fairness.lua) first selection under continuous simulated eligibility. Reject a stalled planner. |
+| AK07 | Reproducible accounting | IMPLEMENT | Compare [76 summaries](world/profiles.tsv), [checksums](world/worldwide.json) and negative tests. Leave personal completion undefined. |
+| AK01–AK07 | Live achievement and route safety | BLOCKED | No target client, server census or complete loss and reset evidence. No OPTIONAL SUPPLEMENT needed for the offline audit. |
 | AJ01 | Race tokens and class sets | REUSE | Check the pinned Forge matrix and [loaded QuestDB](../tests/runtime_replay.lua), including both Skyborne bits and Scourge. |
 | AJ02 | Native starts and class chains | ADAPT | Use [ten guide openings](../tools/starts.py), actor evidence and the existing ledger. Check every introduction and deeper branches. |
 | AJ03 | Closure protection and adjacent city endpoints | EXTEND | Keep local primers and an actionable remote prerequisite ahead of competing errands. [Test](../tests/test_starts.py) the 787 and 788 disagreement. |
