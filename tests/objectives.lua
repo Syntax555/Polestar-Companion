@@ -133,18 +133,27 @@ local function mixed(suffix)
     assert(changed.selected.count == 2 and changed.rows[2].reason == "counts")
 end
 
-local function locations(suffix)
+local function locations(suffix, emit)
     local d = setup(suffix, { 2, 3, 6 })
     d:update(47, 9)
     d:update(60, 7)
     local a = camp(2, 54, method(2, 3))
     local b = camp(1, 57, method(4, 5, 6))
     b.path.seconds = 40
-    local first = d:review({ b, a })
+    local function review(step, camps)
+        local result = assert(d:review(camps))
+        if emit then
+            local pick = result.selected
+            emit("mines", step, ("camp=%d npc=%d objectives=%d score=%g camp1Reason=%s"):format(
+                pick.id, pick.groups[1].id, pick.count, pick.score, result.camps[1].reason or "-"))
+        end
+        return result
+    end
+    local first = review("longer-approach", { b, a })
     assert(first.selected.id == 2 and first.selected.score == 18)
     assert(first.rows[1].locations == 2 and first.rows[3].locations == 1)
     b.path.seconds = 10
-    assert(d:review({ a, b }).selected.id == 1) -- Goldtooth also offers 87
+    assert(review("equal-approach", { a, b }).selected.id == 1) -- Goldtooth also offers 87
     b.sources[1].difficulty = 7
     assert(d:review({ b, a }).selected.id == 2)
     b.sources[1].difficulty, b.sources[1].available, b.sources[1].respawn = 1, 0, 40
@@ -156,7 +165,7 @@ local function locations(suffix)
     b.exit.seconds = 200
     assert(d:review({ b, a }).selected.id == 2)
     b.exit = nil
-    assert(d:review({ b, a }).camps[1].reason == "exit")
+    assert(review("missing-exit", { b, a }).camps[1].reason == "exit")
     b.exit = door(57, 20)
     b.path.entrance = nil
     assert(d:review({ a, b }).camps[1].reason == "entrance")
@@ -434,6 +443,7 @@ local function scheduled(suffix, emit)
 end
 
 if ... == "performance" then return scheduled end
+if ... == "baseline" then return locations end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     overlap(suffix)

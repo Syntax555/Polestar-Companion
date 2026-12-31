@@ -288,7 +288,7 @@ local function journeys(suffix)
     if suffix == "" then print("Travel | flight, mount, hearth, boat, tram, zeppelin, airship, portal, teleport, faction and fare checks") end
 end
 
-local function stormwind(suffix)
+local function stormwind(suffix, emit)
     local f, run, plan = setup(suffix)
     local flight = network()
     local bank, vendor, auction = job(1, "bank", 1), job(2, "vendor", 1), job(3, "auction", 1)
@@ -372,7 +372,14 @@ local function stormwind(suffix)
     assert(plan().stops[1].tasks[1].quest == 392)
     run.tasks[1].lossClear = false
     assert(plan().held[1].reason == "loss")
-    if suffix == "" then print("Stormwind | 9 errands, 5 stops, 1 fare, 2 optional | recheck 373 -> 389 -> 391 -> 392") end
+    if emit then
+        emit("cross-zone", "westfall-stormwind", ("%s stops=%d seconds=%d copper=%d turnin=%d heldAfter=%d"):format(
+            result.state, #result.stops, result.route.total, result.route.copper,
+            result.stops[3].tasks[1].quest, result.held[1].after))
+        local tasks = warden.stops[1].tasks
+        emit("cross-zone", "warden", ("order=%d,%d heldAfter=%d"):format(
+            tasks[1].quest, tasks[2].quest, warden.held[1].after))
+    elseif suffix == "" then print("Stormwind | 9 errands, 5 stops, 1 fare, 2 optional | recheck 373 -> 389 -> 391 -> 392") end
 end
 
 local function unknowns(suffix)
@@ -430,6 +437,8 @@ local function unknowns(suffix)
     run.city.x, run.tasks[1].current = 0.576, false
     assert(plan().state == "held")
 end
+
+if ... == "baseline" then return stormwind end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     journeys(suffix)

@@ -1,0 +1,22 @@
+scenario	step	decision
+level1	fresh	level=1 total=5 held=4 pick=783/coverage 783=available/potential/open/candidate 7=locked/potential/any/prerequisite 18=locked/potential/level/2 5261=locked/potential/any/prerequisite 33=available/potential/open/loss/5261
+level1	after-783	level=1 total=5 held=3 pick=5261/protect 783=completed/completed/flag 7=available/potential/open/candidate 18=locked/potential/level/2 5261=available/potential/open/candidate 33=available/potential/open/loss/5261
+irregular50	observations	history=298,783 log=2 visible=301 hidden=3448 flags=partial
+irregular50	mixed-log	level=50 total=6 held=5 pick=301/coverage 783=completed/completed/flag 298=completed/completed/flag 301=active/potential/log/candidate 302=locked/potential/any/prerequisite 3448=unknown/unknown/logState 2955=unknown/unknown/unresolved
+irregular50	after-301	level=50 total=6 held=5 pick=302/coverage 783=completed/completed/flag 298=completed/completed/flag 301=completed/completed/flag 302=available/potential/open/candidate 3448=unknown/unknown/logState 2955=unknown/unknown/unresolved
+cap	unfinished	level=60 total=3 held=2 pick=7/coverage 783=completed/completed/flag 7=available/potential/open/candidate 2955=unknown/unknown/unresolved
+cap	after-7	level=60 total=3 held=3 pick=held 783=completed/completed/flag 7=completed/completed/flag 2955=unknown/unknown/unresolved
+profession	skinning	level=5 total=2 held=1 pick=91751/coverage 91751=available/potential/open/candidate 91753=deferred/conditional/profession/333
+profession	credited	level=5 total=2 held=2 pick=held 91751=completed/completed/flag 91753=deferred/conditional/profession/333
+profession	enchanting	level=5 total=2 held=1 pick=91753/coverage 91751=deferred/completed/profession/393 91753=available/potential/open/candidate
+deferred	group-defer	level=26 total=2 held=2 pick=held 387=available/potential/open/groupDeferred 2955=unknown/unknown/unresolved
+deferred	group-allow	level=26 total=2 held=1 pick=387/coverage 387=available/potential/open/candidate 2955=unknown/unknown/unresolved
+mines	longer-approach	camp=2 npc=476 objectives=2 score=18 camp1Reason=-
+mines	equal-approach	camp=1 npc=327 objectives=3 score=12 camp1Reason=-
+mines	missing-exit	camp=2 npc=476 objectives=2 score=18 camp1Reason=exit
+cross-zone	westfall-stormwind	feasible stops=5 seconds=137 copper=160 turnin=373 heldAfter=373
+cross-zone	warden	order=389,387 heldAfter=389
+dungeon	stockade-prep	prepare pickups=377,386,387,388 inside=391 needs=303
+dungeon	early-group	opportunity inside=391 warning377=skippedPreparation returns=377,386,387,387,387,388,378
+dungeon	prepared	ready inside=377,378,386,387,387,387,388,391
+dungeon	return	377=checkHandIn map=1431 npc=270

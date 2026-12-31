@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 34** • The [inventory](handoff-34.md) compares Phases 00–33 with the actual package. [Decision 030](decisions/030-companion.md) separates shared facts from future policy choices. The [report](phases/34.md) records regression results and blockers.
+
 **Phase 33** • The [performance audit](decisions/029-performance.md) measures both manifests, limits pending material work and reduces planner memory. See [measurements and remaining latency spikes](phases/33.md).
 
 **Phase 32** • The [worldwide audit](decisions/028-worldwide.md) reconciles every ID across 76 profiles. The [report](phases/32.md) separates catalog coverage, simulated credit and potential losses.
@@ -26,6 +28,12 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AM01, AM03 | Source and package | REUSE | Audit the [allowlist](../tools/addon.py), CI, pins, storage and all earlier gates. Confirm repository identity independently of install identity. |
+| AM02, AM07 | Contract and policy boundaries | ADAPT | Scope P03 to Completionist, retain shared protections and identify [future changes](roadmap-34-60.md). |
+| AM04 | Character, mine, travel and dungeon traces | EXTEND | Use [packaged scenarios](../tests/completionist_baseline.lua) with controlled inputs and preserve observed decisions, holds and ordering. |
+| AM04–AM05 | Repeatable regression check | IMPLEMENT | [Compare](../tests/test_baseline.py) the 21 frozen decisions against both manifests during the existing check. Verify the parent ZIP separately. |
+| AM06 | Workload and universe | REUSE | Keep [limits](../tests/verify_performance.py), [all series](phase34-performance.tsv) and the [worldwide comparison](../tests/verify_world.py). No OPTIONAL SUPPLEMENT needed. |
+| EX01–EX10 | Two-mode product and distribution | BLOCKED | Future work. No policy switch, Speed engine, verified live provider or release permission. Preserve unknown evidence in both modes. |
 | AL01 | Startup and idle work | REUSE | Use the [packaged character fixture](../tests/fixtures/character.lua). Separate fixture load, login, world entry and quiet callbacks. |
 | AL02 | Event dispatch and work budgets | ADAPT | [Measure](../tests/performance.lua) routine changes and repeated log and bag updates. Reuse the real scheduler and guarded readers. |
 | AL03 | Local response | EXTEND | Drive the [eight-camp review](../tests/objectives.lua) through the scheduler. Record CPU, frames and modeled latency separately. |
