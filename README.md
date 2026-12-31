@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. [Phase 31](docs/phases/31.md) checks all 56 supported race, faction and class combinations offline. The travel planner can now compare scheduled zeppelins and airships when the caller provides access and timing evidence.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
+
+[Phase 31](docs/phases/31.md) checks all 56 supported race, faction and class combinations offline. The travel planner can now compare scheduled zeppelins and airships when the caller provides access and timing evidence.
 
 Phase 28 adds [diagnostics and compatibility checks](docs/phases/28.md). Run `/pcdiag` to see which integrations are available.
 
@@ -212,6 +214,17 @@ python3 -B tests/verify_starts.py ../scratch generated/phase05 ../scratch/phase3
 ```
 
 Open [starts.tsv](docs/starts.tsv) to compare native starts, separate arrivals in another region and profession changes. For an individual case, filter the generated `events.tsv` and `coverage.tsv` by profile. The [report](docs/phases/31.md) explains the 31 directed travel links, assumed arrivals and supplemental XP. These checks use simulated characters and leave the game untouched.
+
+## Audit worldwide coverage
+
+Start with the [alternate-start replay](#check-both-factions-and-alternate-starts) above. Pick a fresh output directory.
+
+```sh
+export GIT_NO_LAZY_FETCH=1
+python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31-run --out ../scratch/phase32-run
+```
+
+Compare [profiles](docs/world/profiles.tsv), [reporting zones](docs/world/zones.tsv) and [instance evidence](docs/world/instances.tsv). Filter the generated `outcomes.tsv` by profile and quest. In `exposures.tsv`, filter for `review` to see which characters need checks before turning in 310, 409 or 812. The [report](docs/phases/32.md) explains the 55 warnings, the limits of the simulation and the [checksums](docs/world/worldwide.json). Keep generated results local.
 
 ## Replay global planning
 

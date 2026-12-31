@@ -10,27 +10,32 @@ from .catalogs import positive, require
 REPORT = inventory.REPORT.with_name("ledger-coverage.md")
 
 
+def home(row):
+    codex = row["sources"].get("codex", {})
+    questdb = row["sources"].get("questdb", {})
+    log_map = codex.get("logMap")
+    maps = {positive(record["zone"]) for record in (codex, questdb) if "zone" in record}
+    if log_map is not None:
+        zone, source = positive(log_map), "log"
+    elif len(maps) == 1:
+        zone, source = next(iter(maps)), "fallback"
+    else:
+        zone, source = 0, "unassigned"
+    return zone, source, bool(log_map and maps and maps != {log_map})
+
+
 def attribute(rows):
     counts, ids = Counter(), set()
     for row in rows:
         key = positive(row["id"])
         require(key not in ids, "duplicate quest ID")
         ids.add(key)
-        codex = row["sources"].get("codex", {})
-        questdb = row["sources"].get("questdb", {})
-        log_map = codex.get("logMap")
-        maps = {positive(record["zone"]) for record in (codex, questdb) if "zone" in record}
-        if log_map is not None:
-            zone, source = positive(log_map), "log"
-        elif len(maps) == 1:
-            zone, source = next(iter(maps)), "fallback"
-        else:
-            zone, source = 0, "unassigned"
+        zone, source, different = home(row)
         counts[zone, source] += 1
         counts[zone, "total"] += 1
         counts[zone, "unresolved"] += not row["sources"]
-        counts[zone, "different"] += bool(log_map and maps and maps != {log_map})
-        counts[zone, "repeat"] += codex.get("repeatable") is True
+        counts[zone, "different"] += different
+        counts[zone, "repeat"] += row["sources"].get("codex", {}).get("repeatable") is True
     return ids, counts
 
 

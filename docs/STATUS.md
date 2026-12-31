@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 31
+# Polestar Completionist • Phase 32
 
-**Phase 31 passed the offline Horde and alternate-start gate.** See the [evidence and limits](phases/31.md) and [70 profiles](starts.tsv). [Requirements](REQUIREMENTS.md) cover 258 obligations, 223 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 32 passed the offline worldwide accounting gate.** Both manifests explain all 501,068 classifications across [76 profiles](world/profiles.tsv). The [report](phases/32.md) lists the evidence and limitations. [Requirements](REQUIREMENTS.md) cover 265 obligations, 230 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [worldwide audit](decisions/028-worldwide.md) retains 6,593 quest IDs, including [396 unresolved records](world/unresolved.tsv). A personal completion percentage remains undefined. The [summary](world/worldwide.json) separates simulated credit, current restrictions and lifetime uncertainty.
+- Review 403 and 308 before turning in 310, 410 and 431 before 409, and 813 before 812. The worldwide replay found 55 possible losses across 36 characters outside the prior regional goal sets. None is a confirmed permanent loss. No closed positive cycle surfaced. All continuously eligible candidates received a turn in the separate planner test.
 - The [starting roster](decisions/027-starts.md) covers 56 playable race, faction and class combinations. Identity follows the character across regions. A shared race token can have different faction masks. Keep a distant mandatory pickup ahead of local errands when the next quest can close it.
 - Zeppelins and airships now join boats and trams in scheduled travel comparisons. Require an explicit faction or confirmed neutral service, current access and timing evidence. Verify onward portal access independently. The offline checks assume arrival in alternate regions. Four credited IDs lack Codex observation markers and 69 profiles needed external XP.
 - The [regional replay](decisions/026-alliance.md) retains 607 IDs, including late levels and uncertain placements. Prepare directly reachable unlocks before entering a mine or dungeon. Distinguish exterior work, individual item credit, entry and later delivery.
@@ -249,4 +251,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B -m tools.starts ../scratch generated/phase05 --out ../scratch/phase31-current` and a second run with `--reverse` in a separate directory produced identical summaries, 10,697 events and 12,092 outcomes. `python3 -B tests/verify_starts.py ../scratch generated/phase05 ../scratch/phase31-current` confirmed 448 distinct hand-ins, 56 introductions, ten alternate arrivals, four profession comparisons and 31 directed travel legs per start per manifest.
 - Runtime, travel, simulator and Phase 30 source checks passed. The [report](phases/31.md) records commands, assumptions, outstanding IDs and hashes. `python3 -B tools/addon.py check` passed 144 Python tests, packaged simulations, syntax and lint across 69 Lua files. Clean and working ZIPs matched at 309,200 bytes, version `0.21.0-dev`.
 
-Phase 32 can begin from the offline evidence. Keep [live checks](integration.md), server eligibility, real travel, progression, the live provider, full-world scenarios and [distribution rights](LICENSING.md) open. Stop after Phase 31.
+[Phase 32](phases/32.md) added tools/{world.py,world.lua,fairness.lua}, tests/{test_world.py,verify_world.py,fairness.lua}, docs/world/, docs/decisions/028-worldwide.md and docs/phases/32.md. Updated tools/{addon,ledger}.py, tests/{runtime_replay.lua,verify_runtime.py,test_contract.py}, README and docs/{CAPABILITIES,LICENSING,REQUIREMENTS,STATUS}.md.
+
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31-current --out ../scratch/phase32-checked` reproduced all 11 TSVs and the manifest. The two addon manifests agreed in opposite refresh orders. Of 6,593 IDs per profile, 448 distinct IDs had simulated credit across the roster. Every exclusion had a witness.
+- The [report](phases/32.md) gives exact commands and results for the inventory, graph, ledger, instance, starting history, runtime, loss and starvation checks. `python3 -B tools/addon.py check` passed 152 Python tests, packaged simulations, syntax and lint across 72 Lua files. Working and clean builds reproduced the previous 309,200-byte development ZIP, version `0.21.0-dev`.
+
+Phase 33 can use the offline accounting evidence. Keep the five opportunities under review before live routing. [Client testing](integration.md), server coverage, achievable completion, real progression, performance, the live provider and [distribution rights](LICENSING.md) remain open. Stop after Phase 32.

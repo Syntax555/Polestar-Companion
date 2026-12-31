@@ -1,0 +1,110 @@
+{
+  "additionalChecks": 7257,
+  "buckets": {
+    "exclusive": 16879,
+    "ineligible": 201875,
+    "repeatable": 46814,
+    "unknown": 235500
+  },
+  "current": {
+    "completed": 3677,
+    "deferred": 10821,
+    "ineligible": 201875,
+    "locked": 203320,
+    "unknown": 81375
+  },
+  "cycles": {
+    "codex": [],
+    "consensus": [],
+    "forge": [],
+    "questdb": []
+  },
+  "distinctCredits": 448,
+  "exposure": {
+    "creditedEarlier": 163,
+    "identity": 1,
+    "review": 55
+  },
+  "ids": 6593,
+  "lifetime": {
+    "completed": 3677,
+    "ineligible": 201875,
+    "unknown": 295516
+  },
+  "outcomes": 501068,
+  "personalCompletion": null,
+  "profiles": 76,
+  "risks": {
+    "accept": 2379,
+    "turnIn": 2423
+  },
+  "sha256": {
+    "downstream.tsv": "0437668d6e655ae80efe96e6e8b62877a2ce352237b6d1878bc824b60d194c47",
+    "exposures.tsv": "a9a89e7804b50ee9dd741efbcf04dc19dc6d1c118cca02d4a47626b32a38838f",
+    "fairness.tsv": "6f36fa2d314e1a2b48e9020e966fd91b5d6710287433cee76a193ab7274f7e88",
+    "holds.tsv": "de00ce5e698b062749fa1aba0d6f5f077bc8ffb8187ecbb9f42f35f6d8bee3b8",
+    "instances.tsv": "c56216810a85ff1e43a71133de7077d4e31c9e1132d4a0b9885a19eac9055421",
+    "outcomes.tsv": "94cd4e0636fa7a51b1a88c2b77d83ba26f77ca26889f4b925ce4bc21069ce62a",
+    "profiles.tsv": "aae807cea60cc0d860aee2e19a2500118dd14e04ec22b4290c245dacd809edbd",
+    "quests.tsv": "3ca51097a3c4457475254b45e9e08e048727dbf7f5476fafff1d00f8c38b2bea",
+    "risks.tsv": "665001768a50d1a661dfc82d32bf6616ba05a2d91a0c9019c466262fad6025f0",
+    "unresolved.tsv": "7656664a1a97c7a623977dcb47e4c55613b482063f05a33d923a7ef16cc25598",
+    "zones.tsv": "0b803ec808b1ae20b2dab9335758683c741106495e7d9f65dece131378faac86"
+  },
+  "sourceLinks": 18025,
+  "tags": {
+    "acceptGate": 293,
+    "classes": 1089,
+    "differentZone": 852,
+    "dungeonJournal": 901,
+    "dungeonPage": 538,
+    "dungeonWork": 328,
+    "eventOrHoliday": 351,
+    "forgeRepeat": 927,
+    "holidayFiltered": 342,
+    "journalExclusion": 6,
+    "kind/class": 773,
+    "kind/dungeon": 383,
+    "kind/event": 316,
+    "kind/group-elite": 294,
+    "kind/profession": 246,
+    "kind/pvp": 254,
+    "kind/raid": 311,
+    "kind/repeatable": 440,
+    "missingEndInSomeSource": 291,
+    "missingStartInSomeSource": 364,
+    "noPrimaryRecord": 396,
+    "omittedFromSearch": 140,
+    "races": 3951,
+    "raidJournal": 361,
+    "raidPage": 282,
+    "raidWork": 231,
+    "readerDispute": 80,
+    "referenceOnly": 1,
+    "removedByForge": 83,
+    "repEffect": 2956,
+    "repeatable": 906,
+    "reputation": 2992,
+    "rewardGate": 410,
+    "seen": 4483,
+    "skill": 232,
+    "unknownMinimum": 121,
+    "unknownRank": 1,
+    "unresolvedEntities": 1237,
+    "unseen": 67,
+    "windowConflict": 35
+  },
+  "unexplained": 0,
+  "unresolved": 396,
+  "worlds": {
+    "0": 2868,
+    "1": 2655,
+    "2991": 152,
+    "2997": 28,
+    "30": 86,
+    "489": 63,
+    "529": 60,
+    "unknown": 681
+  },
+  "zones": 65
+}

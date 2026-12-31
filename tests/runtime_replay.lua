@@ -146,6 +146,7 @@ local function hostReplay()
                                      "Polestar_Codex/Quests1", "Polestar_Codex/Quests2" }) do
             run(namePart .. ".lua", "Polestar", host)
         end
+        if arg[3] == "world" then return dofile("tools/world.lua")(ns, folder, q, toc:find("Camelot")) end
         dofile("tests/ledger_replay.lua")(ns, folder)
         dofile("tests/dashboard_replay.lua")(ns, env, folder)
         assert(loads == 1 and fired == 1)
@@ -164,7 +165,7 @@ local function hostReplay()
         assert(access.Status() == "ready" and ns.CodexStatus() == "ready" and loads == 1)
         print("PASS diagnostics with loaded release, both UI counters and session reader isolation")
     end
-    if toc:find("Camelot") then return ledger() end
+    if arg[3] == "world" or toc:find("Camelot") then return ledger() end
 
     local hold = q.QuestRecord(555)
     bench("host record hot", 30000, function() assert(q.QuestRecord(555) == hold) end)
@@ -233,4 +234,4 @@ local function compare()
 end
 
 hostReplay()
-if not toc:find("Camelot") then compare() end
+if not arg[3] and not toc:find("Camelot") then compare() end

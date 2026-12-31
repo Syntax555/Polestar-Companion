@@ -88,35 +88,40 @@ def ledger_rows(directory, temp):
     require(not targets, "missing action targets")
 
 
-def verify(root, directory):
+def prepare(root, directory, temp):
+    """Mount only checked release inputs and a freshly built companion for a local replay."""
     manifest, local = ri.build(root, directory)
     require(ri.MANIFEST.read_bytes() == ri.render(manifest).encode(), "stale runtime manifest")
     first = addon.package()
     require(first == addon.package(), "non-deterministic package")
     print(f"ZIP {len(first)} bytes, SHA-256 {hashlib.sha256(first).hexdigest()}", flush=True)
+    with (directory / "master.jsonl").open(encoding="utf-8") as source:
+        missing = [str(row["id"]) for row in map(json.loads, source) if "questdb" not in row["sources"]]
+    require(len(missing) == 396 and "2955" in missing, "unresolved targets")
+    (temp / "missing.txt").write_text("\n".join(missing) + "\n", encoding="ascii")
+    with ZipFile(BytesIO(first)) as z:
+        require(set(z.namelist()) == {f"{addon.NAME}/{n}" for n in addon.FILES}, "unexpected package entry")
+        z.extractall(temp)
+    for name, data in local.items():
+        (temp / name).write_bytes(data)
+    with ZipFile(root / "Polestar-0.5.1.zip") as z:
+        expectations(z, temp)
+        ledger_rows(directory, temp)
+        for name in ("Polestar/Core/Names.lua", "Polestar/Lookup/Codex.lua", "Polestar_Codex/Meta.lua",
+                     "Polestar_Codex/Quests1.lua", "Polestar_Codex/Quests2.lua", "Polestar/Core/Hooks.lua",
+                     *(f"Polestar_Codex/Items{i}.lua" for i in range(1, 7))):
+            z.extract(name, temp)
+        for name in (*ri.CORE, ri.TOC, *("Polestar_QuestDB/" + f for f in ri.PACK)):
+            data = z.read(name)
+            require(ri.digest(data) == manifest["polestar"]["sha256"][name], "changed replay module")
+            (temp / name).parent.mkdir(exist_ok=True, parents=True)
+            (temp / name).write_bytes(data)
+
+
+def verify(root, directory):
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
-        with (directory / "master.jsonl").open(encoding="utf-8") as source:
-            missing = [str(row["id"]) for row in map(json.loads, source) if "questdb" not in row["sources"]]
-        require(len(missing) == 396 and "2955" in missing, "unresolved targets")
-        (temp / "missing.txt").write_text("\n".join(missing) + "\n", encoding="ascii")
-        with ZipFile(BytesIO(first)) as z:
-            require(set(z.namelist()) == {f"{addon.NAME}/{n}" for n in addon.FILES}, "unexpected package entry")
-            z.extractall(temp)
-        for name, data in local.items():
-            (temp / name).write_bytes(data)
-        with ZipFile(root / "Polestar-0.5.1.zip") as z:
-            expectations(z, temp)
-            ledger_rows(directory, temp)
-            for name in ("Polestar/Core/Names.lua", "Polestar/Lookup/Codex.lua", "Polestar_Codex/Meta.lua",
-                         "Polestar_Codex/Quests1.lua", "Polestar_Codex/Quests2.lua", "Polestar/Core/Hooks.lua",
-                         *(f"Polestar_Codex/Items{i}.lua" for i in range(1, 7))):
-                z.extract(name, temp)
-            for name in (*ri.CORE, ri.TOC, *("Polestar_QuestDB/" + f for f in ri.PACK)):
-                data = z.read(name)
-                require(ri.digest(data) == manifest["polestar"]["sha256"][name], "changed replay module")
-                (temp / name).parent.mkdir(exist_ok=True, parents=True)
-                (temp / name).write_bytes(data)
+        prepare(root, directory, temp)
         for toc in addon.TOCS:
             subprocess.run(["lua5.1", "tests/runtime_replay.lua", tmp, toc], cwd=addon.ROOT, check=True)
         subprocess.run(["lua5.1", "tests/character.lua", temp / addon.NAME, temp / "quests.tsv"],
