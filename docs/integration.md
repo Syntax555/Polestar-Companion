@@ -9,6 +9,14 @@
 - [ ] Enable Polestar, reload and check `/pcstatus` again. Commands require login, the reference build 1.60.1 / 70790 / 16001, guide v1 including public message hooks and navigation v1 with `Active`. A detected interface does not guarantee every member or a functioning route. If the build differs, record that and stop the mutation checks. Never edit a TOC or change version flags to force a pass.
 - [ ] With Polestar available first, check that loading the companion alone opens no guide. If the host becomes available late, issue `/pcspike open` once to attach, then select a different ordinary pack guide. A missing observed return point must leave the current tab alone. Record unsupported load orders as untested.
 
+## Performance and robustness
+
+- [ ] On the same target build, locale, hardware, graphics settings and test character, compare Polestar alone with the companion enabled. Record cold and warm starts separately. Distinguish initial load, login, world entry and the first on-demand pack read. Keep other addons and profiling settings fixed.
+- [ ] If the target supports profiling, collect per-addon CPU and frame samples over a quiet minute and during repeated log, bag and movement changes. Keep missing or restricted counters unknown. Record the sampling cost separately. Sample retained memory outside timed runs, after closing the dashboard and after sustained play. Never reset a shared profiling clock.
+- [ ] Record event-to-visible-result latency, frame times and actual UI rendering while opening the dashboard, paging, searching, requesting materials and closing mid-scan. Test both languages and both workload settings. Separate a delayed frame, garbage collection, GPU time when available and Lua callback cost. Preserve p50, p95, maximum and counts over the [targets](phases/33.md).
+- [ ] Replace a pending material review, then disable private readers with `/pcdiag disable`. Verify no stale output, scheduler restart or lingering tooltip, and continued native character observations. Enable again and request a new review. Check that the coverage gap remains visible.
+- [ ] Only with an instrumented planning provider, compare the [local replan workload](phases/33.md) under different frame rates, combat, movement and changing objectives. Check the final complete state, cancellation and memory with the dashboard open. Keep the offline model separate from observed player latency.
+
 ## Diagnostics and compatibility
 
 **Pending on the client.** Use disposable test data and a private backup. Repeat in English and German.

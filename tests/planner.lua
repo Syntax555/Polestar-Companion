@@ -102,6 +102,30 @@ local function loss(ns)
     assert(hp:all().selected.quest == 533)
 end
 
+-- Relocate a heap member, then change which parent can unlock work.
+-- Published reports and input facts must never alias the shared ranking row.
+local function shared(ns)
+    local p, d = setup(ns, { 298, 301, 302 })
+    d.rules[301].all = { 298 }
+    d.sites[301].after, d.sites[301].afterQuest = cost(1), 298
+    local old = d:all()
+    assert(old.selected.quest == 298 and old.selected.unlocks == 1)
+    old.selected.cost.travel, old.selected.unlocks = 9, 0
+    d.sites[298].cost.travel = 15
+    local current = p:Review()
+    assert(current.selected.cost.travel == 1 and current.selected.unlocks == 1)
+    d.sites[298].area = d.sites[302].area
+    d:refresh(298)
+    assert(p:Review().selected.quest == 302)
+    d.sites[301].afterQuest, d.rules[301].all = 302, { 302 }
+    d:refresh(301)
+    assert(p:Review().selected.unlocks == 1 and current.selected.preview.quest == 301)
+    d.sites[302].safe = false
+    d:refresh(302)
+    assert(p:Review().available == 1 and p:Review().selected.quest == 298)
+    assert(p:Review().selected.unlocks == 0 and current.selected.unlocks == 1)
+end
+
 local function dependencies(ns)
     local p, d = setup(ns, { 298, 301, 3448, 3449 })
     d.rules[301].any, d.rules[3449].any = { 298 }, { 3448 }
@@ -280,6 +304,7 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     local _, f, env, _, ns = fixture(suffix)
     f:login()
     loss(ns)
+    shared(ns)
     dependencies(ns)
     fairness(ns)
     guards(ns)

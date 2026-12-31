@@ -253,7 +253,29 @@ local function display(t, row)
     print((row.bagGap and t.gap:format(row.bagGap) .. " • " or "") .. t[row.advice])
 end
 
-local last, remove, active
+local last, remove, active, wake
+local generation = 0
+
+-- After cannot be cancelled. Keep one wake without a reference to its draft.
+-- A superseded wake can arrange the next slice but never run it itself.
+local function schedule()
+    if wake or not active then return end
+    local token = generation
+    local function tick()
+        if wake ~= tick then return end
+        wake = nil
+        if token ~= generation then return schedule() end
+        if active then active() end
+    end
+    wake = tick
+    if not pcall(_G.C_Timer and _G.C_Timer.After, 0, tick) and wake == tick then
+        wake = nil
+        if token ~= generation then return schedule() end
+        active = nil
+        print(messages[ns.Locale()].failed)
+    end
+end
+
 local function tooltip(item)
     if not remove or not last or not last.items[item] then return end
     local t = messages[ns.Locale()]
@@ -263,6 +285,7 @@ end
 
 function future.Stop()
     local stop = remove
+    generation = generation + 1
     active, last, remove = nil, nil, nil
     if stop then pcall(stop) end
 end
@@ -287,15 +310,22 @@ local function command(input, t)
     for token in (quests or input):gmatch("%S+") do
         ids[#ids + 1] = assert(token:match("^%d+$") and tonumber(token))
     end
+    generation = generation + 1
+    local token = generation
     active, last = nil, nil
+    assert(_G.C_Timer and type(_G.C_Timer.After) == "function")
     local step, draft = begin(quests and "quest" or "item", ids)
-    active = draft
+    if token ~= generation then return end
     local function slice()
+        if token ~= generation then return end
         assert(fresh(draft) and _G.UnitAffectingCombat("player") == false)
         local target, limit = ns.Settings.Limits()
         local start = _G.debugprofilestop()
         for _ = 1, math.min(8, limit) do
-            if step() then
+            if token ~= generation then return end
+            local done = step()
+            if token ~= generation then return end
+            if done then
                 draft.query = (quests and "quest " or "") .. table.concat(ids, " ")
                 last, active = draft, nil
                 print(t.title:format(draft.space or "?"))
@@ -308,18 +338,14 @@ local function command(input, t)
         end
     end
     local function advance()
-        if active ~= draft then return end
-        if not ns.Diagnostics.Measure("materials", slice) then
+        local ok = ns.Diagnostics.Measure("materials", slice)
+        if token ~= generation then return end
+        if not ok then
             active = nil
             print(t.failed)
-        elseif active == draft then
-            if not pcall(_G.C_Timer.After, 0, advance) then
-                active = nil
-                print(t.failed)
-            end
-        end
+        else schedule() end
     end
-    assert(_G.C_Timer and type(_G.C_Timer.After) == "function")
+    active = advance
     advance()
 end
 

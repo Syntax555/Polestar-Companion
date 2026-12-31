@@ -1,6 +1,8 @@
 # Polestar Completionist
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
+A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
+
+The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
 
 [Phase 31](docs/phases/31.md) checks all 56 supported race, faction and class combinations offline. The travel planner can now compare scheduled zeppelins and airships when the caller provides access and timing evidence.
 
@@ -226,6 +228,17 @@ python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31
 
 Compare [profiles](docs/world/profiles.tsv), [reporting zones](docs/world/zones.tsv) and [instance evidence](docs/world/instances.tsv). Filter the generated `outcomes.tsv` by profile and quest. In `exposures.tsv`, filter for `review` to see which characters need checks before turning in 310, 409 or 812. The [report](docs/phases/32.md) explains the 55 warnings, the limits of the simulation and the [checksums](docs/world/worldwide.json). Keep generated results local.
 
+## Measure performance offline
+
+Use the [local inventory inputs](docs/research/inventory.md) on Linux with Python 3.12 and Lua 5.1. Choose a fresh directory. The command runs three rounds for both manifests and writes `samples.tsv` and `summary.tsv`.
+
+```sh
+export GIT_NO_LAZY_FETCH=1
+python3 -B tests/verify_performance.py ../scratch generated/phase05 --out ../scratch/phase33-run
+```
+
+Compare [the measured baseline](docs/performance.tsv) with the [workloads and thresholds](docs/phases/33.md). A `review` row exceeds a target but stays within the regression limit. Check the worst value and the number over target even for passing rows. The simulated replan assumes 60 FPS. UI timings cover Lua work on simulated widgets. [In-game measurements](docs/integration.md) remain open.
+
 ## Replay global planning
 
 With Lua 5.1 on your path, run `lua5.1 tests/planner.lua addon/PolestarCompletionist`. The planner and a nearest-safe baseline each finished all eight quests from four starts. They tied three times. Starting in Ironforge, the planner saved 85 simulated seconds. The [phase report](docs/phases/21.md) explains the cost assumptions and the separate 6,593-ID replay.
@@ -273,7 +286,7 @@ Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 ki
 
 ## Inspect scheduling
 
-Version `0.21.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
+Version `0.22.0-dev` includes the [internal scheduler](docs/decisions/009-scheduler.md). The standard development check sends 20,000 simulated events through each packaged manifest. The optional runtime replay above also measures two workloads against Polestar's quest records. See the [timings and overruns](docs/phases/13.md) before choosing a work unit.
 
 A worker can process up to 64 steps per frame, checking elapsed time after each step against a 0.75 ms target. Combat pauses planning. While a new plan is pending, the last complete plan remains available as stale. No player-facing planner or background scan runs in this build.
 

@@ -128,7 +128,7 @@ local function evidence(row, ledger, rule, fact)
         if not ledger.canAccept then return "pickup" end
         row.pickupOnly = true
     end
-    row.urgent = fact.urgent == true
+    if fact.urgent == true then row.urgent = true end
     row.cost = cost(fact.cost)
     if not row.cost then return "cost" end
 end
@@ -201,20 +201,20 @@ function planner.New(expected, rules, observe)
     local function rank(q)
         local r = rows[q]
         if not r then return end
-        local was, nexts = r.candidate, following[q]
+        local nexts = following[q]
         if r.cost and not risks[q] and (not windows[q] or r.pickupOnly) then
-            local c = { quest = q, tier = r.tier, region = r.region, zone = r.zone, area = r.area,
-                since = r.since or clock, cost = r.cost, pickupOnly = r.pickupOnly,
-                unlocks = not r.pickupOnly and nexts and #nexts or 0 }
-            r.candidate, r.since = c, c.since
-            place(tree, c, c, 1)
-            put(fair, q, c)
+            -- Both heaps can borrow the same private row. An indexed row
+            -- always has an unlock count, including zero. Review copies it.
+            r.since = r.since or clock
+            r.unlocks = not r.pickupOnly and nexts and #nexts or 0
+            place(tree, r, r, 1)
+            put(fair, q, r)
         else
-            if was then
-                place(tree, was, nil, 1)
+            if r.unlocks then
+                place(tree, r, nil, 1)
                 put(fair, q, nil)
             end
-            r.candidate, r.since = nil, nil
+            r.unlocks, r.since = nil, nil
         end
     end
 
@@ -225,8 +225,8 @@ function planner.New(expected, rules, observe)
         r.reason = evidence(r, entry, rule, fact)
         local affected, parents = { [q] = true }, {}
         if old then
-            if old.candidate then
-                place(tree, old.candidate, nil, 1)
+            if old.unlocks then
+                place(tree, old, nil, 1)
                 put(fair, q, nil)
                 r.since = old.since
             end
@@ -369,9 +369,9 @@ function planner.New(expected, rules, observe)
         if ns.Settings.Revision() ~= settingsRevision then return false end
         if not issued or not plain(result) or result.owner ~= owner or result.version ~= version or not plain(result.selected)
             or result.selected.quest ~= issued then return false end
-        local c = rows[issued].candidate
+        local c = rows[issued]
         clock, version, issued = clock + 1, version + 1, nil
-        c.since, rows[c.quest].since = clock, clock
+        c.since = clock
         put(fair, c.quest, c)
         return true
     end

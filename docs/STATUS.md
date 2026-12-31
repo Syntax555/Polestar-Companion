@@ -1,9 +1,11 @@
-# Polestar Completionist • Phase 32
+# Polestar Completionist • Phase 33
 
-**Phase 32 passed the offline worldwide accounting gate.** Both manifests explain all 501,068 classifications across [76 profiles](world/profiles.tsv). The [report](phases/32.md) lists the evidence and limitations. [Requirements](REQUIREMENTS.md) cover 265 obligations, 230 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 33 passed the offline performance and robustness audit.** See the [report and limits](phases/33.md) and [62 measured series](performance.tsv). [Requirements](REQUIREMENTS.md) cover 272 obligations, 237 verified, 34 planned and one unknown target-build comparison (S02).
 
 ## What changes the design
 
+- The [performance audit](decisions/029-performance.md) keeps one pending material callback, blocks scheduler restarts during reader isolation and shares planner rows. The synthetic ranking workload retained about 14.2 MiB after the change, down from about 18.9 MiB in a paired comparison.
+- Routine p95 was at most 0.049 CPU ms. At a modeled 60 FPS the slower manifest had a local replan p95 of 66.744 ms and a maximum of 116.925 ms. Stressed lookup and dashboard callbacks reached 133.558 and 84.258 ms. Keep frame costs under review before connecting a live provider.
 - The [worldwide audit](decisions/028-worldwide.md) retains 6,593 quest IDs, including [396 unresolved records](world/unresolved.tsv). A personal completion percentage remains undefined. The [summary](world/worldwide.json) separates simulated credit, current restrictions and lifetime uncertainty.
 - Review 403 and 308 before turning in 310, 410 and 431 before 409, and 813 before 812. The worldwide replay found 55 possible losses across 36 characters outside the prior regional goal sets. None is a confirmed permanent loss. No closed positive cycle surfaced. All continuously eligible candidates received a turn in the separate planner test.
 - The [starting roster](decisions/027-starts.md) covers 56 playable race, faction and class combinations. Identity follows the character across regions. A shared race token can have different faction masks. Keep a distant mandatory pickup ahead of local errands when the next quest can close it.
@@ -256,4 +258,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31-current --out ../scratch/phase32-checked` reproduced all 11 TSVs and the manifest. The two addon manifests agreed in opposite refresh orders. Of 6,593 IDs per profile, 448 distinct IDs had simulated credit across the roster. Every exclusion had a witness.
 - The [report](phases/32.md) gives exact commands and results for the inventory, graph, ledger, instance, starting history, runtime, loss and starvation checks. `python3 -B tools/addon.py check` passed 152 Python tests, packaged simulations, syntax and lint across 72 Lua files. Working and clean builds reproduced the previous 309,200-byte development ZIP, version `0.21.0-dev`.
 
-Phase 33 can use the offline accounting evidence. Keep the five opportunities under review before live routing. [Client testing](integration.md), server coverage, achievable completion, real progression, performance, the live provider and [distribution rights](LICENSING.md) remain open. Stop after Phase 32.
+[Phase 33](phases/33.md) changed Planner, Scheduler, Future, Diagnostics and both manifests. Added tests/{performance.lua,performance_replay.lua,test_performance.py,verify_performance.py}, docs/performance.tsv, Decision 029 and the phase report. Updated the packaged tests, replay helpers, build check, README, live checklist and project matrices. The [file list and commands](phases/33.md#changes-and-reproducibility) cover each change.
+
+- With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_performance.py ../scratch generated/phase05 --out ../scratch/phase33-measured` collected 39,957 samples. No hard limit failed. Eighteen series exceeded a target and six provide context only. Each manifest completed 600 local replans. Three modeled delays exceeded 100 ms overall.
+- `python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31-current --out ../scratch/phase33-world` matched all Phase 32 outputs byte for byte. Client, planner, objectives, simulator and runtime verifiers passed. `python3 -B tools/addon.py check` passed 157 Python tests, packaged simulations and syntax and lint on 74 Lua files. Clean and working ZIPs matched at 310,031 bytes, version `0.22.0-dev`.
+
+Phase 34 can start from this offline baseline. [Live validation](integration.md), individual frame overruns, combined memory, provider safety, the five quest opportunities, server evidence and [distribution rights](LICENSING.md) remain open. Stop after Phase 33.

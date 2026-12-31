@@ -149,6 +149,7 @@ def check():
         run("lua5.1", "tests/fairness.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/simulator.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/objectives.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/performance.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/recovery.lua", str(Path(tmp) / NAME))
     return artifact
 

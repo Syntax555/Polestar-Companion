@@ -3,7 +3,7 @@
 local _, ns = ...
 local diag = {}
 ns.Diagnostics = diag
-local VERSION = "0.21.0-dev"
+local VERSION = "0.22.0-dev"
 
 local messages = {
     enUS = {

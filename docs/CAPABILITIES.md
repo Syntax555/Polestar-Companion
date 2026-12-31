@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 33** • The [performance audit](decisions/029-performance.md) measures both manifests, limits pending material work and reduces planner memory. See [measurements and remaining latency spikes](phases/33.md).
+
 **Phase 32** • The [worldwide audit](decisions/028-worldwide.md) reconciles every ID across 76 profiles. The [report](phases/32.md) separates catalog coverage, simulated credit and potential losses.
 
 **Phase 31** • The [starting roster](decisions/027-starts.md) covers both factions, all 56 class combinations and ten separate arrivals. The [report](phases/31.md) compares profession changes and scheduled travel.
@@ -24,6 +26,14 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AL01 | Startup and idle work | REUSE | Use the [packaged character fixture](../tests/fixtures/character.lua). Separate fixture load, login, world entry and quiet callbacks. |
+| AL02 | Event dispatch and work budgets | ADAPT | [Measure](../tests/performance.lua) routine changes and repeated log and bag updates. Reuse the real scheduler and guarded readers. |
+| AL03 | Local response | EXTEND | Drive the [eight-camp review](../tests/objectives.lua) through the scheduler. Record CPU, frames and modeled latency separately. |
+| AL04 | Planner memory | ADAPT | Share one private ranking row between heaps. Check [full coverage](../tests/performance_replay.lua), memory growth and independent ordering. |
+| AL05 | UI collection and painting | EXTEND | Time [page changes](../tests/fixtures/dashboard.lua), every collection callback and ten 49-link material requests per trial. |
+| AL06 | Cancellation and disabled state | EXTEND | Limit [material wakes](../addon/PolestarCompletionist/Future.lua) to one. Block [scheduler starts](../addon/PolestarCompletionist/Scheduler.lua) while isolated. |
+| AL07 | Regression limits | IMPLEMENT | [Validate](../tests/verify_performance.py) complete sample sets per manifest and report threshold crossings and worst values. |
+| AL01–AL07 | Client and GPU timings | BLOCKED | [Live checks](integration.md) require the target client. No OPTIONAL SUPPLEMENT needed for offline measurements. |
 | AK01 | Inventory and reporting geography | REUSE | Join the [master](research/inventory.md), ledger map rule and pinned frame tables. Retain every [unknown world](world/zones.tsv). |
 | AK02 | Overlapping content | EXTEND | Preserve [journal roles](world/instances.tsv), authoring exclusions, historical gates, reputation effects, seasonal, grey and hidden markers. |
 | AK03 | Profile replay | ADAPT | [Feed](../tools/world.lua) 70 histories and six boundary controls into the packaged ledger in both manifests. |

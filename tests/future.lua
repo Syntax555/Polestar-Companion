@@ -96,14 +96,66 @@ local function run(suffix)
     f:fire("BAG_UPDATE_DELAYED")
     table.remove(pending, 1)()
     assert(#pending == 0 and #f.captures == 1 and f.captures[1]:find("unavailable"))
+    local function latest()
+        local ticks = 0
+        while #pending > 0 do
+            ticks = ticks + 1
+            assert(ticks <= 8 and #pending == 1)
+            table.remove(pending, 1)()
+        end
+        local shown = table.concat(f.captures)
+        assert(shown:find("Item 2320") and not shown:find("Item 2318") and not shown:find("unavailable"))
+    end
+    f.captures = {}
+    for i = 1, 1000 do
+        command(i == 1000 and "2320" or "2318")
+        assert(#pending == 1 and #f.captures == 0)
+    end
+    latest()
+
+    local diag = e.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+    command("2318")
+    diag("disable")
+    local before, lines = clock, #f.captures
+    table.remove(pending, 1)()
+    assert(#pending == 0 and clock == before and #f.captures == lines)
+    diag("enable")
+
+    -- A wake surviving isolation cannot consume work started after re-enabling.
+    command("2318")
+    diag("disable")
+    diag("enable")
+    f.captures = {}
+    command("2320")
+    local stale = table.remove(pending, 1)
+    before = clock
+    stale()
+    stale()
+    assert(#pending == 1 and clock == before)
+    latest()
+
+    local after, rejected = e.C_Timer.After
+    e.C_Timer.After = function(_, fn) rejected = fn error("timer refused") end
+    output("2318", "unavailable")
+    e.C_Timer.After = after
+    f.captures = {}
+    command("2320")
+    before = clock
+    rejected()
+    assert(#pending == 1 and clock == before)
+    latest()
+
+    -- A host lookup can replace the request before the outer slice returns.
+    e.debugprofilestop = function() return 0 end
+    local lookup = q.ItemQuests
+    q.ItemQuests = function(id)
+        q.ItemQuests = lookup
+        command("2320")
+        return lookup(id)
+    end
     f.captures = {}
     command("2318")
-    command("2320")
-    assert(#pending == 2)
-    while #pending > 0 do table.remove(pending, 1)() end
-    local shown = table.concat(f.captures)
-    assert(shown:find("Item 2320") and not shown:find("Item 2318"))
-    e.debugprofilestop = function() return 0 end
+    latest()
     f.combat = true
     output("2318", "unavailable")
     f.combat = false

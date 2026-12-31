@@ -222,7 +222,7 @@ local function detach()
 end
 
 function scheduler.Start(step, inspectAction)
-    if worker or type(step) ~= "function" or (inspectAction ~= nil and type(inspectAction) ~= "function") then
+    if ns.PrivateDisabled or worker or type(step) ~= "function" or (inspectAction ~= nil and type(inspectAction) ~= "function") then
         return false
     end
     local ok, ready = pcall(listen)

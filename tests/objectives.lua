@@ -39,7 +39,8 @@ local function setup(suffix, ids)
     env.C_QuestLog.GetQuestObjectives = function(q) return { rows[q] } end
     ledger.Rules = function() return { complete = true } end
     local v = assert(ns.Objectives.New(area, work))
-    local d = { v = v, active = active, rows = rows, f = f, work = work, ns = ns, scene = { area = area, inside = 0 } }
+    local d = { v = v, active = active, rows = rows, f = f, work = work, ns = ns, env = env,
+        scene = { area = area, inside = 0 } }
     function d.inspect(a, q, slot)
         assert(a == area and slot == 1)
         return ns.Readiness.Observe(q, { current = true, matches = true, lossClear = q ~= d.unsafe, access = true })
@@ -341,17 +342,21 @@ local function incremental(suffix)
     assert(not report and why == "changed")
 end
 
-local function bench()
-    local d = setup("", { 1, 2, 3, 6, 7, 8, 9, 10 })
-    local camps = {}
+local function eightCamps(suffix)
+    local d = setup(suffix, { 1, 2, 3, 6, 7, 8, 9, 10 })
+    d.scene.camps = {}
     for i = 1, 8 do
-        camps[i] = camp(i, 0, method(1, 2, 3), method(6), method(7), method(8), method(9), method(10))
+        d.scene.camps[i] = camp(i, 0, method(1, 2, 3), method(6), method(7), method(8), method(9), method(10))
     end
+    return d
+end
+
+local function bench()
+    local d = eightCamps("")
     local times, slices = {}, {}
     for i = 1, 500 do
         local start = os.clock()
         d.scene.serial, d.scene.at = d.ns.Character.Stamp()
-        d.scene.camps = camps
         local step = assert(d.v:Begin(d.scene, d.inspect))
         local result
         repeat
@@ -369,6 +374,66 @@ local function bench()
         times[250], times[475], times[500]))
     print(("8500 steps | median %.3f, p95 %.3f, max %.3f CPU ms"):format(slices[4250], slices[8075], slices[8500]))
 end
+
+-- Measure the complete event and scheduler callbacks, including staged setup
+-- and publication. Drive the same simulated 8-camp workload through the scheduler.
+local function scheduled(suffix, emit)
+    local d = eightCamps(suffix)
+    local scheduler = d.ns.Scheduler
+    local frame = { events = {}, RegisterEvent = d.f.RegisterEvent }
+    function frame:SetScript(name, fn) self[name] = fn end
+    function frame:UnregisterAllEvents() self.events = {} end
+    local function ms() return os.clock() * 1000 end
+    d.env.debugprofilestop = ms
+    d.env.CreateFrame = function() return frame end
+    assert(scheduler.Start(function(changes, draft)
+        if not draft.step then
+            assert(#changes.quests == 1 and changes.quests[1] == 47)
+            d.scene.serial, d.scene.at = d.ns.Character.Stamp()
+            draft.step = assert(d.v:Begin(d.scene, d.inspect))
+        end
+        local result = draft.step()
+        if result == false then return false end
+        draft.report, draft.step = assert(result), nil
+        return true
+    end))
+    assert(frame.events.QUEST_WATCH_UPDATE and not frame.OnUpdate)
+    local interval = 1000 / 60
+    for i = 1, 200 do
+        local previous, old = scheduler.Plan()
+        local progress = i % 10
+        d.rows[47].numFulfilled = progress
+        local start = ms()
+        d.f:fire("QUEST_WATCH_UPDATE", 47)
+        frame:OnEvent("QUEST_WATCH_UPDATE", 47)
+        local cpu = ms() - start
+        -- Event just after a frame. Wait one interval before each callback,
+        -- allowing for an overlong callback to delay the next frame.
+        local latency, frames = math.max(interval, cpu), 0
+        while frame.OnUpdate do
+            local plan, token, current = scheduler.Plan()
+            assert(plan == previous and token == old and not current and frames < 17)
+            local before = ms()
+            frame:OnUpdate(1 / 60)
+            local elapsed = ms() - before
+            frames, cpu = frames + 1, cpu + elapsed
+            latency = latency + (frame.OnUpdate and math.max(interval, elapsed) or elapsed)
+            emit("localSlice", elapsed)
+        end
+        local plan, token, current = scheduler.Plan()
+        assert(current and token ~= old and plan ~= previous and scheduler.Status().totalSteps == i * 17)
+        local result = plan.report
+        assert(#result.rows == 8 and result.rows[1].quest == 47 and result.rows[1].remaining == 10 - progress)
+        assert(#result.camps == 8 and result.selected.id == 1 and result.selected.count == 8)
+        emit("localCPU", cpu)
+        emit("localFrames", frames)
+        emit("local60", latency)
+    end
+    scheduler.Stop()
+    assert(not frame.OnUpdate and not frame.OnEvent and not next(frame.events))
+end
+
+if ... == "performance" then return scheduled end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     overlap(suffix)
