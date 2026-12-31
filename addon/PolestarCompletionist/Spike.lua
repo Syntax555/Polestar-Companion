@@ -13,6 +13,8 @@ local messages = {
         unavailable = "Check /pcstatus. This test needs login, the reference build and Polestar v1.",
         select = "Select a normal guide in Polestar first. Lookup and Free Mode are left untouched.",
         inactive = "Select the test guide first.", opened = "Test guide open.",
+        paused = "Wait until out of combat before testing.",
+        changed = "Guide or navigation changed. Check the current tab.",
         replaced = "Revision 2 applied.", current = "Revision 2 already applied.",
         pending = "Polestar is busy. One retry queued.", busy = "Polestar is busy. Retry later.",
         nav = "Navigation API unavailable.", occupied = "Finish or clear the current navigation target first.",
@@ -30,6 +32,8 @@ local messages = {
         unavailable = "Prüfe /pcstatus. Der Test erfordert Anmeldung, den Referenzbuild und Polestar v1.",
         select = "Wähle zuerst einen normalen Guide in Polestar. Lookup und Freimodus bleiben unverändert.",
         inactive = "Wähle zuerst den Testguide.", opened = "Testguide geöffnet.",
+        paused = "Warte mit dem Test bis zum Kampfende.",
+        changed = "Guide oder Navigation geändert. Prüfe den aktiven Tab.",
         replaced = "Version 2 übernommen.", current = "Version 2 ist bereits aktiv.",
         pending = "Polestar ist beschäftigt. Ein weiterer Versuch folgt.", busy = "Polestar ist beschäftigt. Versuche es später.",
         nav = "Navigations-API nicht verfügbar.", occupied = "Beende oder lösche zuerst das aktuelle Navigationsziel.",
@@ -51,24 +55,33 @@ local function steps(text, revision)
     }
 end
 
-local function open(s, text)
+local function idle(s, api, selection)
+    return api.Active() == false and ns.GuideCurrent(s, api, selection)
+end
+
+local function open(s, api, selection, text)
     local host, previous = s.host, s.active
     if previous == id and s.revision then return "opened" end
     if not previous or not previous:find("%S") or previous:match("^lookup/") then return "select" end
     if not s.revision then
         if not s.planner then
             host.Lookup.RegisterPlanner(kind, function(key)
-                if key ~= chapter then return nil, "unknown" end
-                return { title = text.title, steps = steps(text, s.revision or 1) }
+                if key ~= chapter or not s.build then return nil, "unknown" end
+                return { title = text.title, steps = s.build }
             end)
             s.planner = true
         end
-        local guide = host.Lookup.BuildGuide(kind, chapter)
-        if type(guide) ~= "table" or guide.id ~= id or guide.pack ~= "lookup"
-                or type(guide.steps) ~= "table" or #guide.steps ~= 2 then return "refused" end
+        local rows = steps(text, 1)
+        s.build = rows
+        local ok, guide = pcall(host.Lookup.BuildGuide, kind, chapter)
+        s.build = nil
+        if not ok or type(guide) ~= "table" or guide.id ~= id or guide.pack ~= "lookup"
+                or guide.steps ~= rows or #rows ~= 2 then return "refused" end
+        if not idle(s, api, selection) then return "changed" end
         if host.RegisterGuide(guide) ~= true then return "refused" end
         s.revision = 1
     end
+    if not idle(s, api, selection) then return "changed" end
     if host.Engine.SetGuide(id) ~= true then return "refused" end
     if s.active ~= id then return "failed" end
     s.previous = previous
@@ -76,17 +89,18 @@ local function open(s, text)
 end
 
 local command
-local function update(s, text, retry)
+local function update(s, api, selection, text, retry)
     if s.revision == 2 then return "current" end
     if s.pending then return "pending" end
     local accepted, why = s.host.API.ReplaceSteps(id, steps(text, 2))
     if accepted == true then
         s.revision = 2
-        return "replaced"
+        return idle(s, api, selection) and "replaced" or "changed"
     end
     if why ~= "busy" then return "refused" end
     local timer = _G.C_Timer
     if retry or not timer or type(timer.After) ~= "function" then return "busy" end
+    if not idle(s, api, selection) then return "changed" end
     local token = {}
     s.pending = token
     local ok = pcall(timer.After, 0, function()
@@ -98,7 +112,7 @@ local function update(s, text, retry)
     return "pending"
 end
 
-local function navigate(s, api, args, text)
+local function navigate(s, api, selection, args, text)
     if type(api.Estimate) ~= "function" or type(api.Navigate) ~= "function"
             or type(api.Cancel) ~= "function" then return "nav" end
     local map, x, y = args:match("^(%d+)%s+([%d.]+)%s+([%d.]+)$")
@@ -107,20 +121,16 @@ local function navigate(s, api, args, text)
     local seconds, why = ns.EstimateTravel(map, x, y)
     if why == "busy" then return "busy" end
     if not seconds then return "unknown" end
-    if api.Active() ~= false then return "occupied" end
+    if not idle(s, api, selection) then return "changed" end
     if api.Navigate(owner, map, x, y, text.title) ~= true then return "refused" end
     s.navigating = true
     return "target", seconds
 end
 
-local function run(input, check, text, retry)
-    local op, args = input:match("^%s*(%S+)%s*(.-)%s*$")
-    if op ~= "nav" and (args ~= "" or
-            (op ~= "open" and op ~= "update" and op ~= "cancel" and op ~= "back")) then return "help" end
-    local s, api = ns.GuideAccess(check)
-    if not s then return api end
+local function publish(s, api, selection, op, args, text, retry)
     local host = s.host
     local active, who = api.Active()
+    if not ns.GuideCurrent(s, api, selection) then return "changed" end
     if op == "cancel" then
         if not s.navigating or active ~= true or who ~= owner then return "unowned" end
         if type(api.Cancel) ~= "function" then return "nav" end
@@ -130,15 +140,23 @@ local function run(input, check, text, retry)
     end
     -- GUIDE_CHANGED itself can clear a manual pin. Never guess what an ownerless target is.
     if active ~= false then return "occupied" end
-    if op == "open" then return open(s, text) end
+    if op == "open" then return open(s, api, selection, text) end
     if not s.revision or s.active ~= id then return "inactive" end
-    if op == "update" then return update(s, text, retry) end
-    if op == "nav" then return navigate(s, api, args, text) end
+    if op == "update" then return update(s, api, selection, text, retry) end
+    if op == "nav" then return navigate(s, api, selection, args, text) end
     if not s.previous then return "select" end
     if host.Engine.SetGuide(s.previous) ~= true then return "refused" end
     if s.active ~= s.previous then return "failed" end
     s.previous = nil
     return "returned"
+end
+
+local function run(input, check, text, retry)
+    if type(input) ~= "string" or #input > 192 then return "help" end
+    local op, args = input:match("^%s*(%S+)%s*(.-)%s*$")
+    if op ~= "nav" and (args ~= "" or
+            (op ~= "open" and op ~= "update" and op ~= "cancel" and op ~= "back")) then return "help" end
+    return ns.GuideCommand(check, publish, op, args, text, retry)
 end
 
 command = function(input, retry)

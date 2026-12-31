@@ -87,10 +87,11 @@ local session
 local function observe(host)
     if type(host.On) ~= "function" or type(host.Off) ~= "function" then return end
     if session and session.host == host then return session end
-    local s = { host = host }
+    local s = { host = host, selection = 0 }
     s.handle = host.On("GUIDE_CHANGED", function(active)
         local id = type(active) == "string" and active or nil
         if id ~= s.active then
+            s.selection = s.selection + 1
             s.active, s.pending, s.refresh = id, nil, nil
         end
     end)
@@ -112,6 +113,33 @@ function ns.GuideAccess(check)
     local api = host.Nav and host.Nav.API
     if not api or api.version ~= 1 or type(api.Active) ~= "function" then return nil, "nav" end
     return s, api
+end
+
+local function outOfCombat()
+    local ok, combat = pcall(_G.UnitAffectingCombat, "player")
+    if not ok or (_G.issecretvalue and _G.issecretvalue(combat)) then return false end
+    return combat == false
+end
+
+-- A host callback can change the selected tab and return to the same ID.
+-- Recheck the selection generation immediately before the next write.
+function ns.GuideCurrent(s, api, selection)
+    return session == s and _G.Polestar == s.host and s.host.Nav.API == api and api.version == 1
+        and guides() == "present" and ns.ClientBuild() == "match" and _G.IsLoggedIn() == true
+        and outOfCombat() and s.selection == selection
+end
+
+-- Serialize the two command surfaces, including callbacks from Polestar.
+function ns.GuideCommand(check, publish, ...)
+    local s, api = ns.GuideAccess(check)
+    if not s then return api end
+    if s.publishing then return "busy" end
+    if not outOfCombat() then return "paused" end
+    s.publishing = true
+    local ok, result, detail = pcall(publish, s, api, s.selection, ...)
+    s.publishing = nil
+    if not ok then return "failed" end
+    return result, detail
 end
 
 if _G.Polestar then

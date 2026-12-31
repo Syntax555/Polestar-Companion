@@ -154,7 +154,7 @@ local function report(t)
     local state = code(s.state, states)
     local refusal = s.refusal == nil and "none" or code(s.refusal, refusals)
     local lines = {
-        ("Polestar Completionist %s  report=1  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
+        ("Polestar Completionist %s  report=1  phase=35  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
         ("client=%s build=%s interface=%s target=1.60.1/70790/16001"):format(client, build, interface),
         ("Polestar=%s targetPack=0.5.1"):format(probe(hostVersion) or "unknown"),
         ("guideV1=%s estimateV1=%s readers=%s"):format(guides, nav, ns.PrivateDisabled and "off" or "on"),
