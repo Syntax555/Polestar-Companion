@@ -166,7 +166,7 @@ local function project(input, t)
         seen[id] = true
         local q, flags = ns.Character.Read("quest", id), ns.Character.Read("flags", id)
         if not ns.Character.Current(q) or not ns.Character.Current(flags) or flags.sessionDisabled ~= false
-            or q.active ~= true or q.failed ~= false then return nil, "log" end
+            or q.active ~= true or flags.active ~= true or q.failed ~= false then return nil, "log" end
         local title = t.quest:format(id)
         steps[#steps + 1] = { title = title, goals = { { t = "complete", quest = id, title = title } } }
         revision[#revision + 1] = id
@@ -178,7 +178,7 @@ end
 
 -- The planner only serves the current BuildGuide call. The registry owns
 -- submitted rows. Keep revision strings, waypoint checks and the active command.
-local function register(s, state, p, t)
+local function register(s, state, p, t, current)
     if state.count >= 32 then return "full" end
     local host = s.host
     if not state.planner then
@@ -193,7 +193,9 @@ local function register(s, state, p, t)
     local ok, def = pcall(host.Lookup.BuildGuide, kind, p.key)
     state.build = nil
     if not ok or type(def) ~= "table" or def.pack ~= "lookup" or def.id ~= p.id
-        or def.steps ~= p.steps or host.RegisterGuide(def) ~= true then return "refused" end
+        or def.steps ~= p.steps then return "refused" end
+    if not current() then return "changed" end
+    if host.RegisterGuide(def) ~= true then return "refused" end
     state.count = state.count + 1
 end
 
@@ -226,12 +228,14 @@ local function clear(api, point)
         and math.abs(target.x - point.x) < 1e-8 and math.abs(target.y - point.y) < 1e-8
 end
 
-local function publish(s, api, input, t, retry)
+local function publish(s, api, selection, input, t, retry)
+    s.refresh = nil
+    s.route = s.route or { applied = {}, points = {}, count = 0 }
     local host, active = s.host, s.active
     local state = s.route
     local owned = state.applied[active] ~= nil
     if not clear(api, state.points[active]) then return "occupied" end
-    if _G.UnitAffectingCombat("player") ~= false then return "paused" end
+    if not ns.GuideCurrent(s, api, selection) then return "changed" end
     if input == "back" then
         if not owned or not state.previous then return "inactive" end
         local previous = state.previous
@@ -262,20 +266,20 @@ local function publish(s, api, input, t, retry)
             local _, token, valid = ns.Scheduler.Plan()
             if token ~= p.token or not valid then return false end
         end
-        return s.active == active and _G.Polestar == host and host.API.version == 1
-            and api.version == 1 and clear(api, state.points[active]) and ns.Recovery.Current(stamp)
+        return clear(api, state.points[active]) and ns.Recovery.Current(stamp)
+            and ns.GuideCurrent(s, api, selection)
     end
     if not current() then return "changed" end
     local before = state.applied[p.id]
     if not before then
-        local err = register(s, state, p, t)
+        local err = register(s, state, p, t, current)
         if err then return err end
     elseif before ~= p.revision then
         local accepted, why = host.API.ReplaceSteps(p.id, p.steps)
         if accepted ~= true then
             if why ~= "busy" then return "refused" end
             if retry then return "busy" end
-            if s.active ~= active then return "changed" end
+            if not current() then return "changed" end
             return queue(s, input, serial, at, p.token)
         end
     end
@@ -285,7 +289,7 @@ local function publish(s, api, input, t, retry)
         if host.Engine.SetGuide(p.id) ~= true then return "refused" end
         if s.active ~= p.id then return "failed" end
         if not owned then state.previous = active end
-    elseif s.active ~= active then return "changed" end
+    elseif not current() then return "changed" end
     state.input, state.current = source, p.id
     if active ~= p.id then return "opened" end
     return before == p.revision and "same" or "updated"
@@ -293,16 +297,7 @@ end
 
 local function run(input, check, t, retry)
     if type(input) ~= "string" or #input > 192 or not input:find("%S") then return "help" end
-    local s, api = ns.GuideAccess(check)
-    if not s then return api end
-    if s.publishing then return "busy" end
-    s.refresh = nil
-    s.route = s.route or { applied = {}, points = {}, count = 0 }
-    s.publishing = true
-    local ok, result = pcall(publish, s, api, input, t, retry)
-    s.publishing = nil
-    if not ok then return "failed" end
-    return result
+    return ns.GuideCommand(check, publish, input, t, retry)
 end
 
 command = function(input, retry, silent)

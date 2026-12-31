@@ -2,6 +2,8 @@
 
 An independent WoW Forever addon for use with Polestar. The current development build still appears in the client as **Polestar Completionist**. Keep the existing folder and character saves. The [Phase 34 handoff](docs/phases/34.md) preserves the current package and records [what works today](docs/handoff-34.md). Speed Leveling is [planned](docs/roadmap-34-60.md). Live route recommendations remain disabled.
 
+The [Phase 35 development build](docs/phases/35.md) checks combat and selection changes before switching guides and refuses conflicting quest-log reads. Run `/pcdiag` and look for `phase=35`. Follow the [installation and test procedure](docs/integration.md#phase-35-test-session) on a test character. Client verification is pending.
+
 The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
 
 The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
@@ -166,7 +168,7 @@ The generator writes two private evaluation files under `generated/phase12/` and
 
 ## Replay native guides
 
-Run `lua5.1 tests/guide.lua addon/PolestarCompletionist` for both manifests. With the [pinned checkout](docs/phases/04.md) available locally, run `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_spike.py ../scratch/polestar`. The optional replay checks the packaged addon against both versions of Polestar's engine with simulated game calls.
+Run `lua5.1 tests/guide.lua addon/PolestarCompletionist` for both manifests. With the [pinned checkout](docs/phases/04.md) available locally, run `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_spike.py ../scratch/polestar`. The optional replay checks both packaged manifests against both pinned Polestar engines, including a separate process for simulated reload. It uses synthetic character data only.
 
 ## Replay interrupted plans
 

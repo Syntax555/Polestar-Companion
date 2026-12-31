@@ -25,6 +25,7 @@ end
 local function failures(suffix)
     local c, f, e, ns, run = setup(suffix, nil, "BAG_UPDATE_DELAYED")
     local initial = run()
+    has(initial, "phase=35")
     has(initial, "client=match")
     has(initial, "events=partial")
     has(initial, "QuestDB=missing Codex=missing")
@@ -246,7 +247,7 @@ local function copy(suffix)
     assert(run("export") == "" and focused and ui.frame.visible and selected == ui.find.text)
     assert(fallback:sub(#fallback - #selected + 1) == selected)
     assert(#selected < 1200 and not selected:find("private") and not selected:find("987654321"))
-    has(selected, "Polestar Completionist 0.22.0-dev")
+    has(selected, "Polestar Completionist 0.22.0-dev  report=1  phase=35")
     has(selected, "QuestDB=missing Codex=missing")
     if arg[2] == "--sample" and suffix == "" then print(selected) end
     local original, made = selected, ui.made

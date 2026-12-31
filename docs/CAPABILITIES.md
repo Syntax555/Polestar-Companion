@@ -1,5 +1,7 @@
 # Capability matrix and provenance
 
+**Phase 35** • The [integration gate](phases/35.md) separates the tested development package from [pending installed-client checks](integration.md). [Decision 031](decisions/031-integration-gate.md) covers guide ownership, combat, contradictory observations and reload.
+
 **Phase 34** • The [inventory](handoff-34.md) compares Phases 00–33 with the actual package. [Decision 030](decisions/030-companion.md) separates shared facts from future policy choices. The [report](phases/34.md) records regression results and blockers.
 
 **Phase 33** • The [performance audit](decisions/029-performance.md) measures both manifests, limits pending material work and reduces planner memory. See [measurements and remaining latency spikes](phases/33.md).
@@ -28,6 +30,12 @@ The [local optimizer](decisions/018-objectives.md) combines work at verified sou
 
 | IDs | Capability | Disposition | Evidence and limits |
 |---|---|---|---|
+| AN01–AN02 | Compatibility and baseline | REUSE | Run the [probe](probe.md), packaged diagnostics and 21-decision comparison. Identify the test build by `phase=35`. No provider starts. |
+| AN03 | Shared guide safety | EXTEND | [Gate](../addon/PolestarCompletionist/Adapters.lua) both command paths. Recheck combat, host and selection around callbacks. [Test](../tests/guide.lua) active-log disagreement and retries. |
+| AN04–AN05 | Lifecycle and progress | ADAPT | [Load each real host engine](../tests/verify_spike.py) with simulated game calls. IMPLEMENT a fresh-process replay of synthetic persisted state. Preserve guide ticks separately from server credit. |
+| AN06 | Preparation | REUSE | Compare the two mines, Deadmines and Stockade with local catalogs, journals and 11 regional profiles. No OPTIONAL SUPPLEMENT required. |
+| AN07 | Local verification procedure | EXTEND | [Check](integration.md) the precise ZIP, probe, startup state, active guide, observed progress, recovery and rollback. |
+| AN08 | Installed behavior and live planning | BLOCKED | No target client or installed probe result. Keep manual guidance separate and live routing off. |
 | AM01, AM03 | Source and package | REUSE | Audit the [allowlist](../tools/addon.py), CI, pins, storage and all earlier gates. Confirm repository identity independently of install identity. |
 | AM02, AM07 | Contract and policy boundaries | ADAPT | Scope P03 to Completionist, retain shared protections and identify [future changes](roadmap-34-60.md). |
 | AM04 | Character, mine, travel and dungeon traces | EXTEND | Use [packaged scenarios](../tests/completionist_baseline.lua) with controlled inputs and preserve observed decisions, holds and ordering. |

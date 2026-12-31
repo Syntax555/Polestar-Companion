@@ -238,6 +238,51 @@ local function boundaries(suffix)
     assert(d.active == normal)
 end
 
+local function interrupted(suffix)
+    local d = setup(suffix)
+    local membership = d.e.C_QuestLog.IsOnQuest
+    local reads = 0
+    d.e.C_QuestLog.IsOnQuest = function()
+        reads = reads + 1
+        return reads == 1
+    end
+    d.run("track 287", "No partial")
+    assert(reads == 2 and not d.builder and d.switches == 0)
+    d.e.C_QuestLog.IsOnQuest = membership
+
+    local register = d.h.RegisterGuide
+    d.h.RegisterGuide = function(def)
+        local before = #d.f.captures
+        d.e.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("open")
+        assert(d.f.captures[before + 1]:find("busy"))
+        table.remove(d.f.captures)
+        d.select(foreign)
+        d.select(normal)
+        return register(def)
+    end
+    d.run("track 287", "plan changed")
+    assert(d.active == normal and d.switches == 0)
+    d.run("track 287", "Guide open")
+    assert(d.registrations == 1)
+    local first = d.steps()
+    d.reason = "busy"
+    d.run("track 151", "retry queued")
+    d.reason, d.f.combat = nil, true
+    d.timers[1]()
+    assert(d.steps() == first and d.writes == 1)
+    d.f.combat = false
+    d.on[287] = nil
+    d.f:fire("QUEST_REMOVED", 287)
+    d.run("update", "No partial")
+    assert(d.steps() == first and d.c.Read("quest", 287).removed and not d.c.Read("flags", 287).turnedInAt)
+    d.run("back", "Returned")
+    d.h.Nav.API.Active = nil
+    d.run("track 151", "Navigation API")
+    d.e.Polestar = nil
+    d.run("track 151", "/pcstatus")
+    assert(d.active == normal and d.writes == 1 and d.switches == 2)
+end
+
 local function plans(suffix)
     local d = setup(suffix)
     local s, frame, proposed = d.ns.Scheduler, {}
@@ -319,6 +364,29 @@ local function plans(suffix)
     s.Stop()
 end
 
+-- Measure a player-requested full replacement against either extracted ZIP.
+-- No benchmark clock, collection or sample storage ships with the addon.
+if arg[2] == "--bench" then
+    for _, suffix in ipairs({ "", "_Camelot" }) do
+        local d, samples = setup(suffix), {}
+        for _, q in ipairs({ 28, 55, 123, 155, 484 }) do d.on[q] = true end
+        local forward, reverse = "track 28 55 123 151 155 257 287 484", "track 484 287 257 155 151 123 55 28"
+        d.run(forward, "Guide open")
+        for i = 1, 400 do
+            local before = os.clock()
+            d.run(i % 2 == 1 and reverse or forward, "updated")
+            samples[i] = (os.clock() - before) * 1000
+            d.f.captures[#d.f.captures] = nil
+        end
+        assert(d.writes == 400 and d.registrations == 1 and d.switches == 1 and #d.timers == 0)
+        assert(d.ns.Scheduler.Status().state == "stopped")
+        table.sort(samples)
+        print(("PolestarCompletionist%s.toc | 400 replacements of 8 steps | CPU ms p50 %.3f p95 %.3f max %.3f")
+            :format(suffix, samples[200], samples[380], samples[400]))
+    end
+    return
+end
+
 for _, suffix in ipairs({ "", "_Camelot" }) do
     do
         local d = setup(suffix)
@@ -340,6 +408,7 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     tracking(suffix)
     deferred(suffix)
     boundaries(suffix)
+    interrupted(suffix)
     plans(suffix)
     local d = setup(suffix)
     for _, q in ipairs({ 28, 55, 123, 155, 484, 1090 }) do d.on[q] = true end

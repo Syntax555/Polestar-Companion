@@ -1,12 +1,23 @@
 -- Optional replay from the isolated pinned Polestar tree. Engine, Guides and
 -- Free internals below represent the player and test observations only.
 local folder, pin = assert(arg[1]), assert(arg[2])
+local toc, reload = assert(arg[3]), arg[4] == "reload"
+pin = pin .. "/" .. toc
 local report = print
 package.path = "tests/lua/?.lua;" .. package.path
 dofile("tests/lua/wow_stub.lua")
 dofile("tests/lua/stub_world.lua")
 local stub = _G.stub
 stub.clientBuild = "70790"
+if reload then
+    -- Only the fixture written below in verify_spike.py's temporary tree.
+    local saved = setfenv(assert(loadfile(toc .. ".fixture")), {})()
+    _G.PolestarDB, _G.PolestarCharDB = saved.account, saved.character
+    _G.PolestarCompletionistCharDB = saved.companion
+    stub.epoch = saved.epoch + 60
+    stub.world.level = 59
+    stub.world.complete({ 783, 298, 257 })
+end
 _G.IsLoggedIn = function() return stub.loggedIn == true end
 -- Same synthetic world geometry as forge-addontest/tests/addontest/api.rs.
 stub.world.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -35,7 +46,7 @@ assert(host.RegisterGuide({
 }))
 stub.addonLoaded("Example")
 local addon, companion = "PolestarCompletionist", {}
-for file in io.lines(folder .. "/" .. addon .. ".toc") do
+for file in io.lines(folder .. "/" .. toc) do
     if file:match("%.lua$") then assert(loadfile(folder .. "/" .. file))(addon, companion) end
 end
 stub.addonLoaded(addon)
@@ -45,6 +56,33 @@ stub.fire("QUEST_LOG_UPDATE")
 local read = companion.Character.Read
 local who = read("identity")
 assert(who.level == stub.world.level and who.classID == stub.world.classID and who.storage == "ready")
+local engine, nav = host.Engine, host.Nav.API
+local function active()
+    local tabs, index = engine.GetTabs()
+    return tabs[index] and tabs[index].guideId
+end
+local function assertDormant()
+    assert(companion.Scheduler.Status().state == "stopped" and not companion.Scheduler.Plan())
+end
+assertDormant()
+if reload then
+    assert(active() == normal and engine.GetStepView(1).status == "done")
+    assert(who.level == 59 and read("flags", 257).turnedInAt and not read("flags", 151).turnedInAt)
+    assert(not read("flags", 287).turnedInAt and not read("flags", 287).completed)
+    assert(not read("flags", 151).removed and not host.Guides.Get(spike))
+    _G.SlashCmdList.POLESTARCOMPLETIONISTGUIDE("back")
+    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("back")
+    assert(active() == normal and not nav.Active())
+    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("open")
+    stub.advance(0.25)
+    assert(active() == spike and engine.GetStepView(1).status == "done")
+    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("back")
+    assert(active() == normal)
+    assertDormant()
+    report(pin, "PASS: fresh process, simulated 59, stored hand-in and guide ticks, no automatic switch (stub client)")
+    return
+end
+assert(who.level == 1 and not next(stub.world.log))
 local originalFlag = stub.world.completed[555]
 stub.world.completed[555] = true
 stub.fire("QUEST_LOG_UPDATE")
@@ -53,11 +91,6 @@ assert(observed.completed and observed.polestar.completed)
 stub.world.completed[555] = originalFlag
 stub.fire("QUEST_LOG_UPDATE")
 assert(not companion.Character.Current(observed) and read("quest", 555).completed == false)
-local engine, nav = host.Engine, host.Nav.API
-local function active()
-    local tabs, index = engine.GetTabs()
-    return tabs[index] and tabs[index].guideId
-end
 local function command(message)
     _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE(message)
     stub.advance(0.25)
@@ -80,6 +113,10 @@ normalProgress()
 assert(type(_G.SlashCmdList.POLESTARCOMPLETIONISTDASH) == "function")
 assert(companion.Scheduler.Status().state == "stopped")
 report(pin, "PASS: ordinary guide advanced without opening dashboard (stub client)")
+stub.inCombat = true
+command("open")
+assert(active() == normal and not host.Guides.Get(spike))
+stub.inCombat = false
 command("open")
 assert(active() == spike and engine.GetLiveStep() == 1)
 engine.ToggleGoal(1, 1)
@@ -133,7 +170,20 @@ play("track 287")
 assert(active() == spike and not host.Guides.Get(log))
 command("back")
 normalProgress()
+play("open")
+normalProgress()
+assertDormant()
+stub.world.complete({ 783, 298 })
+stub.world.setLevel(50)
+stub.fire("QUEST_LOG_UPDATE")
+assert(not companion.Character.Current(who) and read("identity").level == 50 and read("flags", 298).completed)
+local absent = read("quest", 287)
 stub.world.accept(287, { 5, 1 })
+local accepted = read("quest", 287)
+assert(not companion.Character.Current(absent) and companion.Character.Current(accepted) and accepted.active)
+stub.world.progress(287, 1, 2)
+local partial = read("quest", 287)
+assert(not companion.Character.Current(accepted) and partial.objectives[1].have == 2 and not partial.ready)
 stub.world.accept(151, { { required = 8, type = "item" } })
 stub.world.accept(257, { 6 })
 play("track 287 151 257")
@@ -186,9 +236,28 @@ play("back")
 normalProgress()
 play("track 151 287 257")
 assert(active() == log and engine.GetLiveStep() == 3)
+local ongoing = read("quest", 257)
 stub.world.finish(257)
 stub.advance(0.5)
+local finished = read("quest", 257)
+assert(not companion.Character.Current(ongoing) and finished.ready and finished.complete and not finished.turnedInAt)
 assert(engine.GetStepView(3).status == "done" and not stub.world.completed[257])
+stub.world.turnIn(257)
+stub.advance(0.25)
+local delivered = read("quest", 257)
+assert(not companion.Character.Current(finished) and delivered.completed and delivered.turnedInAt and not delivered.active)
+local tracked = read("quest", 151)
+stub.world.abandon(151)
+stub.advance(0.25)
+local abandoned = read("quest", 151)
+assert(not companion.Character.Current(tracked) and abandoned.removed and not abandoned.completed and not abandoned.turnedInAt)
+local retained = host.Guides.Get(log)
+play("update")
+assert(host.Guides.Get(log) == retained and active() == log)
+stub.world.accept(151, { { required = 8, type = "item" } })
+assert(not companion.Character.Current(abandoned) and not read("quest", 151).removed)
+assertDormant()
+report(pin, "PASS: 1 to mixed 50, partial 287, ready vs hand-in 257, removal and reaccept 151 (stub client)")
 play("back")
 normalProgress()
 -- Run the packaged worker / action gate through real registration and
@@ -227,7 +296,7 @@ action({ kind = "defer", quest = 287, reason = "choice" }, "task")
 scheduler.Stop()
 play("back")
 normalProgress()
-for _, q in ipairs({ 151, 287, 257, 28 }) do stub.world.abandon(q) end
+for _, q in ipairs({ 151, 287, 28 }) do stub.world.abandon(q) end
 command("open")
 assert(progress() == after)
 report(pin, "PASS: native quest tracking, tick and skip reorder, busy retry, waypoint and pin, version drift and return (stub client)")
@@ -268,3 +337,11 @@ play("back")
 normalProgress()
 assert(free.IsOn() and host.Guides.Get(free.GUIDE) == plan and stub.serialize(free.State()) == state)
 report(pin, "PASS: real Polestar quest flags, registration, tick, replacement, navigation, return and Free Mode (stub client)")
+
+assertDormant()
+stub.fire("PLAYER_LOGOUT")
+local snapshot = stub.serialize({ account = _G.PolestarDB, character = _G.PolestarCharDB,
+    companion = _G.PolestarCompletionistCharDB, epoch = _G.GetServerTime() })
+local file = assert(io.open(toc .. ".fixture", "w"))
+assert(file:write("return ", snapshot))
+assert(file:close())

@@ -11,6 +11,7 @@ local function fixture()
         GetLocale = function() return f.locale or "enUS" end,
         GetBuildInfo = function() return "1.60.1", f.build or "70790", nil, 16001 end,
         IsLoggedIn = function() return f.loggedIn end,
+        UnitAffectingCombat = function(unit) assert(unit == "player") return f.combat == true end,
         C_Timer = { After = function(delay, cb)
             assert(delay == 0)
             f.timers[#f.timers + 1] = cb
@@ -34,6 +35,7 @@ local function fixture()
     end
     function host.Lookup.BuildGuide(kind, chapter)
         local def = f.builder(chapter)
+        if f.substitute then def.steps = { {}, {} } end
         def.pack, def.id = "lookup", f.foreign or ("lookup/" .. kind .. "/" .. chapter)
         return def
     end
@@ -41,6 +43,7 @@ local function fixture()
         f.registrations = f.registrations + 1
         if f.rejectGuide then return false, "refused" end
         f.guide = def
+        if f.onRegister then f.onRegister() end
         return true
     end
     function host.Engine.SetGuide(guide)
@@ -63,6 +66,7 @@ local function fixture()
     function nav.Active() return f.active ~= nil, f.active end
     function nav.Estimate(a, b, c, map, x, y)
         f.estimated = { a, b, c, map, x, y }
+        if f.onEstimate then f.onEstimate() end
         return f.seconds, f.reason
     end
     function nav.Navigate(owner, map, x, y)
@@ -204,6 +208,63 @@ local function exercise(suffix)
     assert(early.switches == 1)
 end
 
-exercise("")
-exercise("_Camelot")
+local function safety(suffix)
+    local f = fixture()
+    f.env.Polestar = f.host
+    f.load(suffix)
+    f.event(normal)
+    f.combat = true
+    f.run("open", "combat")
+    local combat = f.env.UnitAffectingCombat
+    f.env.UnitAffectingCombat = nil
+    f.run("open", "combat")
+    f.env.UnitAffectingCombat = function() return nil end
+    f.run("open", "combat")
+    f.env.UnitAffectingCombat = function() return false end
+    f.env.issecretvalue = function(value) return value == false end
+    f.run("open", "combat")
+    f.env.issecretvalue = nil
+    f.env.UnitAffectingCombat = function() error("unknown") end
+    f.run("open", "combat")
+    assert(f.plans == 0 and f.registrations == 0 and f.switches == 0)
+    f.env.UnitAffectingCombat, f.combat = combat, false
+    f.substitute = true
+    f.run("open", "refused")
+    assert(f.registrations == 0)
+    f.substitute = nil
+    f.onRegister = function()
+        f.event("lookup/free/log")
+        f.event(normal)
+    end
+    f.run("open", "changed")
+    assert(f.registrations == 1 and f.switches == 0)
+    f.run("open", "Test guide open")
+    f.rejectUpdate = "busy"
+    f.run("update", "retry queued")
+    f.combat, f.rejectUpdate = true, nil
+    f.timers[1]()
+    for _, op in ipairs({ "update", "back", "nav 1429 0.3 0.8" }) do f.run(op, "combat") end
+    assert(f.replacements == 1 and f.switches == 1 and not f.estimated)
+    f.combat, f.seconds = false, 5
+    f.onEstimate = function() f.event("lookup/free/log") end
+    f.run("nav 1429 0.3 0.8", "changed")
+    assert(not f.waypoint and not f.cancelled)
+    f.event(id)
+    f.onEstimate = function() f.combat = true end
+    f.run("nav 1429 0.3 0.8", "changed")
+    assert(not f.waypoint and not f.cancelled)
+    f.combat, f.onEstimate = false, nil
+    f.run("nav 1429 0.3 0.8", "Test target set")
+    f.combat = true
+    f.run("cancel", "combat")
+    assert(f.active and not f.cancelled)
+    f.combat = false
+    f.run("cancel", "cancelled")
+    f.run("back", "Returned")
+end
+
+for _, suffix in ipairs({ "", "_Camelot" }) do
+    exercise(suffix)
+    safety(suffix)
+end
 print("PASS: load orders, isolation, refusals, bounded retries, owner checks and return (mock)")

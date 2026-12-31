@@ -1,8 +1,8 @@
 # Polestar Companion • conditional roadmap, Phases 34–60
 
-Only Phase 34 is specified here. The later numbers are a proposed sequence for planning. Reconcile each with the owner's next brief before work begins. Every row depends on the preceding gate or an explicitly recorded independent-work exception. The [contract](../AGENTS.md), [policy decision](decisions/030-companion.md) and [EX requirements](REQUIREMENTS.md) apply throughout.
+Phases 34 and 35 follow the supplied briefs. Numbers from 36 onward are a proposed sequence for planning. Reconcile each with the owner's next brief before work begins. Every row depends on the preceding gate or an explicitly recorded independent-work exception. The [contract](../AGENTS.md), [policy decision](decisions/030-companion.md) and [EX requirements](REQUIREMENTS.md) apply throughout.
 
-## Before Phase 35
+## Phase 35 prerequisites
 
 Start with the [Phase 34 report](phases/34.md) and [implementation inventory](handoff-34.md). Recheck the branch, working changes, repository identity, owner-supplied link, manifests and reader digests. Require a reproducible package and green Completionist baseline. Preserve the existing addon ID, both TOCs, commands and per-character storage until migration, rollback and single-install behavior are proven. No project ID, supported build or release license is established. These unknowns permit independent design and offline tests only.
 
@@ -12,8 +12,8 @@ Keep the following evidence gaps visible from the start. The references for clie
 
 | Phase | Deliverable | Evidence needed to proceed |
 |---|---|---|
-| 34 | Handoff and regression baseline | Reproduce Phase 33, both TOCs and AM01–AM07. Stop here. |
-| 35 | Identity and compatibility plan | Verify checkout, upgrade paths and backup fixtures. Separate public naming from installation and storage. |
+| 34 | Handoff and regression baseline | Reproduce Phase 33, both TOCs and AM01–AM07. |
+| 35 | [Completionist live readiness and integration gate](phases/35.md) | Verify AN01–AN07 offline. AN08 remains open. Defer changes to install identity and storage. Stop here. |
 | 36 | Two-policy contract | Specify one active policy, shared facts and invariants. Require unchanged Completionist selection on the baseline. |
 | 37 | XP and cap audit | Check Polestar, Forge and native signatures, rate modifiers, source builds, missing fields and collection rights. |
 | 38 | Character observations | Gate level, XP, target and readiness updates by capability, freshness and identity. Exercise invalidation and reload. |
