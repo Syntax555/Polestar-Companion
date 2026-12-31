@@ -1,6 +1,8 @@
-# Polestar Completionist
+# [Polestar Companion](https://github.com/Syntax555/Polestar-Companion)
 
-A standalone WoW Forever companion for players who want to preserve quest opportunities across the life of a character. The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
+An independent WoW Forever addon for use with Polestar. The current development build still appears in the client as **Polestar Completionist**. Keep the existing folder and character saves. The [Phase 34 handoff](docs/phases/34.md) preserves the current package and records [what works today](docs/handoff-34.md). Speed Leveling is [planned](docs/roadmap-34-60.md). Live route recommendations remain disabled.
+
+The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
 
 The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
 

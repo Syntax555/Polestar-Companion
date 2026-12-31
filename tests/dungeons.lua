@@ -130,7 +130,7 @@ local function setup(suffix, dungeon)
     return f, run, plan, ns
 end
 
-local function stockade(suffix)
+local function stockade(suffix, emit)
     local f, run, plan = setup(suffix, stock)
     f.level, f.flags[373] = 21, true
     local early = plan()
@@ -188,7 +188,15 @@ local function stockade(suffix)
     assert(back.work.finishMap == dusk.pickupMap and back.work.finishNPC == dusk.pickupNPC)
     f:finish(377)
     assert(not get(plan().after, 377))
-    if suffix == "" then
+    if emit then
+        emit("dungeon", "stockade-prep", ("%s pickups=%s inside=%s needs=%d"):format(
+            partial.decision, table.concat(partial.pickups, ","), ids(partial.inside), get(partial.before, 378).trigger.key))
+        emit("dungeon", "early-group", ("%s inside=%s warning377=%s returns=%s"):format(
+            earlyGroup.decision, ids(earlyGroup.inside), get(earlyGroup.warnings, 377).hold, ids(earlyGroup.returns)))
+        emit("dungeon", "prepared", full.decision .. " inside=" .. ids(full.inside))
+        emit("dungeon", "return", ("%d=%s map=%d npc=%d"):format(
+            back.quest, back.step, back.work.finishMap, back.work.finishNPC))
+    elseif suffix == "" then
         print("Stockade | 373 done -> 389 -> 391 | 377 in Duskwood at level 22 | 378 after 303")
         print("Stockade | early group with " .. ids(earlyGroup.inside) .. " | skipped Duskwood pickup warned")
         print("Stockade | after pickups " .. table.concat(all.pickups, ",") .. " | six quests, eight objectives")
@@ -409,6 +417,8 @@ local function guard(suffix)
     dungeon.work[65] = task(214, "outside")
     assert(not plan())
 end
+
+if ... == "baseline" then return stockade end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     stockade(suffix)

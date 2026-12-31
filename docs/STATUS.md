@@ -1,6 +1,8 @@
-# Polestar Completionist • Phase 33
+# Polestar Companion • Phase 34
 
-**Phase 33 passed the offline performance and robustness audit.** See the [report and limits](phases/33.md) and [62 measured series](performance.tsv). [Requirements](REQUIREMENTS.md) cover 272 obligations, 237 verified, 34 planned and one unknown target-build comparison (S02).
+**Phase 34 passed the offline Completionist handoff.** The [report](phases/34.md) records the [baseline](../tests/fixtures/completionist.tsv) and [repeat measurements](phase34-performance.tsv). [Requirements](REQUIREMENTS.md) cover 289 obligations, 244 verified within their stated scopes, 44 planned and one unknown target-build comparison (S02).
+
+[Polestar Companion](https://github.com/Syntax555/Polestar-Companion) is the owner-supplied project name. The install remains Polestar Completionist 0.22.0-dev. [Decision 030](decisions/030-companion.md) registers two policies for a shared engine. The [inventory](handoff-34.md) confirms there is no running planner or Speed Leveling mode. The [roadmap](roadmap-34-60.md) after 34 is provisional.
 
 ## What changes the design
 
@@ -72,7 +74,7 @@
 
 ## Scope and non-goals
 
-The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. Completion takes priority over speed. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. Native playback and the integration test use documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. Recovery and the local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
+The companion will help WoW Forever players preserve quest opportunities across both factions, all supported characters and all levels. It will use Polestar for guides and travel and the client for live observations. In Completionist, completion takes priority over speed. The proposed Speed Leveling mode optimizes time to configured goals within shared safety and evidence constraints. Exclude forced profession changes, automated protected actions, Polestar core edits and runtime web services. Native playback and the integration test use documented guide and navigation APIs only. The [diagnostic probe](probe.md) stays separate. The per-character file holds a local owner key, observed hand-in times, positive character flag timestamps and bank samples. Recovery and the local, global, dungeon, material and city planners need explicit callers. No background planning worker runs. [Decision 001](decisions/001-integration.md) keeps the quest ledger independent of guide playback.
 
 ## Acceptance gates
 
@@ -263,4 +265,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 - With `GIT_NO_LAZY_FETCH=1`, `python3 -B tests/verify_performance.py ../scratch generated/phase05 --out ../scratch/phase33-measured` collected 39,957 samples. No hard limit failed. Eighteen series exceeded a target and six provide context only. Each manifest completed 600 local replans. Three modeled delays exceeded 100 ms overall.
 - `python3 -B tests/verify_world.py ../scratch generated/phase05 ../scratch/phase31-current --out ../scratch/phase33-world` matched all Phase 32 outputs byte for byte. Client, planner, objectives, simulator and runtime verifiers passed. `python3 -B tools/addon.py check` passed 157 Python tests, packaged simulations and syntax and lint on 74 Lua files. Clean and working ZIPs matched at 310,031 bytes, version `0.22.0-dev`.
 
-Phase 34 can start from this offline baseline. [Live validation](integration.md), individual frame overruns, combined memory, provider safety, the five quest opportunities, server evidence and [distribution rights](LICENSING.md) remain open. Stop after Phase 33.
+[Phase 34](phases/34.md) started at `de3fa2baaae4f9af316b923494f1379f0dbf56e6`. Merged the extension into AGENTS.md. Added the inventory, roadmap, Decision 030, phase report, timing summary, character fixtures and packaged regression tests. Updated README, contract tests, matrices and three scenario drivers. See [commands and file list](phases/34.md#reproduction-and-changes).
+
+- `python3 -B tools/addon.py check` passed 157 parent and 160 candidate Python tests, packaged mocks and Lua checks. Both manifests matched all 21 decisions. The 310,031-byte development archive matched the parent byte for byte.
+- The Phase 33 benchmark rerun collected 39,313 samples. No hard limit failed. Twenty-one series exceeded targets and eight of 1,200 modeled replans took over 100 ms. The offline worldwide outputs matched all 501,068 classifications with 396 unresolved IDs retained.
+
+Phase 35 can proceed with independent work after its brief and a fresh checkout check. Keep live advice blocked pending [client verification](integration.md), a safe provider, access and dependency evidence, resolution or holds for the five disputed opportunities, reliable rewards and frame and memory measurements. [Distribution rights](LICENSING.md) remain open. Stop after Phase 34.
