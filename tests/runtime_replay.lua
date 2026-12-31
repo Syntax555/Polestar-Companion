@@ -147,6 +147,17 @@ local function hostReplay()
             run(namePart .. ".lua", "Polestar", host)
         end
         if arg[3] == "world" then return dofile("tools/world.lua")(ns, folder, q, toc:find("Camelot")) end
+        if arg[3] == "performance" then
+            local function emit(metric, value) print("PC33", metric, ("%.6f"):format(value)) end
+            emit("idleKiB", idle - base)
+            dofile("tests/scheduler_bench.lua")(ns, env, ids, emit)
+            dofile("tests/dashboard_replay.lua")(ns, env, folder, emit)
+            dofile("tests/future_replay.lua")(ns, env, folder, run, emit)
+            dofile("tests/performance_replay.lua")(ns, folder, emit)
+            memory()
+            assert(loads == 1 and not next(store.cache.quests), "unexpected load or retained weak records")
+            return
+        end
         dofile("tests/ledger_replay.lua")(ns, folder)
         dofile("tests/dashboard_replay.lua")(ns, env, folder)
         assert(loads == 1 and fired == 1)
@@ -165,7 +176,7 @@ local function hostReplay()
         assert(access.Status() == "ready" and ns.CodexStatus() == "ready" and loads == 1)
         print("PASS diagnostics with loaded release, both UI counters and session reader isolation")
     end
-    if arg[3] == "world" or toc:find("Camelot") then return ledger() end
+    if arg[3] or toc:find("Camelot") then return ledger() end
 
     local hold = q.QuestRecord(555)
     bench("host record hot", 30000, function() assert(q.QuestRecord(555) == hold) end)

@@ -1,5 +1,5 @@
 -- Replay the actual sliced reverse index, Codex records and tooltip dispatcher.
-return function(ns, env, folder, run)
+return function(ns, env, folder, run, emit)
     local host, pending, ready = env.Polestar
     host.After = function(delay, fn) assert(delay == 0 and not pending) pending = fn end
     host.Fire = function(event) assert(event == "QUESTDB_ITEM_QUESTS") ready = true end
@@ -66,6 +66,18 @@ return function(ns, env, folder, run)
     table.sort(times)
     print(("49-link command, %d slices median %.3f ms max %.3f ms (mock client)"):format(
         #times, times[math.ceil(#times / 2)], times[#times]))
+    if emit then
+        -- Keep the first use and nine repeated requests, including all continuations.
+        for i = 1, 10 do
+            if i > 1 then
+                times, printed = {}, 0
+                request("15407")
+                assert(#times >= 7 and printed == 54)
+            end
+            for _, value in ipairs(times) do emit("materials", value) end
+        end
+        times = {}
+    end
     request("2318")
     assert(not post)
     cmd("tips on")

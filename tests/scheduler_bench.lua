@@ -1,7 +1,7 @@
 -- Optional release replay. Measure whole simulated OnUpdate callbacks in CPU ms.
 local function millis() return os.clock() * 1000 end
 
-return function(ns, env, ids)
+return function(ns, env, ids, emit)
     local scheduler, frame = ns.Scheduler, { events = {} }
     local create, combat, clock = env.CreateFrame, env.UnitAffectingCombat, env.debugprofilestop
     function frame:SetScript(name, fn) self[name] = fn end
@@ -46,6 +46,9 @@ return function(ns, env, ids)
         scheduler.Stop()
         assert(not frame.OnUpdate and not frame.OnEvent and not next(frame.events))
         table.sort(times)
+        if emit then
+            for _, value in ipairs(times) do emit("lookup" .. reads, value) end
+        end
         local n = #times
         local median = (times[math.floor((n + 1) / 2)] + times[math.ceil((n + 1) / 2)]) / 2
         print(("scheduler %dx: %d events, %d steps, %d reads, %d slices, %.3f CPU ms total, " ..

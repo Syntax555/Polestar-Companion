@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 32 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 33 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Performance audit](decisions/029-performance.md) | Original queue and planner changes, simulated loads and aggregate measurements. Reuse local pins for the optional audit. No profiler code, third-party tables or test recordings ship in the ZIP. |
 | [Worldwide coverage](decisions/028-worldwide.md) | Original tools and tests, counts, checksums and a reduced unresolved-ID list with evidence labels. Keep detailed per-ID joins, simulated histories, warnings and upstream inputs local. No new addon files or distribution permissions. |
 | [Horde and alternate starts](decisions/027-starts.md) | Original travel and replay changes, reduced numerical fixtures and profile totals. Check roster and transport facts locally. Exclude archives, upstream code, text, map data, catalogs and detailed traces from the package. |
 | [Alliance acceptance](decisions/026-alliance.md) | Original replay, reduced numeric tests and aggregate results. Keep input records, map frames and detailed generated traces local. No upstream archive, engine, catalog or guide text enters the package. |

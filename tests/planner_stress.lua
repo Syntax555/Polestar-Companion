@@ -1,6 +1,6 @@
 -- Only the ID set comes from the pinned ledger. Synthetic geography,
 -- independent rules and simulated costs isolate the incremental rankings.
-return function(ns, ids)
+return function(ns, ids, emit)
     assert(#ids == 6593)
     local seed, expected, times = 2101, {}, {}
     local function draw(n)
@@ -78,6 +78,10 @@ return function(ns, ids)
         winner = compare()
     end
     for _, q in ipairs(ids) do assert(p:Explain(q).quest == q, "lost ID " .. q) end
+    if emit then
+        for _, value in ipairs(times) do emit("ranking", value) end
+        emit("rankingKiB", heap)
+    end
     table.sort(times)
     print(("PASS: %d planner IDs, %d linear comparisons, peak %d candidates, " ..
         "heap delta %.2f KiB, review p95 %.3f CPU ms"):format(

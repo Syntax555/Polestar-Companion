@@ -68,13 +68,16 @@ return function(e)
         local s = self:screen()
         assert(s:find(value, 1, true), value .. " missing in " .. s)
     end
-    function ui:finish()
+    function ui:finish(record)
         local times = {}
         while self.frame.scripts.OnUpdate do
             local before = os.clock()
             self.frame.scripts.OnUpdate()
             times[#times + 1] = (os.clock() - before) * 1000
             assert(#times <= 6600)
+        end
+        if record then
+            for _, value in ipairs(times) do record(value) end
         end
         table.sort(times)
         return #times, times[math.ceil(#times * 0.95)], times[#times]
@@ -83,11 +86,12 @@ return function(e)
         self.find:SetText(id .. "")
         self.find.scripts.OnEnterPressed()
     end
-    function ui:walk(ids)
-        self:click("Quests")
+    function ui:walk(ids, record)
         local n, before = 0, self.made
         for page = 1, math.ceil(#ids / 8) do
-            if page > 1 then self:click(">") end
+            local start = os.clock()
+            self:click(page == 1 and "Quests" or ">")
+            if record then record((os.clock() - start) * 1000) end
             for _, row in ipairs(self.rows) do
                 if row.visible then
                     n = n + 1
