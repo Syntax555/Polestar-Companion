@@ -1,6 +1,6 @@
 -- Packaged Lua 5.1 simulation. Quest IDs come from the Phase 05 ledger.
 -- Counts, identities, professions, objective progress and dates are synthetic.
-local addon, folder = "PolestarCompletionist", arg[1] .. "/"
+local addon, folder = "PolestarCompanion", arg[1] .. "/"
 local function constant(v) return function() return v end end
 
 local function fixture(suffix, db, guid, declined)
@@ -10,7 +10,7 @@ local function fixture(suffix, db, guid, declined)
         history = {}, log = {}, captures = {}, flags = {}, objectives = {}, bankReads = 0 }
     local env = {
         assert = assert, error = error, pcall = pcall, ipairs = ipairs, next = next, pairs = pairs, select = select,
-        math = math, table = table, type = type, getmetatable = getmetatable, tonumber = tonumber, SlashCmdList = {},
+        math = math, table = table, type = type, getmetatable = getmetatable, tonumber = tonumber, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
         print = function(line)
             assert(not line:find("private"))
             f.captures[#f.captures + 1] = line
@@ -31,7 +31,7 @@ local function fixture(suffix, db, guid, declined)
         GetServerTime = function() return f.now end,
         IsLoggedIn = function() return f.online == true end,
         CreateFrame = function(kind) assert(kind == "Frame" and not f.created) f.created = true return f end,
-        PolestarCompletionistCharDB = db,
+        PolestarCompanionCharDB = db,
         C_QuestLog = {
             GetNumQuestLogEntries = function() return #f.log, f.quests or 0 end,
             GetMaxNumQuestsCanAccept = constant(40), GetMaxNumQuests = constant(100),
@@ -77,7 +77,7 @@ local function fixture(suffix, db, guid, declined)
     assert(f.created and f.reads == 0 and ns.Scheduler.Status().state == "stopped")
     f:fire("ADDON_LOADED", "Polestar")
     f:fire("ADDON_LOADED", addon)
-    assert(ns.Character.Read("identity").reason == "offline" and env.PolestarCompletionistCharDB == db)
+    assert(ns.Character.Read("identity").reason == "offline" and env.PolestarCompanionCharDB == db)
     return ns.Character, f, env, ns.Ledger, ns
 end
 

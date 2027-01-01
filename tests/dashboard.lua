@@ -7,12 +7,13 @@ local function exercise(suffix, german)
     f:login()
     f.locale = german and "deDE" or "enUS"
     local ui = attach(e)
-    assert(e.SLASH_POLESTARCOMPLETIONISTDASH1 == "/pcdash" and ui.made == 0)
+    assert(e.SLASH_POLESTARCOMPANIONDASH1 == "/pcdash" and ui.made == 0)
     local visits, shopping = german and "Besuche" or "Visits", german and "Einkauf" or "Shopping"
     local refresh = german and "Aktualisieren" or "Refresh"
     ui.toggle()
     assert(ui:finish() == 1)
     ui:has("QuestDB 0.5.1")
+    ui:has("Polestar Companion")
     local before = ui.made
     local ids = { 17, 27, 28, 47, 60, 62, 87, 151, 257, 282, 287, 555, 7321 }
     local valid, lookups = true, 0
@@ -125,7 +126,7 @@ local function exercise(suffix, german)
     bundle.at = at - 1
     ui:click(visits)
     assert(not ui:screen():find("mine"))
-    local settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    local settings = e.SlashCmdList.POLESTARCOMPANIONSETTINGS
     -- Each fake clock read advances 0.2 ms. The same visible callback
     -- should yield earlier in low mode without changing the catalog.
     e.debugprofilestop = function() clock = clock + 0.2 return clock end

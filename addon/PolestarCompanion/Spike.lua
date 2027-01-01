@@ -5,7 +5,7 @@ local id, owner = "lookup/" .. kind .. "/" .. chapter, "PolestarCompletionist.Sp
 
 local messages = {
     enUS = {
-        title = "Completionist test", first = "Check this task by hand to test progress.",
+        title = "Polestar Companion • Completionist test", first = "Check this task by hand to test progress.",
         second = "Keep this task open and run /pcspike update.",
         updated = "Verify that the first task stayed checked.", revision = "Progress check • %d",
         note = "Return with /pcspike back.",
@@ -24,7 +24,7 @@ local messages = {
         failed = "Could not confirm the action. Check the guide in Polestar.",
     },
     deDE = {
-        title = "Completionist-Test", first = "Hake diese Aufgabe von Hand ab, um den Fortschritt zu testen.",
+        title = "Polestar Companion • Completionist-Test", first = "Hake diese Aufgabe von Hand ab, um den Fortschritt zu testen.",
         second = "Lass diese Aufgabe offen und gib /pcspike update ein.",
         updated = "Prüfe, ob die erste Aufgabe abgehakt blieb.", revision = "Fortschrittsprüfung • %d",
         note = "Mit /pcspike back kehrst du zurück.",
@@ -165,8 +165,7 @@ command = function(input, retry)
     local ok, key, seconds = pcall(run, input, check, text, retry)
     local message = ok and text[key] or text.failed
     if ok and key == "target" then message = message:format(seconds) end
-    print("Polestar Completionist — " .. message)
+    print("Polestar Companion — " .. message)
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTSPIKE1 = "/pcspike"
-_G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE = function(input) command(input, false) end
+ns.Bind("SPIKE", "/pcspike", function(input) command(input, false) end)

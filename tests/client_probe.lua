@@ -20,7 +20,10 @@ local function setup(suffix)
         GetLocale = function() return "deDE" end,
         GetBuildInfo = function() return "1.60.1", "70790", private, 16001 end,
         issecretvalue = function(value) return value == secret end,
-        C_AddOns = { IsAddOnLoaded = function() return true, false end },
+        C_AddOns = {
+            DoesAddOnExist = function(name) assert(name == "PolestarCompletionist") return false end,
+            IsAddOnLoaded = function(name) return name == "Polestar", false end,
+        },
         WOW_PROJECT_ID = 1, _VERSION = "Lua 5.1",
     }, { __index = _G })
     env._G = env
@@ -36,6 +39,7 @@ local function setup(suffix)
     assert(env.SLASH_POLESTARCOMPLETIONISTPROBE1 == "/pcprobe")
     local function run(arg)
         env.SlashCmdList.POLESTARCOMPLETIONISTPROBE(arg or "")
+        assert(env.message:find("Polestar Companion Probe | ", 1, true) == 1)
         return env[db]
     end
     return env, frame, run
@@ -99,6 +103,8 @@ local function exercise(suffix, marker)
     assert(r.schema == 1 and r.variant == marker and r.reference == "match")
     assert(r.lua == "Lua 5.1" and r.projectID == 1 and r.locale == "deDE")
     assert(r.polestarAtLoad == "loading" and r.polestarNow == "loaded")
+    assert(r.legacyAtLoad.exists == false and r.legacyAtLoad.loadedOrLoading == false and r.legacyAtLoad.loaded == false)
+    assert(r.legacyNow.exists == false and r.legacyNow.loadedOrLoading == true and r.legacyNow.loaded == true)
     assert(r.order == "ADDON_LOADED > PLAYER_LOGIN > PLAYER_ENTERING_WORLD")
     assert(r.events.ADDON_LOADED.count == 1 and early.events.PLAYER_LOGIN.count == 0)
     assert(r.events.PLAYER_ENTERING_WORLD.count == 2 and r.events.GROUP_JOINED.arity == 2)
@@ -118,6 +124,10 @@ local function exercise(suffix, marker)
     timer()
     assert(r.timer == "fired" and r.delaySeconds == 0.25)
     checkPrivacy(r)
+    env.C_AddOns.DoesAddOnExist = function() return secret end
+    env.C_AddOns.IsAddOnLoaded = function() error(private) end
+    local unavailable = run().legacyNow
+    assert(unavailable.exists == "unknown" and unavailable.loadedOrLoading == "unknown" and unavailable.loaded == "unknown")
     for _ = 1, 65536 do frame:OnEvent("QUEST_LOG_UPDATE") end
     assert(r.events.QUEST_LOG_UPDATE.count == 0 and run().events.QUEST_LOG_UPDATE.count == 65535)
     assert(not run("clear"))
@@ -142,6 +152,7 @@ env.GetBuildInfo = function() return "1.60.1", "70791", "", 16001 end
 local changed = run()
 assert(changed.reference == "mismatch" and changed.order == "ADDON_LOADED")
 assert(changed.playerReady and changed.polestarNow == "unknown")
+assert(changed.legacyNow.loadedOrLoading == true and changed.legacyNow.loaded == "unknown")
 assert(env.message:find("Snapshot") and not changed.samples.UnitLevel)
 env.GetBuildInfo = function() return "1.60.1", "70790", "", 16000 end
 assert(run().reference == "mismatch")

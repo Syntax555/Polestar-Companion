@@ -1,11 +1,11 @@
 -- Cancellation, combat, clock failures and stale callbacks under both packaged TOCs.
-local addon, folder = "PolestarCompletionist", arg[1] .. "/"
+local addon, folder = "PolestarCompanion", arg[1] .. "/"
 
 local function fixture(suffix)
     local f = { events = {}, now = 0, combat = false, calls = 0, creates = 0 }
     local env = {
         assert = assert, type = type, pairs = pairs, pcall = pcall, table = table, math = math,
-        SlashCmdList = {}, issecretvalue = function(value) return value == "restricted" end,
+        SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(), issecretvalue = function(value) return value == "restricted" end,
         UnitAffectingCombat = function(unit) assert(unit == "player") return f.combat end,
         debugprofilestop = function() return f.now end,
         CreateFrame = function() f.creates = f.creates + 1 return f end,

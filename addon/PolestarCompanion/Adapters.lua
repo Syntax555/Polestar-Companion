@@ -1,5 +1,5 @@
 -- Read on demand. A matching API surface says nothing about loaded quest data.
-local _, ns = ...
+local addon, ns = ...
 
 local function read(check, fallback)
     local ok, value = pcall(check)
@@ -10,6 +10,44 @@ end
 function ns.Locale()
     local ok, value = pcall(_G.GetLocale)
     return ok and value == "deDE" and "deDE" or "enUS"
+end
+
+-- Phase 35 cannot see us. Only permit a single writer, even during load
+-- or a queued update. A conflict stays latched until a clean reload.
+local legacy = "PolestarCompletionist"
+local function exclusive()
+    local api, secret = _G.C_AddOns, _G.issecretvalue
+    if addon ~= "PolestarCompanion" or not api or _G.PolestarCompletionistCharDB ~= nil
+        or _G.SLASH_POLESTARCOMPLETIONIST1 or _G.SlashCmdList.POLESTARCOMPLETIONIST then return false end
+    local exists = api.DoesAddOnExist(legacy)
+    local loading, loaded = api.IsAddOnLoaded(legacy)
+    if secret and (secret(exists) or secret(loading) or secret(loaded)) then return false end
+    return exists == false and loading == false and loaded == false
+end
+
+function ns.Owned(loadedName)
+    if ns.blocked then return false end
+    if loadedName ~= legacy and read(exclusive, false) then return true end
+    ns.blocked = true
+    if _G.print then
+        _G.print(ns.Locale() == "deDE"
+            and "Polestar Companion pausiert. Alte Installation oder Ladestatus unklar. Prüfe den AddOns-Ordner."
+            or "Polestar Companion paused. Previous addon present or load state unclear. Check your AddOns folder.")
+    end
+    return false
+end
+
+ns.Owned()
+
+function ns.Bind(suffix, alias, callback)
+    if ns.blocked then return end
+    local key = "POLESTARCOMPANION" .. suffix
+    local token = "SLASH_" .. key .. "1"
+    if _G[token] or _G.SlashCmdList[key] then return end
+    _G[token] = alias
+    _G.SlashCmdList[key] = function(input)
+        if ns.Owned() then return callback(input) end
+    end
 end
 
 local function client()
@@ -105,7 +143,7 @@ local function observe(host)
 end
 
 function ns.GuideAccess(check)
-    if check.client ~= "match" or check.guides ~= "present"
+    if not ns.Owned() or check.client ~= "match" or check.guides ~= "present"
         or type(_G.IsLoggedIn) ~= "function" or _G.IsLoggedIn() ~= true then return nil, "unavailable" end
     local host = _G.Polestar
     local s = observe(host)
@@ -126,7 +164,7 @@ end
 function ns.GuideCurrent(s, api, selection)
     return session == s and _G.Polestar == s.host and s.host.Nav.API == api and api.version == 1
         and guides() == "present" and ns.ClientBuild() == "match" and _G.IsLoggedIn() == true
-        and outOfCombat() and s.selection == selection
+        and outOfCombat() and s.selection == selection and ns.Owned()
 end
 
 -- Serialize the two command surfaces, including callbacks from Polestar.
@@ -142,7 +180,7 @@ function ns.GuideCommand(check, publish, ...)
     return result, detail
 end
 
-if _G.Polestar then
+if not ns.blocked and _G.Polestar then
     local check = ns.Inspect()
     if check.client == "match" and check.guides == "present" then pcall(observe, _G.Polestar) end
 end

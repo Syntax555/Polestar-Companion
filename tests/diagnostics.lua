@@ -9,8 +9,8 @@ end
 
 local function setup(suffix, db, declined)
     local c, f, e, _, ns = fixture(suffix, db, nil, declined)
-    local cmd = assert(e.SlashCmdList.POLESTARCOMPLETIONISTDIAG)
-    assert(e.SLASH_POLESTARCOMPLETIONISTDIAG1 == "/pcdiag")
+    local cmd = assert(e.SlashCmdList.POLESTARCOMPANIONDIAG)
+    assert(e.SLASH_POLESTARCOMPANIONDIAG1 == "/pcdiag")
     local function run(arg)
         f.captures = {}
         cmd(arg or "")
@@ -25,7 +25,7 @@ end
 local function failures(suffix)
     local c, f, e, ns, run = setup(suffix, nil, "BAG_UPDATE_DELAYED")
     local initial = run()
-    has(initial, "phase=35")
+    has(initial, "phase=36")
     has(initial, "client=match")
     has(initial, "events=partial")
     has(initial, "QuestDB=missing Codex=missing")
@@ -67,7 +67,8 @@ local function readers(suffix)
     local touched = 0
     local function forbidden() touched = touched + 1 fail() end
     q.QuestIds, q.ItemQuests, q.Load, codex.Load = forbidden, forbidden, forbidden, forbidden
-    e.C_AddOns = { IsAddOnLoaded = function() return true, true end, GetAddOnMetadata = function() return "0.5.1" end }
+    e.C_AddOns = dofile("tests/fixtures/loader.lua")({
+        IsAddOnLoaded = function() return true, true end, GetAddOnMetadata = function() return "0.5.1" end })
     e.Polestar = { API = { version = 1 }, QuestDB = q, version = "0.5.1", Codex = codex }
     local access = ns.QuestData
     has(run(), "QuestDB=ready Codex=ready")
@@ -106,23 +107,23 @@ local function recovery(suffix)
     local c, f, e, ns, run = setup(suffix, original)
     has(run(), "storage=invalid")
     has(run(), "/pcdiag repair")
-    assert(e.PolestarCompletionistCharDB == original and c.Read("bank", 733).state == "unknown")
+    assert(e.PolestarCompanionCharDB == original and c.Read("bank", 733).state == "unknown")
     f.combat = true
     has(run("repair"), "skipped")
-    assert(e.PolestarCompletionistCharDB == original)
+    assert(e.PolestarCompanionCharDB == original)
     f.combat = false
     f.build = "70791"
     has(run("repair"), "skipped")
-    assert(e.PolestarCompletionistCharDB == original)
+    assert(e.PolestarCompanionCharDB == original)
     f.build = "70790"
     local swapped = { owner = owner, version = 2, bank = {}, turnedIn = {} }
-    e.PolestarCompletionistCharDB = swapped
+    e.PolestarCompanionCharDB = swapped
     has(run("repair"), "skipped")
-    assert(e.PolestarCompletionistCharDB == swapped)
-    e.PolestarCompletionistCharDB = original
+    assert(e.PolestarCompanionCharDB == swapped)
+    e.PolestarCompanionCharDB = original
     local before = c.Stamp()
     has(run("repair"), "Storage repaired")
-    local db = e.PolestarCompletionistCharDB
+    local db = e.PolestarCompanionCharDB
     assert(before ~= c.Stamp() and db ~= original and db.bank[733].count == 4 and not db.bank[2318])
     assert(original.bank[2318].count == -1 and ns.Ledger.Lookup(27).ever and ns.Ledger.Lookup(90).ever)
     has(run(), "storage=ready settings=ready")
@@ -130,7 +131,7 @@ local function recovery(suffix)
     db.settings.budget = -1
     f:fire("PLAYER_ENTERING_WORLD")
     has(run(), "/pcsettings reset")
-    e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("reset")
+    e.SlashCmdList.POLESTARCOMPANIONSETTINGS("reset")
     has(run(), "settings=ready")
     assert(db.bank[733].count == 4 and db.turnedIn[27] == at)
     db.completedAt = false
@@ -140,7 +141,7 @@ local function recovery(suffix)
     local legacy = { version = 1, owner = owner, bankAt = at, bank = { [733] = 4, [2318] = -1 } }
     local _, _, migrated, _, fix = setup(suffix, legacy)
     has(fix("repair"), "Storage repaired")
-    assert(migrated.PolestarCompletionistCharDB.version == 2 and migrated.PolestarCompletionistCharDB.bank[733].count == 4)
+    assert(migrated.PolestarCompanionCharDB.version == 2 and migrated.PolestarCompanionCharDB.bank[733].count == 4)
     local oversized = { owner = owner, version = 2, turnedIn = {}, bank = {} }
     for i = 1, 129 do oversized.bank[i] = { at = at, count = 1 } end
     for _, old in ipairs({ "private", oversized, { owner = "private-alt", version = 2 }, { owner = owner, version = 3 },
@@ -148,12 +149,12 @@ local function recovery(suffix)
         { owner = owner, version = 1, bank = {}, extra = true } }) do
         local _, _, env, _, check = setup(suffix, old)
         has(check("repair"), "skipped")
-        assert(env.PolestarCompletionistCharDB == old)
+        assert(env.PolestarCompanionCharDB == old)
     end
     local _, swappedPlayer, env, _, attempt = setup(suffix, original)
     swappedPlayer.guid = "private-alt"
     has(attempt("repair"), "skipped")
-    assert(env.PolestarCompletionistCharDB == original)
+    assert(env.PolestarCompanionCharDB == original)
 end
 
 local function perf(suffix)
@@ -243,11 +244,11 @@ local function copy(suffix)
     local function private() reads = reads + 1 fail() end
     e.GetMoney, e.UnitGUID, e.UnitName, e.C_QuestLog.GetAllCompletedQuestIDs = private, private, private, private
     e.C_Item.GetItemCount, e.SendChatMessage = private, private
-    e.PolestarCompletionistCharDB.settings.budget = 987654321
+    e.PolestarCompanionCharDB.settings.budget = 987654321
     assert(run("export") == "" and focused and ui.frame.visible and selected == ui.find.text)
     assert(fallback:sub(#fallback - #selected + 1) == selected)
     assert(#selected < 1200 and not selected:find("private") and not selected:find("987654321"))
-    has(selected, "Polestar Completionist 0.22.0-dev  report=1  phase=35")
+    has(selected, "Polestar Companion 0.22.0-dev  report=1  phase=36")
     has(selected, "QuestDB=missing Codex=missing")
     if arg[2] == "--sample" and suffix == "" then print(selected) end
     local original, made = selected, ui.made

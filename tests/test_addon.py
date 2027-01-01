@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from tools import addon
@@ -22,6 +23,10 @@ class Scaffold(unittest.TestCase):
 
     def test_archive_reproducibility_and_exact_scope(self):
         archive = addon.package()
+        with patch.object(addon, "DIST", self.root / "dist"):
+            artifact = addon.build()
+            self.assertEqual(artifact.name, "PolestarCompanion.zip")
+            self.assertEqual(artifact.read_bytes(), archive)
         for path in self.source.iterdir():
             os.utime(path, (1000000000, 1000000000))
             path.chmod(0o644)
@@ -29,16 +34,19 @@ class Scaffold(unittest.TestCase):
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip())
             reviewed = ["Actions.lua", "Adapters.lua", "Character.lua", "Choices.lua", "City.lua", "Dashboard.lua", "Diagnostics.lua", "Dungeons.lua", "Future.lua", "Guide.lua", "Ledger.lua",
-                        "Materials.lua", "Objectives.lua", "Observations.lua", "Planner.lua", "PolestarCompletionist.toc",
-                        "PolestarCompletionist_Camelot.toc", "QuestData.lua", "Readiness.lua", "Recovery.lua", "Scheduler.lua", "Settings.lua",
+                        "Materials.lua", "Objectives.lua", "Observations.lua", "Planner.lua", "PolestarCompanion.toc",
+                        "PolestarCompanion_Camelot.toc", "QuestData.lua", "Readiness.lua", "Recovery.lua", "Scheduler.lua", "Settings.lua",
                         "Spike.lua", "Status.lua", "Travel.lua"]
-            self.assertEqual(z.namelist(), [f"PolestarCompletionist/{f}" for f in reviewed])
+            self.assertEqual(z.namelist(), [f"PolestarCompanion/{f}" for f in reviewed])
             for name in z.namelist():
                 self.assertEqual(z.read(name), (self.root / name).read_bytes())
             self.assertIn(b"## OptionalDeps: Polestar\n", z.read(f"{addon.NAME}/{addon.TOCS[0]}"))
             for toc in addon.TOCS:
+                self.assertIn(b"## Title: Polestar Companion\n", z.read(f"{addon.NAME}/{toc}"))
+                for key in ("Notes", "Notes-deDE"):
+                    self.assertIn(f"## {key}: Completionist".encode(), z.read(f"{addon.NAME}/{toc}"))
                 self.assertIn(b"## Version: 0.22.0-dev\n", z.read(f"{addon.NAME}/{toc}"))
-                self.assertIn(b"## SavedVariablesPerCharacter: PolestarCompletionistCharDB\n",
+                self.assertIn(b"## SavedVariablesPerCharacter: PolestarCompanionCharDB\n",
                               z.read(f"{addon.NAME}/{toc}"))
 
     def test_unreviewed_files_fail_closed(self):
@@ -59,8 +67,9 @@ class Scaffold(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "disagree"):
             addon.package(self.source)
         for before, after in (("16001", "11303"), ("OptionalDeps", "Dependencies"),
+                              ("Polestar Companion", "Polestar Completionist"),
                               ("SavedVariablesPerCharacter", "SavedVariables"),
-                              ("PolestarCompletionistCharDB", "PolestarDB"),
+                              ("PolestarCompanionCharDB", "PolestarCompletionistCharDB"),
                               ("Status.lua", "../Status.lua"), ("Adapters.lua", "Status.lua"),
                               ("## Notes:", "## Interface: 1\n## Notes:")):
             with self.subTest(after=after):
@@ -73,7 +82,9 @@ class Scaffold(unittest.TestCase):
         neighbor = self.addons / "Polestar"
         neighbor.mkdir()
         (neighbor / "untouched").write_text("original")
+        self.assertIsNone(addon.check_install(self.addons))
         target = addon.deploy(self.addons)
+        self.assertEqual(addon.check_install(self.addons), target)
         with ZipFile(BytesIO(addon.package())) as z:
             self.assertEqual({f.name for f in target.iterdir()}, set(addon.FILES))
             for path in target.iterdir():
@@ -90,6 +101,44 @@ class Scaffold(unittest.TestCase):
         (self.addons / addon.NAME.lower()).mkdir()
         with self.assertRaises(FileExistsError):
             addon.deploy(self.addons)
+
+    def test_legacy_or_misnamed_folder_alone_or_alongside_current_install(self):
+        for name in ("PolestarCompletionist", "polestarCOMPLETIONIST", "Polestar Completionist", "Polestar Companion"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as work:
+                addons = Path(work) / "AddOns"
+                other = addons / name
+                other.mkdir(parents=True)
+                marker = other / (name + ".toc")
+                marker.write_text("local copy")
+                current = addons / addon.NAME
+                for installed in (False, True):
+                    if installed:
+                        shutil.copytree(addon.SOURCE, current)
+                    for op in (addon.check_install, addon.deploy):
+                        with self.assertRaisesRegex(FileExistsError, "duplicate or misnamed"):
+                            op(addons)
+                    self.assertEqual(current.exists(), installed)
+                    self.assertEqual(marker.read_text(), "local copy")
+                other.rename(Path(work) / "backup")
+                self.assertEqual(addon.check_install(addons), current)
+                with self.assertRaises(FileExistsError):
+                    addon.deploy(addons)
+                self.assertEqual((current / addon.TOCS[0]).read_bytes(), (addon.SOURCE / addon.TOCS[0]).read_bytes())
+
+    def test_install_check_rejects_nested_missing_and_mixed_manifests(self):
+        folder = self.addons / addon.NAME
+        shutil.copytree(addon.SOURCE, folder / addon.NAME)
+        with self.assertRaisesRegex(FileExistsError, "nested"):
+            addon.check_install(self.addons)
+        (folder / addon.NAME).rename(self.root / "backup")
+        for toc in addon.TOCS:
+            with self.assertRaisesRegex(FileExistsError, "both TOCs"):
+                addon.check_install(self.addons)
+            (folder / toc).touch()
+        self.assertEqual(addon.check_install(self.addons), folder)
+        (folder / "PolestarCompletionist.toc").touch()
+        with self.assertRaisesRegex(FileExistsError, "both TOCs"):
+            addon.check_install(self.addons)
 
     def test_linked_source_or_deployment(self):
         module = self.source / "Status.lua"
@@ -112,7 +161,8 @@ class Scaffold(unittest.TestCase):
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         shutil.copyfile(addon.ROOT / ".gitignore", self.root / ".gitignore")
         hidden = [".env", ".env.local", "addon/dev.key", "test.pem", "WTF/Account/data.lua",
-                  "SavedVariables/test.lua", "PolestarCompletionistProbe.lua", "secrets.json",
+                  "SavedVariables/test.lua", "PolestarCompletionistProbe.lua", "PolestarCompletionist.lua",
+                  "Polestar.lua", "PolestarCompanion.lua", ".polestar-test.tmp", "secrets.json",
                   "private/notes", "dist/package.zip"]
         result = subprocess.run(["git", "-c", "core.excludesfile=" + os.devnull, "check-ignore",
                                  "--stdin"], input="\n".join(hidden + ["addon/Status.lua"]) + "\n",

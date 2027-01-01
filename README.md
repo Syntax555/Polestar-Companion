@@ -1,8 +1,8 @@
-# [Polestar Companion](https://github.com/Syntax555/Polestar-Companion)
+# [Polestar Companion](https://github.com/Syntax555/PolestarCompanion)
 
-An independent WoW Forever addon for use with Polestar. The current development build still appears in the client as **Polestar Completionist**. Keep the existing folder and character saves. The [Phase 34 handoff](docs/phases/34.md) preserves the current package and records [what works today](docs/handoff-34.md). Speed Leveling is [planned](docs/roadmap-34-60.md). Live route recommendations remain disabled.
+An independent WoW Forever addon for use with Polestar. **Completionist** helps you track quests, spot choices that could close off other quests and review supplies. Live route recommendations remain disabled. [Speed Leveling](docs/roadmap-34-60.md) is planned.
 
-The [Phase 35 development build](docs/phases/35.md) checks combat and selection changes before switching guides and refuses conflicting quest-log reads. Run `/pcdiag` and look for `phase=35`. Follow the [installation and test procedure](docs/integration.md#phase-35-test-session) on a test character. Client verification is pending.
+**Before upgrading** close the game and [back up and transfer each character’s saved data](docs/upgrade.md). Move `PolestarCompletionist` out of AddOns before installing `PolestarCompanion`. A folder rename alone cannot transfer your saves. The [offline migration tests](docs/phases/36.md) passed. [Live verification](docs/integration.md#phase-36-test-session) is pending.
 
 The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
 
@@ -26,8 +26,8 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 
 ## Try the companion
 
-1. Build the [development ZIP](#development) and close the client. Extract `dist/PolestarCompletionist.zip` into `Interface/AddOns`. Both TOCs should sit directly inside `PolestarCompletionist`.
-2. Run `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
+1. Follow the [install and upgrade guide](docs/upgrade.md). The [development build](#development) produces `dist/PolestarCompanion.zip`. Both TOCs belong directly inside `Interface/AddOns/PolestarCompanion`.
+2. If the companion reports a conflict, close the game and [check the installation](docs/upgrade.md) before entering commands. Otherwise run `/pcdiag` for `phase=36` and `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
 3. Before accepting a quest, try `/pcchoice 555` to see whether another quest could close it. Use `/pcchoice 287 282` to check both directions for a specific pair. In the reviewed Codex, 555 and 7321 exclude each other. Taking 287 may close 282, with no reverse closure listed.
 
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
@@ -112,7 +112,7 @@ On the reference build, use these commands after login. A `?` means the client c
 
 Check an item while your character bank is open to save a sample. After closing it, the same command labels the last readable quantity as historical. Recheck at the bank after moving items. The addon never treats historical stock as available.
 
-The client saves `PolestarCompletionistCharDB` per character. It contains the character GUID, observed hand-in times, timestamps of positive character completion flags and up to 128 requested bank samples. Keep your SavedVariables file private. The companion never uploads it. See [storage and rollback](docs/decisions/010-character-state.md) and [what was tested](docs/phases/14.md).
+Both manifests declare `PolestarCompanionCharDB` per character. It contains the character GUID, observed hand-in times, timestamps of positive character completion flags and up to 128 requested bank samples. Keep your SavedVariables file private. The companion never uploads it. See [storage and rollback](docs/decisions/010-character-state.md) and [what was tested](docs/phases/14.md).
 
 **Deutsch** · `/pcstatus recovery 654` gibt Hinweise zur manuellen Prüfung. Achte vor der Verwendung des Questgegenstands auf das Zeitlimit. `/pcstatus character` zeigt Charakterwerte und den Speicherstatus. Mit `/pcstatus item 733` prüfst du den Bestand. Öffne dafür die Charakterbank. Bei geschlossener Bank ist der gespeicherte Wert ein früherer Stand. Ein `?` bedeutet, dass der Wert unbekannt ist.
 
@@ -125,7 +125,7 @@ On the [reference build](docs/research/forever-api.md), sign in with Polestar en
 | `/pcguide track 287 151` | Replace the example numbers with up to eight distinct active quest IDs in your preferred order. Polestar tracks the objectives. An unavailable row holds the entire update. |
 | `/pcguide point 1429 0.3 0.8` | Use your own UI map ID and decimal coordinates from 0 to 1. This example means 30%, 80%. Polestar supplies the arrow and pin. Verify the destination yourself. |
 | `/pcguide update` | Refresh the current chapter. Repeat `track` with a different order to move quests. |
-| `/pcguide back` | Return to the ordinary guide observed before opening Completionist. The return point expires at reload. |
+| `/pcguide back` | Return to the ordinary guide observed before opening the Completionist guide. The return point expires at reload. |
 
 `/pcguide open` requires a current action from the internal planner. This development build starts no planning worker. Use `track` or `point` independently. A manual tick in Polestar records checklist progress only. Confirm actual credit with `/pcledger`. The adapter leaves active Free Mode, other Lookup guides and unrelated navigation alone. Finish or clear an ambiguous target in Polestar first.
 
@@ -168,17 +168,17 @@ The generator writes two private evaluation files under `generated/phase12/` and
 
 ## Replay native guides
 
-Run `lua5.1 tests/guide.lua addon/PolestarCompletionist` for both manifests. With the [pinned checkout](docs/phases/04.md) available locally, run `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_spike.py ../scratch/polestar`. The optional replay checks both packaged manifests against both pinned Polestar engines, including a separate process for simulated reload. It uses synthetic character data only.
+Run `lua5.1 tests/guide.lua addon/PolestarCompanion` for both manifests. With the [pinned checkout](docs/phases/04.md) available locally, run `GIT_NO_LAZY_FETCH=1 python3 -B tests/verify_spike.py ../scratch/polestar`. The optional replay checks both packaged manifests against both pinned Polestar engines, including a separate process for simulated reload. It uses synthetic character data only. Add `--phase35 ../Phase-35-PolestarCompletionist.zip` to replay an upgrade from the [verified parent package](docs/phases/36.md#reproduction).
 
 ## Replay interrupted plans
 
-Run `lua5.1 tests/recovery.lua addon/PolestarCompletionist --bench` for both manifests and an optional timing sample. With the [pinned inventory](docs/phases/05.md), run `python3 -B tests/verify_recovery.py ../scratch generated/phase05` and `python3 -B tests/verify_client.py ../scratch/WoW-Addons`.
+Run `lua5.1 tests/recovery.lua addon/PolestarCompanion --bench` for both manifests and an optional timing sample. With the [pinned inventory](docs/phases/05.md), run `python3 -B tests/verify_recovery.py ../scratch generated/phase05` and `python3 -B tests/verify_client.py ../scratch/WoW-Addons`.
 
 The [scenarios](docs/phases/23.md) cover out-of-order credit, abandonment, reconnects, changes of location, invitations and time-sensitive decisions. The internal review needs a trusted caller with current routes and mechanic evidence. The slash command offers manual checks only. It never accepts a quest, answers a prompt or starts a planner.
 
 ## Replay local objectives
 
-Run `lua5.1 tests/objectives.lua addon/PolestarCompletionist --bench` to compare camps, replay a sequence of random drops and check cave exits under both manifests. In the Jasperlode example, a kill can advance three objectives. Only the player's quest log confirms which ones advanced.
+Run `lua5.1 tests/objectives.lua addon/PolestarCompanion --bench` to compare camps, replay a sequence of random drops and check cave exits under both manifests. In the Jasperlode example, a kill can advance three objectives. Only the player's quest log confirms which ones advanced.
 
 With the [pinned inventory](docs/phases/05.md) and local upstream inputs, run `python3 -B tests/verify_objectives.py ../scratch generated/phase05` and `python3 -B -m tools.walks ../scratch --exits`. The [Phase 22 report](docs/phases/22.md) separates the verified source links and mesh walks from simulated rates and player state. Live recommendations remain disabled.
 
@@ -245,19 +245,19 @@ Compare [the measured baseline](docs/performance.tsv) with the [workloads and th
 
 ## Replay global planning
 
-With Lua 5.1 on your path, run `lua5.1 tests/planner.lua addon/PolestarCompletionist`. The planner and a nearest-safe baseline each finished all eight quests from four starts. They tied three times. Starting in Ironforge, the planner saved 85 simulated seconds. The [phase report](docs/phases/21.md) explains the cost assumptions and the separate 6,593-ID replay.
+With Lua 5.1 on your path, run `lua5.1 tests/planner.lua addon/PolestarCompanion`. The planner and a nearest-safe baseline each finished all eight quests from four starts. They tied three times. Starting in Ironforge, the planner saved 85 simulated seconds. The [phase report](docs/phases/21.md) explains the cost assumptions and the separate 6,593-ID replay.
 
 To check the endpoints and dependencies against the local [inventory](docs/phases/05.md) and pinned sources, run `python3 -B tests/verify_planner.py ../scratch generated/phase05`. The [planner](docs/decisions/017-planner.md) requires an explicit caller with current safety, placement and cost evidence. It does not start a live route or perform any quest actions.
 
 ## Replay a Stormwind return
 
-Run `lua5.1 tests/travel.lua addon/PolestarCompletionist` from the repository root. The [Stormwind scenarios](docs/phases/20.md) combine nine errands into five stops with one fare. They recheck the Stockade chain after each observed hand-in. Training stays optional.
+Run `lua5.1 tests/travel.lua addon/PolestarCompanion` from the repository root. The [Stormwind scenarios](docs/phases/20.md) combine nine errands into five stops with one fare. They recheck the Stockade chain after each observed hand-in. Training stays optional.
 
 The planner compares a supplied set of routes. It checks access separately from Polestar's travel estimate, leaves unknown connections unresolved and never moves the character. It has no player command or automatic worker. With the local [inventory inputs](#quest-data-inventory), run `python3 -B tests/verify_travel.py ../scratch generated/phase05` to check the quests and transport links against the pinned release.
 
 ## Replay material planning
 
-Run `lua5.1 tests/materials.lua addon/PolestarCompletionist` from the repository root. The [scenarios](docs/phases/19.md) use simulated players and prices.
+Run `lua5.1 tests/materials.lua addon/PolestarCompanion` from the repository root. The [scenarios](docs/phases/19.md) use simulated players and prices.
 
 - For ten Medium Leather, a character without Skinning can use a stocked vendor. At rank 50, gathering becomes an option. With a shared trip and a 600 copper budget, the plan buys three and gathers seven.
 - Ten Light Leather reserved for quest 8511 leave none for the gloves in quest 1582. The example crafts three more leather from nine scraps before making the gloves.
@@ -266,7 +266,7 @@ With the [local source inputs](#inspect-item-sources), run `python3 -B tests/ver
 
 ## Replay dungeon preparation
 
-Run `lua5.1 tests/dungeons.lua addon/PolestarCompletionist` from the repository root. The [traces](docs/phases/18.md) use quests from the pinned Polestar release with simulated characters, groups and saves.
+Run `lua5.1 tests/dungeons.lua addon/PolestarCompanion` from the repository root. The [traces](docs/phases/18.md) use quests from the pinned Polestar release with simulated characters, groups and saves.
 
 - **The Stockade** — Check quest 377 in Duskwood before joining a group. A partial visit lists missed pickups. A prepared visit can cover six quests in eight objective slots.
 - **The Deadmines** — Check 2041 before taking 2040. Handle 167 and 168 outside the portal. VanCleef can supply both the head for 166 and the letter for 373. An accepted letter quest needs no second kill for its starter.
@@ -275,7 +275,7 @@ The planner runs only when called with evidence for a specific visit. It adds no
 
 ## Replay a mine visit
 
-Run `lua5.1 tests/readiness.lua addon/PolestarCompletionist` from the repository root. The [mine examples](docs/phases/17.md) use verified quest objectives and simulated player observations and times.
+Run `lua5.1 tests/readiness.lua addon/PolestarCompanion` from the repository root. The [mine examples](docs/phases/17.md) use verified quest objectives and simulated player observations and times.
 
 - At Fargodeep, three pickups can join two prepared objectives. They appear in the visit only after the simulated player accepts the quests. One more objective has an uncertain location.
 - At Jasperlode, a player already inside can finish the current work. Quest 76 requires completing quest 62 elsewhere and accepting 76 before returning. A future level requirement never holds up a prepared visit.
@@ -286,7 +286,7 @@ The [area model](docs/decisions/013-readiness.md) keeps preparation separate fro
 
 The [action model](docs/decisions/012-actions.md) checks one proposed step before the scheduler makes it available. A full quest log blocks a pickup. A suggested hand-in leaves the slot occupied until the character state changes. A kill can count toward a quest only after the client confirms the quest is active.
 
-Run `lua5.1 tests/actions.lua addon/PolestarCompletionist` to exercise all 13 kinds with simulated observations, or use the [full check](#development) for both packaged manifests. The [Phase 16 results](docs/phases/16.md) describe the remaining evidence needed for live suggestions. This build adds no command, automatic route or gameplay action.
+Run `lua5.1 tests/actions.lua addon/PolestarCompanion` to exercise all 13 kinds with simulated observations, or use the [full check](#development) for both packaged manifests. The [Phase 16 results](docs/phases/16.md) describe the remaining evidence needed for live suggestions. This build adds no command, automatic route or gameplay action.
 
 ## Inspect scheduling
 
@@ -351,7 +351,8 @@ python3 -B tools/addon.py check
 
 This is the local and CI entry point. It runs lint, syntax checks, Python tests and the probe simulation, builds the ZIP, then loads each packaged TOC under simulated client conditions. Tests use disposable directories. To replay the packaged addon against both real Polestar engines under their WoW stubs, see the [pinned integration replay](docs/phases/04.md). The optional [source replay](docs/phases/01.md) and [client matrix comparison](docs/phases/02.md) require the separately pinned inputs.
 
-- `python3 -B tools/addon.py build` rebuilds only the ZIP. Fixed file order, timestamps, permissions and uncompressed bytes make identical sources reproducible.
-- `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` builds the same package in memory and installs it into a new directory. Supply the actual existing AddOns directory with the client closed. The command refuses an existing installation. Move any prior copy aside yourself. No game path is discovered or recorded.
+- `python3 -B tools/addon.py build` rebuilds only `dist/PolestarCompanion.zip`. Fixed file order, timestamps, permissions and uncompressed bytes make identical sources reproducible.
+- `python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"` checks the known folder names and TOCs without reading saved data.
+- `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` installs into a new directory from the same reviewed sources. With the game closed, supply the existing AddOns directory. It refuses an existing, duplicate or misnamed install. No game path is discovered or recorded.
 
 See [current status](docs/STATUS.md), [architecture](docs/decisions/002-scaffold.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.

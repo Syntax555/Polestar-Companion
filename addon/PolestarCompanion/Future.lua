@@ -280,7 +280,7 @@ local function tooltip(item)
     if not remove or not last or not last.items[item] then return end
     local t = messages[ns.Locale()]
     if not fresh(last) then return t.hint:format(last.query) end
-    return "PC • " .. summary(t, last.items[item])
+    return "Polestar Companion • " .. summary(t, last.items[item])
 end
 
 function future.Stop()
@@ -349,8 +349,7 @@ local function command(input, t)
     advance()
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTMATERIALS1 = "/pcmaterials"
-_G.SlashCmdList.POLESTARCOMPLETIONISTMATERIALS = function(input)
+ns.Bind("MATERIALS", "/pcmaterials", function(input)
     local t = messages[ns.Locale()]
     if not pcall(command, input, t) then print(t.failed) end
-end
+end)

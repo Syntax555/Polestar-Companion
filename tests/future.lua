@@ -3,7 +3,7 @@
 local fixture = dofile("tests/fixtures/character.lua")
 local function run(suffix)
     local _, f, e, _, ns = fixture(suffix)
-    local command = e.SlashCmdList.POLESTARCOMPLETIONISTMATERIALS
+    local command = e.SlashCmdList.POLESTARCOMPANIONMATERIALS
     local function review(mode, ids) return assert(ns.Future.Review(mode, ids)) end
     local function output(input, text)
         f.captures = {}
@@ -55,7 +55,8 @@ local function run(suffix)
     e.Polestar = { API = { version = 1 }, version = "0.5.1", QuestDB = q, Codex = codex, Hooks = {
         AddLine = function(tip, line) tip.line = line end,
         ItemLines = function(owner, fn) assert(owner == ns) calls, draw = calls + 1, fn return true end } }
-    e.C_AddOns = { IsAddOnLoaded = function() return true, true end, GetAddOnMetadata = function() return "0.5.1" end }
+    e.C_AddOns = dofile("tests/fixtures/loader.lua")({
+        IsAddOnLoaded = function() return true, true end, GetAddOnMetadata = function() return "0.5.1" end })
     e.C_SkillInfo = { GetSkillLineInfoByID = function(id)
         return { skillID = id, rank = id ~= 165 and 50 or f.skillRank, maxRank = 300, isHeader = false }
     end }
@@ -113,7 +114,7 @@ local function run(suffix)
     end
     latest()
 
-    local diag = e.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+    local diag = e.SlashCmdList.POLESTARCOMPANIONDIAG
     command("2318")
     diag("disable")
     local before, lines = clock, #f.captures
@@ -166,6 +167,7 @@ local function run(suffix)
     draw(tip, nil, 2320)
     assert(not tip.line and calls == 1)
     draw(tip, nil, 2318)
+    assert(tip.line:find("Polestar Companion • ", 1, true) == 1)
     assert(tip.line:find("forecast 16", 1, true))
     f.skillRank = 0
     f:fire("SKILL_LINES_CHANGED")

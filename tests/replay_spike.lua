@@ -2,6 +2,12 @@
 -- Free internals below represent the player and test observations only.
 local folder, pin = assert(arg[1]), assert(arg[2])
 local toc, reload = assert(arg[3]), arg[4] == "reload"
+local duplicate = arg[4] == "duplicate"
+local addon = assert(toc:match("^(%a+)"))
+local legacy = addon == "PolestarCompletionist"
+assert(legacy or addon == "PolestarCompanion")
+local database = addon .. "CharDB"
+local path = "SavedVariables/" .. addon .. ".lua"
 pin = pin .. "/" .. toc
 local report = print
 package.path = "tests/lua/?.lua;" .. package.path
@@ -9,11 +15,33 @@ dofile("tests/lua/wow_stub.lua")
 dofile("tests/lua/stub_world.lua")
 local stub = _G.stub
 stub.clientBuild = "70790"
+if not legacy or duplicate then
+    -- Simulate installed copies. The pinned stubs lack the existence
+    -- query and only return one value from their loaded check.
+    local loaded = _G.C_AddOns.IsAddOnLoaded
+    _G.C_AddOns.DoesAddOnExist = function(name)
+        if name == "PolestarCompletionist" then return duplicate end
+        return name == addon or loaded(name)
+    end
+    _G.C_AddOns.IsAddOnLoaded = function(name)
+        if name == "PolestarCompletionist" then
+            local present = duplicate and loaded(name)
+            return present, present
+        end
+        return loaded(name)
+    end
+end
+local previous
 if reload then
-    -- Only the fixture written below in verify_spike.py's temporary tree.
-    local saved = setfenv(assert(loadfile(toc .. ".fixture")), {})()
+    -- Only deserialize the harness fixture emitted below by this run.
+    -- Compare the entire on-disk assignment as bytes, never execute a save.
+    local saved = setfenv(assert(loadfile("replay.fixture")), {})()
+    previous = stub.serialize(saved.companion)
+    local disk = assert(io.open(path, "rb"))
+    assert(disk:read("*a") == database .. " = " .. previous .. "\n")
+    assert(disk:close())
     _G.PolestarDB, _G.PolestarCharDB = saved.account, saved.character
-    _G.PolestarCompletionistCharDB = saved.companion
+    _G[database] = saved.companion
     stub.epoch = saved.epoch + 60
     stub.world.level = 59
     stub.world.complete({ 783, 298, 257 })
@@ -33,6 +61,7 @@ for _, section in ipairs({ "Core", "Nav", "Lookup" }) do
 end
 stub.addonLoaded("Polestar")
 local normal, spike = "example/guide", "lookup/polestarcompletionist/spike"
+local log = "lookup/polestarcompletionistroute/log"
 assert(host.RegisterPack({
     addon = "Example", id = "example", title = "Example", format = 5,
     author = "Test", version = "1", license = "Fixture",
@@ -45,41 +74,111 @@ assert(host.RegisterGuide({
     },
 }))
 stub.addonLoaded("Example")
-local addon, companion = "PolestarCompletionist", {}
-for file in io.lines(folder .. "/" .. toc) do
-    if file:match("%.lua$") then assert(loadfile(folder .. "/" .. file))(addon, companion) end
+local function loadAddon(dir, manifest)
+    local name = assert(manifest:match("^(%a+)"))
+    local ns, declared = {}, nil
+    for file in io.lines(dir .. "/" .. manifest) do
+        declared = file:match("^## SavedVariablesPerCharacter: (%a+)$") or declared
+        if file:match("%.lua$") then assert(loadfile(dir .. "/" .. file))(name, ns) end
+    end
+    assert(declared == name .. "CharDB")
+    stub.addonLoaded(name)
+    return ns
 end
-stub.addonLoaded(addon)
+local companion = loadAddon(folder, toc)
+local second = duplicate and loadAddon(arg[5], arg[6])
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
--- Exercise real Compat v1 functions against the pinned engine's simulated character.
-local read = companion.Character.Read
-local who = read("identity")
-assert(who.level == stub.world.level and who.classID == stub.world.classID and who.storage == "ready")
 local engine, nav = host.Engine, host.Nav.API
 local function active()
     local tabs, index = engine.GetTabs()
     return tabs[index] and tabs[index].guideId
 end
+if duplicate then
+    -- Both real packages, in either load order. Phase 35 cannot see the
+    -- replacement, so it must remain the only writer during this refusal.
+    local current = legacy and second or companion
+    assert(current.blocked and current.Scheduler.Status().state == "stopped")
+    assert(_G.PolestarCompletionistCharDB and not _G.PolestarCompanionCharDB)
+    for key in pairs(_G.SlashCmdList) do assert(not key:match("^POLESTARCOMPANION")) end
+    for key in pairs(_G) do
+        if type(key) == "string" then assert(not key:match("^SLASH_POLESTARCOMPANION")) end
+    end
+    assert(engine.SetGuide(normal))
+    stub.advance(0.25)
+    assert(active() == normal and not host.Guides.Get(log) and not host.Guides.Get(spike))
+    local old = _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE
+    old("open")
+    stub.advance(0.25)
+    assert(active() == spike and host.Guides.Get(spike).title == "Completionist test")
+    old("back")
+    assert(active() == normal and not nav.Active() and not _G.PolestarCompanionCharDB)
+    report(pin, "PASS: duplicate packages, only Phase 35 bound commands and wrote state (stub client)")
+    return
+end
+-- Exercise real Compat v1 functions against the pinned engine's simulated character.
+local read = companion.Character.Read
+local who = read("identity")
+assert(who.level == stub.world.level and who.classID == stub.world.classID and who.storage == "ready")
 local function assertDormant()
     assert(companion.Scheduler.Status().state == "stopped" and not companion.Scheduler.Plan())
 end
+local function slash(name)
+    local key = addon:upper() .. name:upper()
+    assert(_G["SLASH_" .. key .. "1"] == "/pc" .. name)
+    return assert(_G.SlashCmdList[key])
+end
+local guide, spikeCommand = slash("guide"), slash("spike")
+-- The stubs omit these client calls. Supply synthetic character answers.
+local function trackerStubs()
+    _G.UnitIsConnected = function() return true end
+    _G.UnitIsDeadOrGhost = function() return false end
+    _G.UnitIsPVP = function() return false end
+    _G.C_QuestLog.IsQuestDisabledForSession = function() return false end
+    _G.C_QuestLog.IsFailed = function() return false end
+    _G.C_QuestLog.IsRepeatableQuest = function() return false end
+    _G.C_QuestLog.IsQuestFlaggedCompletedOnAccount = function() return false end
+end
+local function play(message)
+    guide(message)
+    stub.advance(0.25)
+end
 assertDormant()
 if reload then
+    -- Check the entire v2 save before fresh positive reads can update timestamps.
+    assert(stub.serialize(_G[database]) == previous)
+    assert(companion.Settings.Get("budget") == 1234)
+    local bank = read("bank", 733)
+    assert(bank.state == "stale" and bank.source == "snapshot" and bank.count == 7)
+    local history = read("flags", 555)
+    assert(history.completedAt and not history.completed and not history.turnedInAt)
     assert(active() == normal and engine.GetStepView(1).status == "done")
     assert(who.level == 59 and read("flags", 257).turnedInAt and not read("flags", 151).turnedInAt)
     assert(not read("flags", 287).turnedInAt and not read("flags", 287).completed)
     assert(not read("flags", 151).removed and not host.Guides.Get(spike))
-    _G.SlashCmdList.POLESTARCOMPLETIONISTGUIDE("back")
-    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("back")
+    guide("back")
+    spikeCommand("back")
     assert(active() == normal and not nav.Active())
-    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("open")
+    spikeCommand("open")
     stub.advance(0.25)
     assert(active() == spike and engine.GetStepView(1).status == "done")
-    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("back")
+    local title = legacy and "Completionist" or "Polestar Companion"
+    assert(host.Guides.Get(spike).title:find(title, 1, true))
+    spikeCommand("back")
     assert(active() == normal)
+    trackerStubs()
+    stub.world.accept(151, { { required = 8, type = "item" } })
+    stub.world.accept(287, { 5, 1 })
+    play("track 151 287")
+    assert(active() == log and engine.GetStepView(1).status == "skipped" and engine.GetStepView(2).status == "done")
+    local tracker = host.Guides.Get(log)
+    assert(tracker.title:find(title, 1, true) and tracker.steps[2].goals[1].quest == 287)
+    local marked = read("flags", 287)
+    assert(not marked.completed and not marked.completedAt and not marked.turnedInAt)
+    play("back")
+    assert(active() == normal and not nav.Active())
     assertDormant()
-    report(pin, "PASS: fresh process, simulated 59, stored hand-in and guide ticks, no automatic switch (stub client)")
+    report(pin, "PASS: fresh process, simulated 59, intact v2 save, bank history, settings, hand-in, guide ticks and skip (stub client)")
     return
 end
 assert(who.level == 1 and not next(stub.world.log))
@@ -92,7 +191,7 @@ stub.world.completed[555] = originalFlag
 stub.fire("QUEST_LOG_UPDATE")
 assert(not companion.Character.Current(observed) and read("quest", 555).completed == false)
 local function command(message)
-    _G.SlashCmdList.POLESTARCOMPLETIONISTSPIKE(message)
+    spikeCommand(message)
     stub.advance(0.25)
 end
 local function progress()
@@ -110,7 +209,7 @@ local function normalProgress()
     assert(active() == normal and engine.GetLiveStep() == 2 and engine.GetStepView(1).status == "done")
 end
 normalProgress()
-assert(type(_G.SlashCmdList.POLESTARCOMPLETIONISTDASH) == "function")
+assert(type(slash("dash")) == "function")
 assert(companion.Scheduler.Status().state == "stopped")
 report(pin, "PASS: ordinary guide advanced without opening dashboard (stub client)")
 stub.inCombat = true
@@ -153,19 +252,7 @@ normalProgress()
 command("open")
 assert(progress() == after)
 
--- The stubs omit these client calls. Supply synthetic character answers.
-_G.UnitIsConnected = function() return true end
-_G.UnitIsDeadOrGhost = function() return false end
-_G.UnitIsPVP = function() return false end
-_G.C_QuestLog.IsQuestDisabledForSession = function() return false end
-_G.C_QuestLog.IsFailed = function() return false end
-_G.C_QuestLog.IsRepeatableQuest = function() return false end
-_G.C_QuestLog.IsQuestFlaggedCompletedOnAccount = function() return false end
-local function play(message)
-    _G.SlashCmdList.POLESTARCOMPLETIONISTGUIDE(message)
-    stub.advance(0.25)
-end
-local log = "lookup/polestarcompletionistroute/log"
+trackerStubs()
 play("track 287")
 assert(active() == spike and not host.Guides.Get(log))
 command("back")
@@ -204,7 +291,7 @@ play("update")
 assert(host.Guides.Get(log) == revised)
 -- While dispatching, ReplaceSteps must refuse without changing the guide.
 local retry = host.On("GUIDE_CHANGED", function()
-    _G.SlashCmdList.POLESTARCOMPLETIONISTGUIDE("track 151 287 257 28")
+    guide("track 151 287 257 28")
 end)
 stub.world.accept(28, { { required = 1, type = "object" } })
 host.Fire("GUIDE_CHANGED", log)
@@ -338,10 +425,25 @@ normalProgress()
 assert(free.IsOn() and host.Guides.Get(free.GUIDE) == plan and stub.serialize(free.State()) == state)
 report(pin, "PASS: real Polestar quest flags, registration, tick, replacement, navigation, return and Free Mode (stub client)")
 
+-- Generate the save through the loaded addon's own commands, events and readers.
+-- Bank access and the enum value are synthetic. Counts use the pinned item stub.
+slash("settings")("budget 1234")
+_G.Enum.BankType.Character = 42
+_G.C_Bank = { CanViewBank = function(kind) return kind == 42 end, CanUseBank = function() return false end }
+stub.world.items[733], stub.world.bank[733] = 3, 7
+stub.fire("BANKFRAME_OPENED")
+assert(read("bank", 733).count == 7)
+stub.fire("BANKFRAME_CLOSED")
+local saved = _G[database]
+assert(saved.version == 2 and saved.settings.version == 1 and saved.settings.budget == 1234 and saved.bank[733].count == 7)
+assert(saved.completedAt[555] and saved.completedAt[298] and saved.completedAt[257] and saved.turnedIn[257])
 assertDormant()
 stub.fire("PLAYER_LOGOUT")
+local disk = assert(io.open(path, "wb"))
+assert(disk:write(database, " = ", stub.serialize(_G[database]), "\n"))
+assert(disk:close())
 local snapshot = stub.serialize({ account = _G.PolestarDB, character = _G.PolestarCharDB,
-    companion = _G.PolestarCompletionistCharDB, epoch = _G.GetServerTime() })
-local file = assert(io.open(toc .. ".fixture", "w"))
+    companion = _G[database], epoch = _G.GetServerTime() })
+local file = assert(io.open("replay.fixture", "w"))
 assert(file:write("return ", snapshot))
 assert(file:close())

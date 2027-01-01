@@ -11,7 +11,7 @@ local function fresh(suffix)
     assert(who.state == "known" and who.level == 1 and who.classID == 1 and who.raceID == 1)
     assert(who.faction == "Alliance" and who.storage == "ready" and who.events and c.Current(who))
     assert(log.shown == 0 and log.quests == 0 and log.standardCap == 40 and log.overallCap == 100)
-    assert(e.PolestarCompletionistCharDB.version == 2 and f.reads == 0)
+    assert(e.PolestarCompanionCharDB.version == 2 and f.reads == 0)
     f.combat = true
     assert(c.Read("history").reason == "deferred" and f.reads == 0)
     f.combat = false
@@ -34,7 +34,7 @@ local function fresh(suffix)
     e.GetMoney, e.UnitRace, f.level = private, nil, "secret"
     assert(c.Read("money").state == "unknown" and not c.Read("identity").level)
     assert(c.Read("identity").state == "partial" and not c.Read("identity").raceID)
-    e.SlashCmdList.POLESTARCOMPLETIONIST("character")
+    e.SlashCmdList.POLESTARCOMPANION("character")
     assert(f.captures[1]:find("Level ?", 1, true))
     local reads = f.reads
     for _ = 1, 2000 do
@@ -230,12 +230,12 @@ local function relog(suffix)
     local reads = f.bankReads
     local old = c.Read("bank", 733)
     assert(old.count == 5 and old.at == f.now and old.state == "stale" and not c.Current(old))
-    e.SlashCmdList.POLESTARCOMPLETIONIST("item 733")
+    e.SlashCmdList.POLESTARCOMPANION("item 733")
     f.locale = "deDE"
-    e.SlashCmdList.POLESTARCOMPLETIONIST("item 733")
+    e.SlashCmdList.POLESTARCOMPANION("item 733")
     assert(f.captures[1]:find("historical") and f.captures[2]:find("früherer Stand") and f.bankReads == reads)
     f:fire("QUEST_TURNED_IN", 555)
-    local db = e.PolestarCompletionistCharDB
+    local db = e.PolestarCompanionCharDB
     local identity = c.Read("identity")
     f:fire("PLAYER_LOGOUT")
     assert(not c.Current(identity) and c.Read("bank", 733).reason == "offline")
@@ -256,14 +256,14 @@ local function migration(suffix)
     local c, f, e = fixture(suffix, v1)
     f.guid = "secret"
     f:login()
-    assert(c.Read("identity").reason == "identity" and e.PolestarCompletionistCharDB == v1)
+    assert(c.Read("identity").reason == "identity" and e.PolestarCompanionCharDB == v1)
     f.guid = v1.owner
     f:fire("PLAYER_ENTERING_WORLD")
-    local db = e.PolestarCompletionistCharDB
+    local db = e.PolestarCompanionCharDB
     assert(db ~= v1 and db.version == 2 and v1.bank[733] == 4)
     assert(c.Read("bank", 733).at == v1.bankAt and c.Read("bank", 733).state == "stale")
     f:fire("PLAYER_ENTERING_WORLD")
-    assert(e.PolestarCompletionistCharDB == db)
+    assert(e.PolestarCompanionCharDB == db)
     for _, old in ipairs({
         { owner = f.guid, version = 3, bank = {} },
         { owner = f.guid, version = 1, bank = { [733] = -1 }, bankAt = f.now },
@@ -277,12 +277,12 @@ local function migration(suffix)
         frame:fire("BANKFRAME_OPENED")
         local result = other.Read("bank", 734)
         assert(result.storage ~= "ready" and result.count == 0 and not old.bank[734])
-        assert(env.PolestarCompletionistCharDB == old and not (old.turnedIn and old.turnedIn[555]))
+        assert(env.PolestarCompanionCharDB == old and not (old.turnedIn and old.turnedIn[555]))
     end
     local blocked, frame, env = fixture(suffix)
     frame.build = "70791"
     frame:login()
-    assert(blocked.Read("money").reason == "build" and not env.PolestarCompletionistCharDB)
+    assert(blocked.Read("money").reason == "build" and not env.PolestarCompanionCharDB)
     local limited, fail = fixture(suffix, nil, nil, "BANKFRAME_OPENED")
     fail:login()
     local result = limited.Read("bank", 733)
@@ -300,14 +300,14 @@ end
 local function eligibility(suffix)
     local _, f, e, ledger = fixture(suffix)
     f:login()
-    local command = e.SlashCmdList.POLESTARCOMPLETIONISTLEDGER
+    local command = e.SlashCmdList.POLESTARCOMPANIONLEDGER
     local disabled, offers = false, 0
     e.C_QuestLog.IsQuestDisabledForSession = function() return disabled end
     e.C_GossipInfo = { GetAvailableQuests = function()
         offers = offers + 1
         return { { questID = 555, isTrivial = true } }
     end }
-    local db = e.PolestarCompletionistCharDB
+    local db = e.PolestarCompanionCharDB
     assert(ledger.Lookup(555).current == "unknown" and not db.completedAt and offers == 0)
     f:fire("GOSSIP_SHOW")
     local offered = ledger.Lookup(555)

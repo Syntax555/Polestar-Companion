@@ -16,6 +16,7 @@ class ClientEvidence(unittest.TestCase):
             toc = PROBE / (PROBE.name + suffix + ".toc")
             lines = toc.read_text().splitlines()
             self.assertIn("## Interface: 16001", lines)
+            self.assertIn("## Title: Polestar Companion Probe", lines)
             self.assertIn("## SavedVariables: PolestarCompletionistProbeDB", lines)
             files = [line for line in lines if line and not line.startswith("#")]
             self.assertEqual(files, [marker + ".lua", "Targets.lua", "Probe.lua"])

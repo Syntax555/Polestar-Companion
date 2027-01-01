@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: Polestar Completionist Probe
+## Title: Polestar Companion Probe
 ## Notes: Optional client diagnostics. Type /pcprobe to save a report.
 ## Notes-deDE: Optionale Clientdiagnose. Mit /pcprobe einen Bericht speichern.
 ## Version: 0.1.0

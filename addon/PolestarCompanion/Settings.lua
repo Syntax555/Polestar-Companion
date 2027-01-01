@@ -184,8 +184,7 @@ local function command(input, t)
     show(t)
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTSETTINGS1 = "/pcsettings"
-_G.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS = function(input)
+ns.Bind("SETTINGS", "/pcsettings", function(input)
     local t = messages[ns.Locale()]
     if not pcall(command, input, t) then print(t.invalid) end
-end
+end)

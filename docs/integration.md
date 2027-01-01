@@ -1,14 +1,22 @@
-# Polestar integration test • live checklist
+# Polestar Companion • live integration checklist
 
 **Live result pending.** This development test changes the active guide only at the player's request. Polestar can remember tabs and manual ticks. Use a test character, finish any navigation you want to keep and note the original guide, active step, ticks, other tabs and Free Mode selections. The companion stores [limited character data](decisions/010-character-state.md) locally. Its guide return point expires at reload. The guide test requires no quest interaction.
 
 ## Phase 35 test session
 
-All installed-client results are **pending**. This build offers manual playback. The planning worker is stopped. Use the existing [detailed tests](#native-guide-playback) for individual controls. Test on a disposable character with permission. Never force-load an incompatible addon, edit a version check or change Polestar settings to obtain a pass.
+For the previous package use the [Phase 35 hashes and instructions](phases/35.md#development-artifacts) with `phase=35`. The same manual checks continue below for the renamed build.
 
-1. With the game closed, back up the existing addon folder and SavedVariables privately. Move any prior `PolestarCompletionist` folder **outside** `Interface/AddOns`. Extract `Phase-35-PolestarCompletionist.zip` there. Check for exactly one `Interface/AddOns/PolestarCompletionist/` containing `PolestarCompletionist.toc`, `PolestarCompletionist_Camelot.toc` and the Lua files directly. Leave Polestar unmodified. Compare [archive hashes](phases/35.md#development-artifacts) before use.
-2. Install the separate `PolestarCompletionistProbe.zip` the same way for one diagnostic session. Keep the two folders separate. With Polestar disabled, enable the companion and probe. Log in, wait for world entry and type `/pcprobe`. Wait several frames, then `/reload`. Follow the [probe procedure](probe.md) for the selected TOC, Lua, build, locale, missing calls and event counts. Never send a complete save or character identifier.
-3. Run `/pcdiag` and `/pcstatus character`. Require `phase=35` and `scheduler=stopped` in diagnostics. Record the displayed storage and event status. Try `/pcspike open` and `/pcguide open`. With Polestar absent, both should refuse, with no tab or pin change and no error. If the addon was rejected at load, stop here and record the loader message.
+## Phase 36 test session
+
+All installed-client results are **pending**. For AO08 record the actual file location, selected TOC and the probe’s `legacyAtLoad` and `legacyNow` results. Probe timing alone cannot establish what the companion saw. Record its own startup warning or successful command registration separately. Compare a fresh character with two migrated test characters before and after logout and reload. Check separate ownership, hand-ins, positive flags, bank history, settings, guide ticks and skips. Rehearse [rollback](upgrade.md#roll-back-with-the-game-closed) on a copy. Keep unobserved values unknown.
+
+**Stop before entering commands on any loader conflict.** The old addon can still write. Never intentionally start both versions with real saves.
+
+This build offers manual playback. The planning worker is stopped. Use the existing [detailed tests](#native-guide-playback) for individual controls. Test on a disposable character with permission. Never force-load an incompatible addon, edit a version check or change Polestar settings to obtain a pass.
+
+1. Compare [archive hashes](phases/36.md#development-artifacts). With the game closed follow the [backup and install procedure](upgrade.md). Extract `PolestarCompanion.zip`. Check that the only companion folder is `Interface/AddOns/PolestarCompanion/` and both TOCs are directly inside. Expect **Polestar Companion** in the addon list. Leave Polestar unmodified.
+2. Install the separate `PolestarCompanionProbe.zip` the same way for one diagnostic session. Keep the two folders separate. With Polestar disabled, enable the companion and probe. Log in, wait for world entry and type `/pcprobe`. Wait several frames, then `/reload`. Follow the [probe procedure](probe.md) for the selected TOC, Lua, build, locale, missing calls and event counts. Never send a complete save or character identifier.
+3. Run `/pcdiag` and `/pcstatus character`. Require `phase=36` and `scheduler=stopped` in diagnostics. Record the displayed storage and event status. Try `/pcspike open` and `/pcguide open`. With Polestar absent, both should refuse, with no tab or pin change and no error. If the addon was rejected at load, stop here and record the loader message.
 4. Enable unmodified Polestar and its ordinary guide pack at character selection, log in again and repeat the probe. Record the actual Polestar version and pack revisions. Run `/pcstatus` and `/pcdiag`. Require a matching client 1.60.1 / 70790 / 16001, callable guide and navigation v1 and an observed ordinary guide before exercising switches. On mismatch, missing APIs or a failed read, record the refusal and skip the dependent steps. Never assume that the companion selected the probe's TOC.
 5. For each profile below, compare `/pcstatus character` with the sheet and log. Use `/pcledger Q` and `/pcstatus recovery Q`, replacing `Q` with the numeric ID being inspected. Record current and lifetime state separately. Inspect actual quests and never manufacture flags.
 
@@ -184,7 +192,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no production planning worker in the Phase 35 build. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no production planning worker in the Phase 36 build. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
@@ -199,7 +207,7 @@ The [scheduler](decisions/009-scheduler.md) has no production planning worker in
 ## One session
 
 1. **Establish a return point.** Choose an ordinary guide from a pack in Polestar. Use a step without a navigation target. If a target is active the spike deliberately refuses guide changes, even for an ownerless pin. Finish existing navigation first. Keep other tabs open.
-2. **Open.** Enter `/pcspike open`. Expect the Completionist test guide and two manual tasks. Repeat the command. No duplicate tab or progress reset should appear. If the test guide has existing ticks, note them and use a fresh test character for a clean run.
+2. **Open.** Enter `/pcspike open`. Expect the Polestar Companion • Completionist test guide and two manual tasks. Repeat the command. No duplicate tab or progress reset should appear. If the test guide has existing ticks, note them and use a fresh test character for a clean run.
 3. **Check and update.** Manually check the first task. With the second task active, run `/pcspike update`. Its heading should change from revision 1 to 2. Verify that task one stays checked and task two remains current. Repeat the command. It should report revision 2 already applied. Leave the second task unchecked.
 4. **Navigate.** Use `/pcspike nav <uiMapID> <x> <y>` with an independently verified destination and decimal fractions from 0 to 1. For a test character on map 1429, `/pcspike nav 1429 0.3 0.8` requests the point at 30%, 80%. This is a coordinate test only. Do not travel there on the strength of the example. Expect an estimate and target or an explicit refusal. Record the observed result. Try `/pcspike back` with the target active and confirm the guide stays put. Run `/pcspike cancel` to release the test target.
 5. **Protect other targets.** With a player-set or another addon's target active, try navigation and cancellation again. The existing target must survive. Do not dismiss it unless it is yours. Unknown estimates and invalid coordinates must never set a target.

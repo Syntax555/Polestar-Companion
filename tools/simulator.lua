@@ -1,10 +1,10 @@
 -- Offline only. Compare player policies on identical, finite target sets.
 -- Load the shipped decision code with a private slash command registry.
 local sim = { xp = { 400, 900, 1400 }, policies = { "planner", "nearest", "accepted-only" } }
-local folder = (...) or "addon/PolestarCompletionist"
-local ns, env = {}, setmetatable({ _G = { SlashCmdList = {} } }, { __index = _G })
+local folder = (...) or "addon/PolestarCompanion"
+local ns, env = { Bind = function() end }, setmetatable({ _G = { SlashCmdList = {} } }, { __index = _G })
 for _, name in ipairs({ "Ledger", "Settings", "Planner", "Diagnostics" }) do
-    setfenv(assert(loadfile(folder .. "/" .. name .. ".lua")), env)("PolestarCompletionist", ns)
+    setfenv(assert(loadfile(folder .. "/" .. name .. ".lua")), env)("PolestarCompanion", ns)
 end
 ns.Settings.Load({})
 sim.newPlan = ns.Planner.New

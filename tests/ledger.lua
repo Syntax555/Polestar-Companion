@@ -1,17 +1,17 @@
 -- Phase 05 IDs. Complete rules, disablement, reset windows and player
 -- observations are controlled examples, never claims about the server.
-local addon, folder = "PolestarCompletionist", arg[1] .. "/"
+local addon, folder = "PolestarCompanion", arg[1] .. "/"
 
 local function loadLedger(suffix)
     local ns, env = {}, {
         type = type, ipairs = ipairs, pairs = pairs, math = math, assert = assert, pcall = pcall,
-        table = table, next = next, tonumber = tonumber, SlashCmdList = {},
+        table = table, next = next, tonumber = tonumber, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
     }
     env._G = env
     for file in io.lines(folder .. addon .. suffix .. ".toc") do
         if file:match("%.lua$") then setfenv(assert(loadfile(folder .. file)), env)(addon, ns) end
     end
-    assert(env.SLASH_POLESTARCOMPLETIONISTLEDGER1 == "/pcledger")
+    assert(env.SLASH_POLESTARCOMPANIONLEDGER1 == "/pcledger")
     return ns
 end
 

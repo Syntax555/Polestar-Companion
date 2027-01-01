@@ -115,7 +115,7 @@ end
 local function deferred(suffix, emit)
     local f, env, record = scenario(suffix, emit, "deferred", 26, { 387, 2955 })
     f:login()
-    local settings = env.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    local settings = env.SlashCmdList.POLESTARCOMPANIONSETTINGS
     settings("group defer")
     local old = record("group-defer")
     settings("group allow")

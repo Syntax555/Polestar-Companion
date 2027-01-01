@@ -224,7 +224,7 @@ end
 local function clear(w, message)
     w.frame:SetScript("OnUpdate", nil)
     w.data, w.job, w.selected = nil, nil, nil
-    w.title:SetText("Polestar Completionist")
+    w.title:SetText("Polestar Companion")
     w.note:SetText(message)
     w.now:SetText("")
     w.life:SetText("")
@@ -248,7 +248,7 @@ local function paint(w)
     local zone = not global and w.zone or nil
     local s = d.maps[zone] or d.world
     local now, life, goals = summary(t, s)
-    w.title:SetText("Polestar Completionist   /   " .. mapName(t, zone))
+    w.title:SetText("Polestar Companion   /   " .. mapName(t, zone))
     w.now:SetText(t.now .. "     " .. now .. "      " .. goals)
     w.life:SetText(t.life .. "     " .. life)
     w.find:Show()
@@ -481,8 +481,7 @@ function ns.CloseDashboard()
     if window then window.frame:Hide() end
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTDASH1 = "/pcdash"
-_G.SlashCmdList.POLESTARCOMPLETIONISTDASH = function()
+ns.Bind("DASH", "/pcdash", function()
     if window and window.frame:IsShown() then return window.frame:Hide() end
     local ok = pcall(function()
         window = window or create()
@@ -491,6 +490,6 @@ _G.SlashCmdList.POLESTARCOMPLETIONISTDASH = function()
     end)
     if not ok then
         if window then window.frame:Hide() end
-        print("Polestar Completionist  /pcstatus")
+        print("Polestar Companion  /pcstatus")
     end
-end
+end)

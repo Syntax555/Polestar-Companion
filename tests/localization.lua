@@ -42,11 +42,11 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     local _, _, e, _, ns = fixture(suffix)
     local count = 0
     for _, name in ipairs({ "", "SPIKE", "CHOICE", "LEDGER", "GUIDE", "SETTINGS", "MATERIALS", "DIAG" }) do
-        local cmd = e.SlashCmdList["POLESTARCOMPLETIONIST" .. name]
+        local cmd = e.SlashCmdList["POLESTARCOMPANION" .. name]
         local t = assert(upvalue(cmd, "messages"), name)
         count = count + compare(t.enUS, t.deDE, name)
     end
-    local labels = assert(upvalue(e.SlashCmdList.POLESTARCOMPLETIONISTDASH, "labels"))
+    local labels = assert(upvalue(e.SlashCmdList.POLESTARCOMPANIONDASH, "labels"))
     count = count + compare(labels(false), labels(true), "dashboard")
     local advice = assert(upvalue(ns.Recovery.Manual, "advice"))
     for name, pair in pairs(advice) do count = count + compare(pair[1], pair[2], name) end

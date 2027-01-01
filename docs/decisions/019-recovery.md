@@ -20,7 +20,7 @@ The [Atraeau export](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758b56
 
 ## Internal interface
 
-IMPLEMENT [Recovery.lua](../../addon/PolestarCompletionist/Recovery.lua) as advisory logic. The caller retains full coverage, prerequisites and loss priority. Pass only immutable plain data. No provider, background worker, automatic navigation or game action starts here.
+IMPLEMENT [Recovery.lua](../../addon/PolestarCompanion/Recovery.lua) as advisory logic. The caller retains full coverage, prerequisites and loss priority. Pass only immutable plain data. No provider, background worker, automatic navigation or game action starts here.
 
 1. `ns.Recovery.New()` owns one visit. Call `visit:Begin(requests, inspect)` with up to eight distinct quest actions at equal safety and coverage priority, including every live timed or escort commitment. Replace the visit on a scope change. Use a manual hold if all commitments cannot fit. Never use a partial shortlist to clear a commitment. The returned function checks one action per call and returns false while work remains. The final call selects a result. Subsequent calls return `nil, "closed"`. Use `visit:Review(requests, inspect)` for a synchronous replay only.
 2. The independent [action resolver](012-actions.md) supplies a fresh `serial, at` from `Character.Stamp()` and complete `mechanics` for every quest action. A review also requires the current `origin` map ID and a finite time estimate. `known = true` certifies classification, including all applicable restrictions. Supply `limit` in seconds, explicitly zero when verified untimed. A loaded record must agree. Malformed evidence, unsupported keys and unverified steps fall back to manual guidance. Wait and defer make no quest attempt.

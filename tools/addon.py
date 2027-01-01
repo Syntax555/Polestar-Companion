@@ -10,7 +10,9 @@ import tempfile
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "PolestarCompletionist"
+NAME = "PolestarCompanion"
+LEGACY = "PolestarCompletionist"
+PRODUCT = "Polestar Companion"
 SOURCE = ROOT / "addon" / NAME
 TOCS = (NAME + ".toc", NAME + "_Camelot.toc")
 MODULES = ("Adapters.lua", "QuestData.lua", "Scheduler.lua", "Character.lua", "Observations.lua",
@@ -58,8 +60,8 @@ def sources(folder):
         raise ValueError("TOCs disagree")
     lines = files[TOCS[0]].decode().splitlines()
     headers = [line for line in lines if line.startswith("##")]
-    required = ("## Interface: 16001", "## Title: Polestar Completionist", "## OptionalDeps: Polestar",
-                "## SavedVariablesPerCharacter: PolestarCompletionistCharDB")
+    required = ("## Interface: 16001", f"## Title: {PRODUCT}", "## OptionalDeps: Polestar",
+                "## SavedVariablesPerCharacter: PolestarCompanionCharDB")
     if any(line not in headers for line in required) or not any(
             h.startswith("## Version: ") and h.partition(":")[2].strip() for h in headers):
         raise ValueError("invalid interface, title, version or optional host")
@@ -98,13 +100,33 @@ def build():
     return target
 
 
-def deploy(addons):
-    """Build from reviewed sources only. Never accept a ZIP or overwrite an install."""
+def check_install(addons):
+    """Inspect known folder names and TOCs without touching game data."""
     if plain(addons).name.lower() != "addons" or not addons.is_dir():
         raise ValueError("choose an existing AddOns directory")
+    names = {NAME.casefold(), PRODUCT.casefold(), LEGACY.casefold(), "polestar completionist"}
+    found = sorted(p.name for p in addons.iterdir() if p.name.casefold() in names)
+    if not found:
+        return None
+    if found != [NAME]:
+        raise FileExistsError(f"duplicate or misnamed install: {', '.join(found)}. Keep only {NAME}")
     target = addons / NAME
-    if any(path.name.casefold() == NAME.casefold() for path in addons.iterdir()):
-        raise FileExistsError(f"existing installation or link: {target}")
+    if target.is_symlink() or target.is_junction() or not target.is_dir():
+        raise FileExistsError(f"unexpected file or link: {target}")
+    entries = list(target.iterdir())
+    if any(p.name.casefold() in names for p in entries):
+        raise FileExistsError(f"nested installation in {target}")
+    manifests = {p.name for p in entries if p.suffix.lower() == ".toc"}
+    if manifests != set(TOCS) or not all(plain(target / toc).is_file() for toc in TOCS):
+        raise FileExistsError(f"check existing install and both TOCs in {target}")
+    return target
+
+
+def deploy(addons):
+    """Build from reviewed sources only. Never accept a ZIP or overwrite an install."""
+    if check_install(addons) is not None:
+        raise FileExistsError(f"existing installation: {addons / NAME}")
+    target = addons / NAME
     with ZipFile(BytesIO(package())) as archive:
         target.mkdir()
         for name in FILES:
@@ -126,6 +148,7 @@ def check():
     with tempfile.TemporaryDirectory() as tmp:
         with ZipFile(artifact) as archive:
             archive.extractall(tmp)
+        run("lua5.1", "tests/identity.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/scaffold.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/diagnostics.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/spike.lua", str(Path(tmp) / NAME))
@@ -159,10 +182,14 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="lint, test, build and smoke-test the packaged addon")
     commands.add_parser("build", help="create the development ZIP in dist")
+    commands.add_parser("check-install", help="check for duplicate folders and TOC names").add_argument(
+        "addons", type=Path)
     commands.add_parser("deploy", help="install into a new addon folder").add_argument("addons", type=Path)
     args = parser.parse_args()
     try:
-        if args.command == "deploy":
+        if args.command == "check-install":
+            print(check_install(args.addons) or "No known Polestar Companion installation")
+        elif args.command == "deploy":
             print(deploy(args.addons))
         else:
             print(check() if args.command == "check" else build())

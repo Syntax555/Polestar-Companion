@@ -39,6 +39,7 @@ local function setup(suffix)
         return def
     end
     function h.RegisterGuide(def)
+        assert(def.title == "Polestar Companion • Completionist")
         assert(def.id:sub(1, #prefix) == prefix and def.pack == "lookup" and not d.defs[def.id])
         if d.reject then return false, "refused" end
         d.registrations = d.registrations + 1
@@ -96,13 +97,13 @@ local function setup(suffix)
     end
     function d.run(message, expected)
         local count = #f.captures
-        e.SlashCmdList.POLESTARCOMPLETIONISTGUIDE(message)
+        e.SlashCmdList.POLESTARCOMPANIONGUIDE(message)
         local output = f.captures[count + 1]
         assert(output and output:find(expected, 1, true), message .. " -> " .. tostring(output))
         assert(not d.automation)
     end
     function d.steps() return d.defs[d.active].steps end
-    assert(e.SLASH_POLESTARCOMPLETIONISTGUIDE1 == "/pcguide" and not d.listener)
+    assert(e.SLASH_POLESTARCOMPANIONGUIDE1 == "/pcguide" and not d.listener)
     d.run("track 287", "/pcstatus")
     e.Polestar = h
     d.run("track 287", "Select a normal guide")
@@ -253,7 +254,7 @@ local function interrupted(suffix)
     local register = d.h.RegisterGuide
     d.h.RegisterGuide = function(def)
         local before = #d.f.captures
-        d.e.SlashCmdList.POLESTARCOMPLETIONISTSPIKE("open")
+        d.e.SlashCmdList.POLESTARCOMPANIONSPIKE("open")
         assert(d.f.captures[before + 1]:find("busy"))
         table.remove(d.f.captures)
         d.select(foreign)
@@ -381,7 +382,7 @@ if arg[2] == "--bench" then
         assert(d.writes == 400 and d.registrations == 1 and d.switches == 1 and #d.timers == 0)
         assert(d.ns.Scheduler.Status().state == "stopped")
         table.sort(samples)
-        print(("PolestarCompletionist%s.toc | 400 replacements of 8 steps | CPU ms p50 %.3f p95 %.3f max %.3f")
+        print(("PolestarCompanion%s.toc | 400 replacements of 8 steps | CPU ms p50 %.3f p95 %.3f max %.3f")
             :format(suffix, samples[200], samples[380], samples[400]))
     end
     return
@@ -391,7 +392,7 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     do
         local d = setup(suffix)
         d.run("destination", "/pcsettings")
-        local settings = d.e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+        local settings = d.e.SlashCmdList.POLESTARCOMPANIONSETTINGS
         settings("destination 1429 0.3 0.8")
         assert(not d.builder and d.active == normal and d.writes == 0)
         d.occupied = true
@@ -407,6 +408,18 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     end
     tracking(suffix)
     deferred(suffix)
+    do
+        local d = setup(suffix)
+        d.run("track 287", "Guide open")
+        d.reason = "busy"
+        d.run("track 151", "retry queued")
+        d.reason = nil
+        d.f:fire("ADDON_LOADED", "PolestarCompletionist")
+        d.timers[1]()
+        d.e.SlashCmdList.POLESTARCOMPANIONGUIDE("back")
+        d.ns.Guide.Update()
+        assert(d.ns.blocked and d.writes == 1 and d.switches == 1 and d.registrations == 1)
+    end
     boundaries(suffix)
     interrupted(suffix)
     plans(suffix)

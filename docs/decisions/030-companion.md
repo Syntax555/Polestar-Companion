@@ -4,7 +4,7 @@
 
 ## Product boundary
 
-[Polestar Companion](https://github.com/Syntax555/Polestar-Companion) is the owner's public project name. It is an independent WoW Forever addon for use with Polestar. Keep the existing repository, addon identity, both manifests, commands and `PolestarCompletionistCharDB`. Verify the checkout and actual remote each phase. A future packaging decision needs migration, duplicate-install and rollback tests plus verified platform metadata.
+[Polestar Companion](https://github.com/Syntax555/PolestarCompanion) is the owner's public project name. It is an independent WoW Forever addon for use with Polestar. Keep the existing repository and verify the actual remote each phase. [Decision 032](032-companion-identity.md) supersedes the original hold on changing the loader ID and character variable. Preserve both manifest variants, player commands and guide progress. Require live migration, rollback, single-install checks and verified platform metadata before release.
 
 - **Completionist** remains the default for existing users. Account for all quest IDs, preserve missables and limit redundant travel. XP and levels can constrain feasibility. XP cannot rank or filter work. Keep exclusive, unresolved, unavailable and missed outcomes distinct.
 - **Speed Leveling** will minimize expected time to a player-selected target and readiness goals. Compare feasible segments including setup, prerequisite chains, pickup, combat, loot, transit, waits, hand-in and downstream value. Include reputation, travel unlocks, gear effects, materials and instance access only to the extent supported by evidence. Strict leveling is a preference within Speed. Default to readiness-aware planning and protect known opportunities. Warn before irreversible choices. Record efficiency skips separately from ledger states.
@@ -12,7 +12,7 @@
 
 ## Evidence and options
 
-At `de3fa2baaae4f9af316b923494f1379f0dbf56e6`, [Planner.lua](../../addon/PolestarCompletionist/Planner.lua) lines 59–100 and 144–185 reduce the candidate pool and compare orders. Reordering the final list could never recover a discarded candidate. The price callback only compares independently cleared orders for the same pair. It cannot represent long-term goal value. Two workers would duplicate caches and risk publishing conflicting advice. Keep a single active policy and an independent ledger.
+At `de3fa2baaae4f9af316b923494f1379f0dbf56e6`, [Planner.lua](../../addon/PolestarCompanion/Planner.lua) lines 59–100 and 144–185 reduce the candidate pool and compare orders. Reordering the final list could never recover a discarded candidate. The price callback only compares independently cleared orders for the same pair. It cannot represent long-term goal value. Two workers would duplicate caches and risk publishing conflicting advice. Keep a single active policy and an independent ledger.
 
 [Polestar 0.5.1](https://github.com/Polestar-Guides/polestar/tree/79cbcf04f8bce5496ad9e2faecb8aca1255f2cab) provides leads for the later audit.
 
@@ -27,12 +27,12 @@ Reuse the [release and reader checks](008-runtime-access.md). QuestDB has no bui
 
 ## Minimum future changes
 
-| Boundary in `addon/PolestarCompletionist/` | Required change and invariants |
+| Boundary in `addon/PolestarCompanion/` | Required change and invariants |
 |---|---|
-| [Settings](../../addon/PolestarCompletionist/Settings.lua) and [Character](../../addon/PolestarCompletionist/Character.lua) | Extend validated per-character defaults and `Settings.Load(db)`, `Replace(db, value)` and `Character.SaveSettings(value)` with a versioned policy, target and preferences. Migrate known saves, preserve future schemas and opt-ins, keep positive credit independent of policy. |
-| [Observations](../../addon/PolestarCompletionist/Observations.lua) and [Ledger](../../addon/PolestarCompletionist/Ledger.lua) | Extend guarded observations and invalidation for verified XP, readiness and cost evidence. Keep one shared `Ledger.Rules(id)` and loss preview. Require current eligibility, access and safety before comparison. No policy can turn an estimate into credit. |
-| [Planner](../../addon/PolestarCompletionist/Planner.lua) | Place policy selection at `Planner.New(expected, rules, observe)`. Make retention before `shortlist`, successor lookahead, comparison and explanations policy-aware. Keep bounded heaps, stable ties and Completionist's overdue protection. Preserve `:Refresh(q, fact)`, `:Invalidate(kind, key)`, `:Review(price)`, `:Explain(q)` and `:Acknowledge(result)` as shared operations. |
-| [Scheduler](../../addon/PolestarCompletionist/Scheduler.lua), [Actions](../../addon/PolestarCompletionist/Actions.lua) and [Guide](../../addon/PolestarCompletionist/Guide.lua) | One verified provider would call `Scheduler.Start(step, inspectAction)`. Invalidate stale drafts, commitments and displays on switch through `Settings.Revision()` and `Character.InvalidateReviews()`. Rebuild only affected policy state in bounded steps. Publish atomically after fresh checks. Keep `mode = "advisory"` for guide validation and use a separate policy key. |
+| [Settings](../../addon/PolestarCompanion/Settings.lua) and [Character](../../addon/PolestarCompanion/Character.lua) | Extend validated per-character defaults and `Settings.Load(db)`, `Replace(db, value)` and `Character.SaveSettings(value)` with a versioned policy, target and preferences. Migrate known saves, preserve future schemas and opt-ins, keep positive credit independent of policy. |
+| [Observations](../../addon/PolestarCompanion/Observations.lua) and [Ledger](../../addon/PolestarCompanion/Ledger.lua) | Extend guarded observations and invalidation for verified XP, readiness and cost evidence. Keep one shared `Ledger.Rules(id)` and loss preview. Require current eligibility, access and safety before comparison. No policy can turn an estimate into credit. |
+| [Planner](../../addon/PolestarCompanion/Planner.lua) | Place policy selection at `Planner.New(expected, rules, observe)`. Make retention before `shortlist`, successor lookahead, comparison and explanations policy-aware. Keep bounded heaps, stable ties and Completionist's overdue protection. Preserve `:Refresh(q, fact)`, `:Invalidate(kind, key)`, `:Review(price)`, `:Explain(q)` and `:Acknowledge(result)` as shared operations. |
+| [Scheduler](../../addon/PolestarCompanion/Scheduler.lua), [Actions](../../addon/PolestarCompanion/Actions.lua) and [Guide](../../addon/PolestarCompanion/Guide.lua) | One verified provider would call `Scheduler.Start(step, inspectAction)`. Invalidate stale drafts, commitments and displays on switch through `Settings.Revision()` and `Character.InvalidateReviews()`. Rebuild only affected policy state in bounded steps. Publish atomically after fresh checks. Keep `mode = "advisory"` for guide validation and use a separate policy key. |
 
 Retain current inspection and manual guidance if no safe provider is available. Preserve guide ownership, track player decisions and avoid idle work. A policy switch must preserve the ledger even when a draft fails or the player disconnects.
 
