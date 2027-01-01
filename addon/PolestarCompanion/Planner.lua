@@ -181,7 +181,7 @@ function planner.New(expected, rules, observe, requested, who)
     if not read then return nil, "snapshot" end
     local serial, at = read()
     local settingsRevision = ns.Settings.Revision()
-    local book = ns.Ledger.New(rules, provider)
+    local book = ns.Ledger.New(rules, function(kind, key) return provider(kind, key) end)
     local policy, fallback = ns.Policies.Resolve(requested)
     local revision, rebuilding, cursor = 1
     local rows, risks, windows, following, dirty = {}, {}, {}, {}, {}
@@ -303,6 +303,27 @@ function planner.New(expected, rules, observe, requested, who)
     function plan.Stamp()
         if broken then return end
         return policy.id, policy.version, revision, serial, at, settingsRevision, version
+    end
+
+    -- Move a bounded, same-owner scope to the next immutable observation.
+    -- The adapter supplies the union of affected tasks and dependencies.
+    -- A partial refresh cannot be reviewed or acknowledged.
+    function plan.Advance(_, observation, affected)
+        if not serial or broken or rebuilding or policy.id ~= "completionist"
+            or ns.Settings.Revision() ~= settingsRevision or not plain(affected) then return false end
+        local nextRead, nextProvider = capture(observation, observe)
+        if not nextRead then return false end
+        local newSerial, now, level, side, class, race = nextRead()
+        local _, _, priorLevel, priorSide, priorClass, priorRace = read()
+        if not newSerial or newSerial < serial or now < at or level ~= priorLevel
+            or side ~= priorSide or class ~= priorClass or race ~= priorRace then return false end
+        for q in pairs(affected) do if not rows[q] then return false end end
+        read, provider, serial, at = nextRead, nextProvider, newSerial, now
+        version, issued = version + 1, nil
+        for q in pairs(affected) do
+            if not dirty[q] then dirty[q], pending = true, pending + 1 end
+        end
+        return true
     end
 
     -- Drop the policy indexes in constant work. Retain the same observations,

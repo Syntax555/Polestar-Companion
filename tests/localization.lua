@@ -48,6 +48,8 @@ for _, suffix in ipairs({ "", "_Camelot" }) do
     end
     local labels = assert(upvalue(e.SlashCmdList.POLESTARCOMPANIONDASH, "labels"))
     count = count + compare(labels(false), labels(true), "dashboard")
+    local controls = assert(upvalue(ns.Controls.Login, "labels"))
+    count = count + compare(controls(false), controls(true), "controls")
     local advice = assert(upvalue(ns.Recovery.Manual, "advice"))
     for name, pair in pairs(advice) do count = count + compare(pair[1], pair[2], name) end
     print(("PASS: %d English/German key pairs with matching format fields"):format(count))

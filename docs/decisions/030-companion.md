@@ -27,7 +27,7 @@ Reuse the [release and reader checks](008-runtime-access.md). QuestDB has no bui
 
 ## Implementation record
 
-[Decision 034](034-shared-engine.md) implements policy selection before retention and a bounded offline job in Phase 37. [Decision 033](033-native-presentation.md) records the presentation and consent design. Use `:Switch` on a single planner for an ephemeral policy change. `Settings.Revision()` and `Character.InvalidateReviews()` still protect actual settings changes. No stored mode, production worker or Speed provider has been added. The following table records the original expansion plan.
+[Decision 034](034-shared-engine.md) implements policy selection before retention and a bounded offline job in Phase 37. [Decision 033](033-native-presentation.md) records the presentation and consent design. Use `:Switch` on a single planner for an ephemeral policy change. `Settings.Revision()` and `Character.InvalidateReviews()` still protect actual settings changes. [Decision 035](035-completionist-worker.md) adds the gated Completionist worker in Phase 37A. No stored mode or Speed provider. The following table records the original expansion plan.
 
 ## Minimum future changes
 

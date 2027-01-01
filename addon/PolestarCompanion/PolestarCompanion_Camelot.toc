@@ -31,3 +31,6 @@ Recovery.lua
 Guide.lua
 Dashboard.lua
 Diagnostics.lua
+Provider.lua
+Alpha.lua
+Controls.lua

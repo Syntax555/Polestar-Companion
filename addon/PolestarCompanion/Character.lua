@@ -81,6 +81,7 @@ local function mount(guid, now, replacement)
 end
 
 local function reset()
+    if ns.Alpha then ns.Alpha.Reset() end
     gossipOpen, auctionOpen = false, false
     invite, summon = false, false
     timers, timerCount = {}, 0
@@ -133,6 +134,7 @@ local function revision(domain, key)
 end
 
 local signals = {
+    PLAYER_REGEN_ENABLED = "condition travel", PLAYER_REGEN_DISABLED = "condition travel",
     AUCTION_HOUSE_SHOW = "auction", AUCTION_HOUSE_CLOSED = "auction",
     COMMODITY_SEARCH_RESULTS_UPDATED = "auction", ITEM_SEARCH_RESULTS_UPDATED = "auction",
     GOSSIP_SHOW = "offer", GOSSIP_CLOSED = "offer", GOSSIP_OPTIONS_REFRESHED = "offer",
@@ -179,7 +181,10 @@ local function handle(event, arg)
         if event == "ADDON_LOADED" and (readable(arg) ~= addon or readable(_G.IsLoggedIn()) ~= true) then return end
         reset()
         active = event ~= "PLAYER_LOGOUT" and event ~= "PLAYER_LEAVING_WORLD"
-        if active then connect() end
+        if active then
+            connect()
+            if ns.Controls then ns.Controls.Login() end
+        end
         return
     end
     if not active or not signals[event] then return end
@@ -222,6 +227,8 @@ local function handle(event, arg)
     elseif event == "PLAYER_DIFFICULTY_CHANGED" or event == "ENCOUNTER_END" then
         savesAt = nil
     end
+    if ns.Alpha then ns.Alpha.Event(event, arg) end
+    if event == "PLAYER_REGEN_ENABLED" and ns.Controls then ns.Controls.Login() end
 end
 
 local function listen()
@@ -337,6 +344,12 @@ function character.Stamp()
     if ok and now and registrations then return serial, now end
 end
 
+-- An opaque session reference invalidated on owner drift or lifecycle reset.
+function character.Session()
+    if character.Stamp() and storage == "ready" and store == _G.PolestarCompanionCharDB
+        and store.owner == owner and store.version == 2 then return session end
+end
+
 -- Diagnostic reads never connect, mount or retrieve character fields.
 function character.Status()
     local events = not registrations and "unavailable" or next(untracked) and "partial" or "ready"
@@ -344,6 +357,7 @@ function character.Status()
 end
 
 function character.InvalidateReviews()
+    if ns.Alpha then ns.Alpha.Suspend("settings") end
     serial = serial + 1
     ledgerChange = serial
     ns.Scheduler.Invalidate("settings")
@@ -397,8 +411,9 @@ end
 
 -- Replace only the preference section. Settings changes invalidate the
 -- active snapshot, checked action, pending work and older route decisions.
-function character.SaveSettings(value)
+function character.SaveSettings(value, expectedSettingsRevision)
     if not character.Stamp() or not store or store ~= _G.PolestarCompanionCharDB
+        or (expectedSettingsRevision and expectedSettingsRevision ~= ns.Settings.Revision())
         or store.owner ~= owner or store.version ~= 2 or not ns.Settings.Replace(store, value) then return false end
     character.InvalidateReviews()
     return true

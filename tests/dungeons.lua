@@ -127,7 +127,7 @@ local function setup(suffix, dungeon)
         self.log[q], self.flags[q] = nil, true
         self:fire("QUEST_TURNED_IN", q)
     end
-    return f, run, plan, ns
+    return f, run, plan, ns, e
 end
 
 local function stockade(suffix, emit)
@@ -419,6 +419,7 @@ local function guard(suffix)
 end
 
 if ... == "baseline" then return stockade end
+if ... == "alpha" then return setup, mines end
 
 for _, suffix in ipairs({ "", "_Camelot" }) do
     stockade(suffix)

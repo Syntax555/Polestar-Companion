@@ -137,9 +137,10 @@ function settings.Hold(fact)
     end
 end
 
-local function parse(key, arg)
+local function parse(key, arg, source)
     if key == "reset" and arg == "" then return defaults() end
-    local copy = validated(active)
+    local copy = validated(source or active)
+    if not copy then return end
     if key == "destination" then
         if arg == "clear" then copy.destination = nil
         else
@@ -154,6 +155,32 @@ local function parse(key, arg)
     elseif key == "group" or key == "pvp" or key == "performance" or key == "stability" then copy[key] = arg
     else return end
     return validated(copy)
+end
+
+-- Controls edit a detached copy. Load or save invalidates an open editor.
+function settings.Draft(reset)
+    if state and state ~= "corrupt" then return nil, state end
+    if state == "corrupt" and not reset then return nil, state end
+    return reset and defaults() or validated(active), revision
+end
+
+function settings.Caption(key)
+    return messages[ns.Locale()][key]
+end
+
+function settings.Apply(draft, expected, budget, scope, point)
+    if not ns.Character.Stamp() or expected ~= revision or state and state ~= "corrupt" then
+        return false, "settings"
+    end
+    if type(draft) ~= "table" or type(budget) ~= "string" or type(scope) ~= "string"
+        or point and type(point) ~= "string" then return false, "invalid" end
+    local value = parse("budget", budget == "" and "wallet" or budget, draft)
+    if value then value = parse("scope", scope == "" and "world" or scope, value) end
+    -- Do not round an unchanged destination through its display string.
+    if value and point then value = parse("destination", point == "" and "clear" or point, value) end
+    if not value then return false, "invalid" end
+    if not ns.Character.SaveSettings(value, expected) then return false, "settings" end
+    return true
 end
 
 local function show(t)

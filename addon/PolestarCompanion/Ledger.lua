@@ -10,7 +10,7 @@ end
 
 -- Merge only comparable fields. Absence of a gate on one side of a
 -- disagreement must not turn it into a confirmed rule on the other.
-function ledger.Rules(id)
+function ledger.Rules(id, certify)
     local db = ns.QuestData.Lookup(id, true)
     local rule = ns.CodexGates(id)
     if not rule then return db end
@@ -25,6 +25,12 @@ function ledger.Rules(id)
         end
     end
     rule.holiday, rule.doneBy = db.holiday, db.doneBy
+    -- A scoped review is valid only for a pair of agreeing primary rows.
+    -- Ordinary, unscoped ledger queries retain their conservative default.
+    if certify and not rule.disputed and certify(id) == true then
+        rule.complete = true
+        rule.timeLimit, rule.itemOnly, rule.starterItems = db.timeLimit, db.itemOnly, db.starterItems
+    end
     return rule
 end
 
@@ -200,7 +206,7 @@ end
 
 -- One short-lived query. Check every observed revision again before returning.
 -- The client has no verified repeat window, holiday or disable-list source here.
-function ledger.Lookup(id)
+function ledger.Lookup(id, certify)
     if not valid(id) then return nil end
     local observed, inputs = {}, {}
     local function read(kind, key)
@@ -221,7 +227,7 @@ function ledger.Lookup(id)
         end
         return inputs[name]
     end
-    local row = classify(id, ledger.Rules(id), read)
+    local row = classify(id, ledger.Rules(id, certify), read)
     for _, value in ipairs(observed) do
         if not ns.Character.Current(value) then
             return { id = id, current = "unknown", lifetime = "unknown", bucket = "unknown",

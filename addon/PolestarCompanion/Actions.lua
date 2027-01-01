@@ -65,7 +65,7 @@ local function refused(state, reasonCode)
     return { state = state, reason = reasonCode }
 end
 
-local function check(input, inspect, token)
+local function check(input, inspect, token, certify)
     local a = request(input)
     if not a then return refused("invalid", "shape") end
     local kind = a.kind
@@ -135,7 +135,7 @@ local function check(input, inspect, token)
         absent(flags.active, "active")
         if flags.removed and facts.retake ~= true then gate(false, "removed") end
         absent(flags.sessionDisabled, "disabled")
-        local row = ns.Ledger.Lookup(a.quest)
+        local row = ns.Ledger.Lookup(a.quest, certify)
         needs.canAccept = true
         gate(row and row.canAccept, "eligibility")
     elseif kind == "turnIn" or a.objective then
@@ -249,8 +249,8 @@ local function check(input, inspect, token)
     return result
 end
 
-function actions.Check(input, inspect, token)
-    local ok, result = pcall(check, input, inspect, token)
+function actions.Check(input, inspect, token, certify)
+    local ok, result = pcall(check, input, inspect, token, certify)
     if ok then return result end
     return refused("unknown", "unreadable")
 end
