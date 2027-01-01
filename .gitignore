@@ -13,6 +13,10 @@ __pycache__/
 Interface/
 WTF/
 SavedVariables/
+Polestar.lua
+PolestarCompletionist.lua
+PolestarCompanion.lua
+.polestar-*.tmp
 PolestarCompletionistProbe.lua
 PolestarCompletionistDB.lua
 *.lua.bak

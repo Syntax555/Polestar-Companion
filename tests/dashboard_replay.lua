@@ -66,7 +66,7 @@ return function(ns, env, folder, emit)
         ui.toggle()
         local tick = assert(ui.frame.scripts.OnUpdate)
         tick()
-        local diag = env.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+        local diag = env.SlashCmdList.POLESTARCOMPANIONDIAG
         diag("disable")
         tick()
         assert(not ui.frame.scripts.OnUpdate and not ui.frame:IsShown() and not ns.QuestData.Catalog())

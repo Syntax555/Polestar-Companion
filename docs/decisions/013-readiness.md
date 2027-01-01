@@ -17,7 +17,7 @@ REUSE [geographic work](005-geography.md), [character observations](010-characte
 
 ## One objective at a time
 
-[Readiness.lua](../../addon/PolestarCompletionist/Readiness.lua) is private to the companion. A caller groups work by area, quest ID and one-based objective slot. Preserve differing readings with `conflict = true`. Endpoints, alternate spawns and possible drops do not create extra assigned objectives. Keep the original area index for provenance.
+[Readiness.lua](../../addon/PolestarCompanion/Readiness.lua) is private to the companion. A caller groups work by area, quest ID and one-based objective slot. Preserve differing readings with `conflict = true`. Endpoints, alternate spawns and possible drops do not create extra assigned objectives. Keep the original area index for provenance.
 
 - `ns.Readiness.Observe(quest, site)` samples the ledger and active quest progress. The trusted caller supplies site evidence for this exact quest, area, slot, character and observation. Require `current`, `matches` for positive target and location evidence, `access` for applicable floor, group and other restrictions, and `lossClear` for safety. Never infer these facts from a shared zone.
 - `ns.Readiness.Classify(work, facts)` accepts `{quest, slot, conflict?}` and the observation or nil. Invalid IDs and slots outside 1–64 return `nil, "invalid"`. Each valid row has a state and reason. Triggers identify evidence to check again. A trigger grants no credit.

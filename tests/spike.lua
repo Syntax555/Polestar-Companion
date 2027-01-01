@@ -1,12 +1,12 @@
 -- Public surfaces only. The optional replay_spike.lua exercises the actual host engine.
-local folder = (arg[1] or "addon/PolestarCompletionist") .. "/"
-local addon, normal = "PolestarCompletionist", "ordinary/chapter"
+local folder = (arg[1] or "addon/PolestarCompanion") .. "/"
+local addon, normal = "PolestarCompanion", "ordinary/chapter"
 local id = "lookup/polestarcompletionist/spike"
 
 local function fixture()
     local f = { plans = 0, registrations = 0, replacements = 0, switches = 0, timers = {}, loggedIn = true }
     local env = {
-        pcall = pcall, type = type, tonumber = tonumber, math = math, SlashCmdList = {},
+        pcall = pcall, type = type, tonumber = tonumber, math = math, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
         print = function(line) f.output = line end,
         GetLocale = function() return f.locale or "enUS" end,
         GetBuildInfo = function() return "1.60.1", f.build or "70790", nil, 16001 end,
@@ -88,11 +88,11 @@ local function fixture()
                 chunk(addon, ns)
             end
         end
-        assert(env.SLASH_POLESTARCOMPLETIONISTSPIKE1 == "/pcspike" and f.plans == 0)
+        assert(env.SLASH_POLESTARCOMPANIONSPIKE1 == "/pcspike" and f.plans == 0)
     end
     function f.run(input, expected)
         f.output = nil
-        env.SlashCmdList.POLESTARCOMPLETIONISTSPIKE(input)
+        env.SlashCmdList.POLESTARCOMPANIONSPIKE(input)
         assert(f.output and f.output:find(expected, 1, true), input .. " -> " .. tostring(f.output))
     end
     return f
@@ -141,6 +141,7 @@ local function exercise(suffix)
     run("open", "Test guide open")
     assert(f.plans == 1 and f.registrations == 2 and f.switches == 2)
     assert(f.builder("other") == nil and f.guide.id == id)
+    assert(f.guide.title == "Polestar Companion • Completionist test")
     local original = f.guide.steps
     assert(original[1].goals[1].t == "task" and original[2].goals[2].t == "note")
     f.rejectUpdate = "invalid"
@@ -197,6 +198,7 @@ local function exercise(suffix)
     early.load(suffix)
     early.event(normal)
     early.run("open", "Testguide geöffnet")
+    assert(early.guide.title == "Polestar Companion • Completionist-Test")
     assert(early.guide.steps[1].goals[1].text:find("Hake"))
     early.host.API.ReplaceSteps = function() error("private message") end
     early.run("update", "nicht bestätigt")
@@ -220,8 +222,10 @@ local function safety(suffix)
     f.run("open", "combat")
     f.env.UnitAffectingCombat = function() return nil end
     f.run("open", "combat")
-    f.env.UnitAffectingCombat = function() return false end
-    f.env.issecretvalue = function(value) return value == false end
+    -- Only the combat result is restricted. Loader checks also return false.
+    local combatRead
+    f.env.UnitAffectingCombat = function() combatRead = true return false end
+    f.env.issecretvalue = function(value) return combatRead and value == false end
     f.run("open", "combat")
     f.env.issecretvalue = nil
     f.env.UnitAffectingCombat = function() error("unknown") end
@@ -266,5 +270,17 @@ end
 for _, suffix in ipairs({ "", "_Camelot" }) do
     exercise(suffix)
     safety(suffix)
+    local f = fixture()
+    f.env.Polestar = f.host
+    f.load(suffix)
+    f.event(normal)
+    f.run("open", "Test guide open")
+    f.rejectUpdate = "busy"
+    f.run("update", "retry queued")
+    f.rejectUpdate, f.seconds = nil, 5
+    f.onEstimate = function() f.env.C_AddOns.DoesAddOnExist = function() return true end end
+    f.run("nav 1429 0.3 0.8", "changed")
+    f.timers[1]()
+    assert(not f.waypoint and not f.cancelled and f.replacements == 1 and f.switches == 1)
 end
 print("PASS: load orders, isolation, refusals, bounded retries, owner checks and return (mock)")

@@ -127,9 +127,9 @@ local function supplies(suffix)
     facts.stackRoom = 1
     expect(buy, "blocked", "bagsFull")
     facts.stackRoom = 2
-    e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("budget 49")
+    e.SlashCmdList.POLESTARCOMPANIONSETTINGS("budget 49")
     expect(buy, "blocked", "budget")
-    e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("budget 50")
+    e.SlashCmdList.POLESTARCOMPANIONSETTINGS("budget 50")
     local b = expect(buy, "feasible")
     assert(b.cost.copper == 50 and b.requires.bagSlots == 0 and f.money == 50)
     facts.stackRoom = nil
@@ -193,9 +193,9 @@ local function boundaries(suffix)
     facts.current, facts.available = true, false
     expect(group, "blocked", "unavailable")
     facts.available = true
-    e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("group defer")
+    e.SlashCmdList.POLESTARCOMPANIONSETTINGS("group defer")
     expect(group, "blocked", "groupDeferred")
-    e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS("group allow")
+    e.SlashCmdList.POLESTARCOMPANIONSETTINGS("group allow")
     assert(expect(group, "feasible").effects.members == 5)
     e.GetNumGroupMembers = constant(5)
     expect(group, "blocked", "groupReady")

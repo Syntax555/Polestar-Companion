@@ -214,8 +214,7 @@ local function command(input)
     for _, line in ipairs(lines) do print(line) end
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTCHOICE1 = "/pcchoice"
-_G.SlashCmdList.POLESTARCOMPLETIONISTCHOICE = command
+ns.Bind("CHOICE", "/pcchoice", command)
 
 -- Copy only numeric evidence from the reviewed reader. QuestDB's reverse
 -- index does not include reagents spent by event objectives.

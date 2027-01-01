@@ -47,7 +47,7 @@ local function sampleValid(item, sample, now)
 end
 
 local function mount(guid, now, replacement)
-    local old = replacement or _G.PolestarCompletionistCharDB
+    local old = replacement or _G.PolestarCompanionCharDB
     if old == nil then
         old = { version = 2, owner = guid, bank = {}, turnedIn = {} }
     end
@@ -75,7 +75,7 @@ local function mount(guid, now, replacement)
     if legacy then
         old = { version = 2, owner = guid, bank = migrated, turnedIn = {} }
     end
-    _G.PolestarCompletionistCharDB = old
+    _G.PolestarCompanionCharDB = old
     bankCount = count
     return old, "ready"
 end
@@ -93,7 +93,7 @@ local function reset()
 end
 
 local function connect()
-    if not active then return nil, "offline" end
+    if ns.blocked or not active then return nil, "offline" end
     local guid = player()
     if owner and owner ~= guid then reset() end
     if not guid then return nil, "identity" end
@@ -104,7 +104,7 @@ local function connect()
         owner = guid
         local ok, db, reason = pcall(mount, guid, now)
         if ok then store, storage = db, reason else storage = "invalid" end
-        if storage == "invalid" then rejected = _G.PolestarCompletionistCharDB end
+        if storage == "invalid" then rejected = _G.PolestarCompanionCharDB end
         ns.Settings.Load(store)
     end
     return now
@@ -169,7 +169,13 @@ local function affected(event, apply, arg)
 end
 
 local function handle(event, arg)
+    if ns.blocked then return end
     if lifecycle[event] then
+        if event == "ADDON_LOADED" and not ns.Owned(readable(arg)) then
+            active = false
+            reset()
+            return
+        end
         if event == "ADDON_LOADED" and (readable(arg) ~= addon or readable(_G.IsLoggedIn()) ~= true) then return end
         reset()
         active = event ~= "PLAYER_LOGOUT" and event ~= "PLAYER_LEAVING_WORLD"
@@ -244,7 +250,7 @@ local function listen()
 end
 
 -- No character state is read until login or a late load.
-if _G.CreateFrame and _G.IsLoggedIn then pcall(listen) end
+if not ns.blocked and _G.CreateFrame and _G.IsLoggedIn then pcall(listen) end
 
 local function unknown(reason)
     return { state = "unknown", reason = reason }
@@ -346,11 +352,11 @@ end
 -- Only a player request can replace an invalid, recognized, same-owner root.
 -- Preserve history maps intact. Individual timestamps are validated on read.
 function character.Repair()
-    if not rejected or rejected ~= _G.PolestarCompletionistCharDB then return false end
+    if not rejected or rejected ~= _G.PolestarCompanionCharDB then return false end
     local serialBefore, now = character.Stamp()
     if not serialBefore or storage ~= "invalid" or store or ns.ClientBuild() ~= "match"
         or readable(_G.UnitAffectingCombat("player")) ~= false then return false end
-    local old = _G.PolestarCompletionistCharDB
+    local old = _G.PolestarCompanionCharDB
     if old ~= rejected or type(old) ~= "table" or getmetatable(old) ~= nil or old.owner ~= owner
         or (old.version ~= 1 and old.version ~= 2) then return false end
     local legacy = old.version == 1
@@ -380,7 +386,7 @@ function character.Repair()
             if sampleValid(item, sample, now) then copy.bank[item] = { at = sample.at, count = sample.count } end
         end
     end
-    if player() ~= owner or serial ~= serialBefore or _G.PolestarCompletionistCharDB ~= old then return false end
+    if player() ~= owner or serial ~= serialBefore or _G.PolestarCompanionCharDB ~= old then return false end
     store, storage = mount(owner, now, copy)
     if not store then return false end
     rejected = nil
@@ -392,7 +398,7 @@ end
 -- Replace only the preference section. Settings changes invalidate the
 -- active snapshot, checked action, pending work and older route decisions.
 function character.SaveSettings(value)
-    if not character.Stamp() or not store or store ~= _G.PolestarCompletionistCharDB
+    if not character.Stamp() or not store or store ~= _G.PolestarCompanionCharDB
         or store.owner ~= owner or store.version ~= 2 or not ns.Settings.Replace(store, value) then return false end
     character.InvalidateReviews()
     return true

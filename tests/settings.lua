@@ -4,18 +4,18 @@ local fixture = dofile("tests/fixtures/character.lua")
 local function setup(suffix, db, owner, locale)
     local c, f, e, _, ns = fixture(suffix, db, owner)
     f.locale = locale or "enUS"
-    assert(e.SLASH_POLESTARCOMPLETIONISTSETTINGS1 == "/pcsettings")
+    assert(e.SLASH_POLESTARCOMPANIONSETTINGS1 == "/pcsettings")
     local function run(input, expected)
         local before = #f.captures
-        e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS(input)
+        e.SlashCmdList.POLESTARCOMPANIONSETTINGS(input)
         local result = table.concat(f.captures, "\n", before + 1)
         if expected then assert(result:find(expected, 1, true), result .. " missing " .. expected) end
         return result
     end
     run("ah on", locale == "deDE" and "fehlen" or "unavailable")
-    assert(e.PolestarCompletionistCharDB == db)
+    assert(e.PolestarCompanionCharDB == db)
     f:login()
-    return ns, run, e.PolestarCompletionistCharDB, f, e, c
+    return ns, run, e.PolestarCompanionCharDB, f, e, c
 end
 
 local function behavior(suffix)

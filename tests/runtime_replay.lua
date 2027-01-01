@@ -1,6 +1,6 @@
 -- Run only through verify_runtime.py with verified files. No I/O inside host or addon chunks.
 local folder, toc = arg[1] .. "/", arg[2]
-local pack, name = "Polestar_QuestDB", "PolestarCompletionist"
+local pack, name = "Polestar_QuestDB", "PolestarCompanion"
 local function memory()
     collectgarbage("collect")
     collectgarbage("collect")
@@ -36,10 +36,10 @@ local function hostReplay()
         type = type, tonumber = tonumber, tostring = tostring, unpack = unpack, table = table,
         next = next, string = string, math = math, rawget = rawget, setmetatable = setmetatable, getmetatable = getmetatable,
         InCombatLockdown = function() return combat end, SlashCmdList = {}, print = noop,
-        C_AddOns = {
+        C_AddOns = dofile("tests/fixtures/loader.lua")({
             IsAddOnLoaded = function(k) assert(k == pack) return loading or loaded, loaded end,
             GetAddOnMetadata = function(k, key) assert(k == pack and key == "Version") return "0.5.1" end,
-        },
+        }),
     }
     env._G = env
     local function run(file, addon, ns)
@@ -164,7 +164,7 @@ local function hostReplay()
         dofile("tests/future_replay.lua")(ns, env, folder, run)
         local lines = {}
         env.print = function(line) lines[#lines + 1] = line end
-        local command = env.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+        local command = env.SlashCmdList.POLESTARCOMPANIONDIAG
         command("")
         local report = table.concat(lines, "\n")
         assert(report:find("QuestDB=ready Codex=ready", 1, true), report)

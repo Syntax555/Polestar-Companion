@@ -1,5 +1,5 @@
 -- Load each actual packaged manifest under Lua 5.1 with only the allowed client surface.
-local name = "PolestarCompletionist"
+local name = "PolestarCompanion"
 local folder = (arg[1] or ("addon/" .. name)) .. "/"
 local makeHost = dofile("tests/fixtures/host.lua")
 
@@ -10,7 +10,7 @@ local function exercise(suffix)
         return "1.60.1", "70790", nil, 16001
     end
     local env = {
-        type = type, pcall = pcall, SlashCmdList = {},
+        type = type, pcall = pcall, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
         GetLocale = function() return "enUS" end, GetBuildInfo = client,
         print = function(line) printed[#printed + 1] = line end,
     }
@@ -24,8 +24,8 @@ local function exercise(suffix)
         end
     end
     assert(#printed == 0 and reads == 0)
-    assert(env.SLASH_POLESTARCOMPLETIONIST1 == "/pcstatus")
-    local command = assert(env.SlashCmdList.POLESTARCOMPLETIONIST)
+    assert(env.SLASH_POLESTARCOMPANION1 == "/pcstatus")
+    local command = assert(env.SlashCmdList.POLESTARCOMPANION)
     local function line()
         local before = #printed
         command("")

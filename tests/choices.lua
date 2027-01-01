@@ -1,5 +1,5 @@
 -- Run against both manifests. Optional arg[2] is staged only by verify_choices.py.
-local addon = "PolestarCompletionist"
+local addon = "PolestarCompanion"
 local folder = (arg[1] or "addon/" .. addon) .. "/"
 
 local function quest(id, closedBy, parent, active)
@@ -61,7 +61,7 @@ local function exercise(suffix, language)
     end
     codex.Load = function() loads = loads + 1 end
     local env = {
-        Polestar = host, SlashCmdList = {}, type = type, tonumber = tonumber, assert = assert,
+        Polestar = host, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(), type = type, tonumber = tonumber, assert = assert,
         pcall = pcall, ipairs = ipairs, next = next, table = table,
         GetLocale = function() return locale end,
         print = function(line) printed[#printed + 1] = line end,
@@ -74,8 +74,8 @@ local function exercise(suffix, language)
         end
     end
     assert(calls == 0 and loads == 0 and #printed == 0)
-    assert(env.SLASH_POLESTARCOMPLETIONISTCHOICE1 == "/pcchoice")
-    local command = assert(env.SlashCmdList.POLESTARCOMPLETIONISTCHOICE)
+    assert(env.SLASH_POLESTARCOMPANIONCHOICE1 == "/pcchoice")
+    local command = assert(env.SlashCmdList.POLESTARCOMPANIONCHOICE)
     local function check(input, expected, reads)
         calls, printed = 0, {}
         command(input)

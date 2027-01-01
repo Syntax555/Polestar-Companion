@@ -32,7 +32,7 @@ REUSE declarations from [Atraeau/WoW-Addons](https://github.com/Atraeau/WoW-Addo
 
 ## Internal contract
 
-[Scheduler.lua](../../addon/PolestarCompletionist/Scheduler.lua) exports `ns.Scheduler` inside the addon namespace. There is no global API or saved state.
+[Scheduler.lua](../../addon/PolestarCompanion/Scheduler.lua) exports `ns.Scheduler` inside the addon namespace. There is no global API or saved state.
 
 1. `Start(step) → bool` registers a single worker. Reuse one frame. Reject a second worker or failed registration. Loading the module creates no frame. Starting alone schedules no job.
 2. `Invalidate(kind[, id]) → token or nil` accepts `quest` and the five flags above. Equivalent events before a slice share one token. A new event after the draft starts invalidates that draft and merges into the pending set. The next worker sees ascending unique `changes.quests` plus flags. Keep up to 128 positive integer IDs through 2147483647. Overflow or an unreadable ID clears the individual list and sets `changes.reconcile` until acknowledged.

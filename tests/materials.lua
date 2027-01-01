@@ -47,7 +47,7 @@ end
 local function setup(suffix)
     local c, f, e, _, ns = fixture(suffix)
     f:login()
-    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    f.settings = e.SlashCmdList.POLESTARCOMPANIONSETTINGS
     f.settings("ah on")
     f:fire("AUCTION_HOUSE_SHOW")
     f:fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2318)

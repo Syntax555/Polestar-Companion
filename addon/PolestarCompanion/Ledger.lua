@@ -344,5 +344,4 @@ local function command(input)
     print(summary)
 end
 
-_G.SLASH_POLESTARCOMPLETIONISTLEDGER1 = "/pcledger"
-_G.SlashCmdList.POLESTARCOMPLETIONISTLEDGER = command
+ns.Bind("LEDGER", "/pcledger", command)

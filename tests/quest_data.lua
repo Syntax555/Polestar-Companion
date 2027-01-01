@@ -1,10 +1,10 @@
 -- Packaged reader under a simulated client. Every lookup must be explicit.
-local addon, folder = "PolestarCompletionist", arg[1] .. "/"
+local addon, folder = "PolestarCompanion", arg[1] .. "/"
 local function exercise(suffix)
     local ns, calls, state, printed, locale = {}, 0, "unloaded", "", "enUS"
     local env = {
         assert = assert, type = type, pcall = pcall, pairs = pairs, next = next, table = table,
-        GetLocale = function() return locale end, SlashCmdList = {},
+        GetLocale = function() return locale end, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
         print = function(line) printed = line end,
     }
     env._G = env
@@ -35,7 +35,7 @@ local function exercise(suffix)
     }
     env.Polestar = { API = { version = 1 }, version = "0.5.1", QuestDB = q }
     missing(4604, "unknown")
-    env.C_AddOns = {
+    env.C_AddOns = dofile("tests/fixtures/loader.lua")({
         IsAddOnLoaded = function(name)
             assert(name == pack)
             return state ~= "unloaded", state == "ready"
@@ -44,7 +44,7 @@ local function exercise(suffix)
             assert(name == pack and key == "Version")
             return version
         end,
-    }
+    })
     missing(4604, "unloaded")
     state = "loading"
     missing(4604, "loading")
@@ -73,10 +73,10 @@ local function exercise(suffix)
     assert(not pcall(catalog.at, 2))
     q.QuestIds = function() error("restricted") end
     assert(not catalog.current())
-    env.SlashCmdList.POLESTARCOMPLETIONIST()
+    env.SlashCmdList.POLESTARCOMPANION()
     assert(printed:find("QuestDB ready") and calls == 0)
     locale = "deDE"
-    env.SlashCmdList.POLESTARCOMPLETIONIST()
+    env.SlashCmdList.POLESTARCOMPANION()
     assert(printed:find("QuestDB bereit") and calls == 0)
     local row, reason = access.Lookup(4604)
     assert(calls == 1 and reason == "ok" and row.id == 4604 and row.source == pack)

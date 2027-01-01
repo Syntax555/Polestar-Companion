@@ -1,8 +1,8 @@
-# Polestar Companion • Phase 35
+# Polestar Companion • Phase 36
 
-**Phase 35 passed the development integration gate. Live validation is pending.** See the [report and package hashes](phases/35.md), [client test procedure](integration.md#phase-35-test-session) and [guide safety decision](decisions/031-integration-gate.md). [Requirements](REQUIREMENTS.md) cover 297 obligations, 251 verified within their stated scopes, 44 planned and two unknowns (S02 and AN08).
+**The offline rename and transfer checks passed. Live migration is pending.** See the [package hashes and evidence](phases/36.md), [upgrade instructions](upgrade.md) and [client checklist](integration.md#phase-36-test-session). [Requirements](REQUIREMENTS.md) cover 305 obligations, 258 verified within their stated scopes, 44 planned and three unknowns (S02, AN08 and AO08).
 
-[Polestar Companion](https://github.com/Syntax555/Polestar-Companion) is the owner-supplied project name. The install remains Polestar Completionist 0.22.0-dev. [Decision 030](decisions/030-companion.md) registers two policies for a shared engine. The [inventory](handoff-34.md) confirms there is no running planner or Speed Leveling mode. The [roadmap](roadmap-34-60.md) after 35 is provisional.
+[Polestar Companion](https://github.com/Syntax555/PolestarCompanion) now uses the technical ID `PolestarCompanion` and per-character table `PolestarCompanionCharDB`. **Before login**, move the previous addon outside AddOns and follow [the transfer procedure](upgrade.md) for every affected test character. Keep the original files. The [identity decision](decisions/032-companion-identity.md) preserves commands and guide progress. Completionist remains the default. No production planner starts and Speed Leveling is still planned. The [roadmap](roadmap-34-60.md) after 36 is provisional.
 
 ## What changes the design
 
@@ -272,8 +272,13 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 
 [Phase 35](phases/35.md) started at `e0436197621cfdeaa0620f1c1ed149d835b89b7b`. Updated the shared adapter, guide, spike and diagnostics, their tests, host replay, matrices, README, checklist and roadmap. Added Decision 031 and the [report with commands and changed files](phases/35.md#reproduction-and-changes).
 
-- `python3 -B tools/addon.py check` passed 161 Python tests, packaged simulations and 76 Lua files. All 21 Phase 34 decisions matched on both TOCs. Confirm `phase=35` with `/pcdiag`. The development ZIP is 312,053 bytes. Folder, version and saved data format are unchanged.
+- `python3 -B tools/addon.py check` passed 161 Python tests, packaged simulations and 76 Lua files. All 21 Phase 34 decisions matched on both TOCs. Its `/pcdiag` marker was `phase=35`. The development ZIP is 312,053 bytes. Folder, version and saved data format are unchanged.
 - `python3 -B tests/verify_spike.py ../scratch/polestar` passed each TOC on both pins, including synthetic reloads. The client, runtime, recovery, mine, dungeon and reversed Alliance replays passed. The tracker refused contradictory log reads. A busy retry could not write in combat. Intervening tab switches prevented subsequent guide and navigation changes.
 - Median p95 for eight-step replacements rose to 1.835 and 1.491 CPU ms under mocks. The worst was 13.583 ms. Check client frame and memory costs before activation.
 
-No installed Forever build, live probe capture or verified planning provider. Keep recommendations off until [client checks](integration.md), dependency and access safety, the five disputed opportunities and performance gates are resolved or safely held. [Distribution rights](LICENSING.md) remain open. Phase 36 may proceed with independent design and tests after the next brief. Stop after Phase 35.
+[Phase 36](phases/36.md) started at `aae0db47509cd0b947ff34742c2034344a8c6422`. Renamed the addon root, both manifests, storage global and slash keys. Updated labels, packaging, probe, tests, current docs and contract. Added a loader guard, owner-validated transfer, rollback instructions and Decision 032. See the [reproduction and file list](phases/36.md#reproduction).
+
+- `python3 -B tools/addon.py check` passed 174 Python tests, packaged simulations, syntax and lint on 78 Lua files. Both TOCs reproduced all 21 Phase 34 decisions. The development ZIP contains 25 files and weighs 313,213 bytes. Look for `phase=36` with `/pcdiag` only after checking for conflicting installs.
+- `python3 -B tests/verify_spike.py ../scratch/polestar --phase35 ../Phase-35-PolestarCompletionist.zip` passed four transfers and rollbacks, four same-version reloads and eight duplicate-install sessions in pinned engines with simulated game calls. Prior credit, settings, bank history, manual ticks and skips survived. Client reference and 6,593-ID runtime replays passed. The mock guide replacement p95 reached 1.617 CPU ms. No idle polling was added.
+
+No installed Forever build, live probe capture or verified planning provider. Keep recommendations off until [client checks](integration.md), dependency and access safety, the five disputed opportunities and performance gates are resolved or safely held. [Distribution rights](LICENSING.md) remain open. Phase 37 may proceed only with independent work under its own brief and a fresh preflight. Stop after Phase 36.

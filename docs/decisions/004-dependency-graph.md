@@ -33,7 +33,7 @@ Paths below refer to [Polestar 0.5.1](https://github.com/Polestar-Guides/polesta
 
 ## In-game boundary and rollback
 
-[Public API v1](../research/polestar-api.md) has no documented choice lookup. `docs/API.md:1–7` classifies other tables as private. The only exception here is [Choices.lua](../../addon/PolestarCompletionist/Choices.lua). It registers `/pcchoice <ID> [ID]` and queries on request. It reads no player state and never drives the guide or intercepts gameplay.
+[Public API v1](../research/polestar-api.md) has no documented choice lookup. `docs/API.md:1–7` classifies other tables as private. The only exception here is [Choices.lua](../../addon/PolestarCompanion/Choices.lua). It registers `/pcchoice <ID> [ID]` and queries on request. It reads no player state and never drives the guide or intercepts gameplay.
 
 - `Core/Init.lua:19` supplies `Polestar.version`. Require 0.5.1 and `Polestar.API.version == 1`. `Lookup/Codex.lua:727–780,816–820` exposes `Codex.IsLoaded()`, `Meta()` and `Quest(id)`. Require a loaded Codex and match `Polestar_Codex/Meta.lua:64–80,426` in the pinned ZIP. Check schema 1, build `1.60.1.70888`, timestamp `2026-12-21T10:01:28.000Z`, 6,197 quests and no local extras. Metadata cannot authenticate a modified installation.
 - `Lookup/Codex.lua:198–202,782` can call `Names.Cached`. `Core/Names.lua:96–101,151–154,349–355` shows why an unready language can load another pack. When Names exists require `Names.Ready()` before reading. Never request a pack. A mismatch, exception, name-only fallback or malformed reference produces an unknown result for the whole query.

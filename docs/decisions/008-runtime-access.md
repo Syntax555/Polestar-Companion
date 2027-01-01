@@ -8,7 +8,7 @@
 
 | Source | Decision |
 |---|---|
-| Repository `docs/API.md` lines 1–7 and `Core/Init.lua` lines 11–19 | Public v1 covers guides. No supported dependency lookup was found. Keep the second private reader isolated in [QuestData.lua](../../addon/PolestarCompletionist/QuestData.lua). The host exposes its namespace as `Polestar`. |
+| Repository `docs/API.md` lines 1–7 and `Core/Init.lua` lines 11–19 | Public v1 covers guides. No supported dependency lookup was found. Keep the second private reader isolated in [QuestData.lua](../../addon/PolestarCompanion/QuestData.lua). The host exposes its namespace as `Polestar`. |
 | `Quests/QuestDB.lua` lines 49–169, 308–380 | `QuestRecord(id)` returns a shared raw row or nil. `GetQuest(id)` constructs a localized view without the completion proxy field. Use the former and validate the field map. Read no localized names, mutate no rows and retain no shared arrays. |
 | `Core/LuaChunks.lua` lines 27–45, 52–127 | `Store:Get(kind, id, decode)` locates a text record and decodes it on first demand. Decoded values are weak. `Store:Ids(kind)` scans and sorts keys. Avoid a companion cache and ID scan. |
 | `Quests/QuestDB.lua` lines 650–804 and 881–913 | `EachAvailabilityRef(id, fn)` loses predicate information. `ClosedBy(id)`, `FollowUps(id)`, `StartedByNpc(id)` and `StartedBy(itemID)` construct reverse maps on demand. `ItemQuests(itemID)` starts 100-ID slices and returns nil while pending. These methods are outside the status and single-record paths. |

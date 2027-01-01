@@ -42,7 +42,7 @@ return function(ns, env, folder, run, emit)
     env.TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) assert(kind == 0) post = fn end }
     env.GameTooltip = { NumLines = function() return #lines end, AddLine = function(_, line) lines[#lines + 1] = line end }
     run("Polestar/Core/Hooks.lua", "Polestar", host)
-    local cmd = env.SlashCmdList.POLESTARCOMPLETIONISTMATERIALS
+    local cmd = env.SlashCmdList.POLESTARCOMPANIONMATERIALS
     env.C_Timer = { After = host.After }
     local times = {}
     local function request(id)

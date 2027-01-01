@@ -31,7 +31,7 @@ local function queue(suffix)
     env.C_Container.GetContainerNumFreeSlots = function() return 1, 0 end
     env.debugprofilestop = function() clock = clock + 1 return clock end
     env.C_Timer = { After = function(_, fn) pending[#pending + 1] = fn end }
-    local cmd = env.SlashCmdList.POLESTARCOMPLETIONISTMATERIALS
+    local cmd = env.SlashCmdList.POLESTARCOMPANIONMATERIALS
     collectgarbage("collect")
     local base = collectgarbage("count")
     for _ = 1, 1000 do cmd("2318") end
@@ -39,7 +39,7 @@ local function queue(suffix)
     emit("queueKiB", collectgarbage("count") - base)
     emit("queued", #pending)
     assert(#pending == 1 and #f.captures == 0)
-    env.SlashCmdList.POLESTARCOMPLETIONISTDIAG("disable")
+    env.SlashCmdList.POLESTARCOMPANIONDIAG("disable")
     local before = clock
     pending[1]()
     assert(#pending == 1 and clock == before)
@@ -128,7 +128,7 @@ local function exercise(suffix)
     stale()
     assert(calls == 500 and frame.OnUpdate)
     local pending = frame.OnUpdate
-    local cmd = env.SlashCmdList.POLESTARCOMPLETIONISTDIAG
+    local cmd = env.SlashCmdList.POLESTARCOMPANIONDIAG
     cmd("disable")
     pending()
     assert(calls == 500 and not s.Plan() and not next(frame.events) and not s.Start(function() end))

@@ -46,6 +46,21 @@ local function polestarState()
     return active and "loading" or "not-loaded"
 end
 
+-- Observe the exact old-ID query without attempting to enable or load it.
+local function legacyState()
+    local name = "PolestarCompletionist"
+    local status, exists = call("C_AddOns.DoesAddOnExist", name)
+    local result, loading, loaded = call("C_AddOns.IsAddOnLoaded", name)
+    local function flag(t, v)
+        if t == "boolean" then return v end
+        return "unknown"
+    end
+    return { exists = flag(status, exists), loadedOrLoading = flag(result, loading),
+        loaded = flag(kind(loaded), loaded) }
+end
+
+local legacyAtLoad = legacyState()
+
 local function register(name)
     local ok, result = pcall(frame.RegisterEvent, frame, name)
     if not ok then return "error" end
@@ -183,6 +198,8 @@ local function capture()
     end
     report.polestarAtLoad = polestarAtLoad
     report.polestarNow = polestarState()
+    report.legacyAtLoad = legacyAtLoad
+    report.legacyNow = legacyState()
     report.reference = identity(report)
     local status, loggedIn = call("IsLoggedIn")
     report.samples.IsLoggedIn = status
@@ -195,7 +212,7 @@ _G.SLASH_POLESTARCOMPLETIONISTPROBE1 = "/pcprobe"
 _G.SlashCmdList.POLESTARCOMPLETIONISTPROBE = function(message)
     local _, locale = call("GetLocale")
     local de = kind(locale) == "string" and locale == "deDE"
-    local function say(en, german) print("PCProbe | " .. (de and german or en)) end
+    local function say(en, german) print("Polestar Companion Probe | " .. (de and german or en)) end
     if events.ADDON_LOADED.count == 0 then
         say("Waiting for ADDON_LOADED.", "Warte auf ADDON_LOADED.")
     elseif message == "clear" then

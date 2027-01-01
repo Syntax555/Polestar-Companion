@@ -94,7 +94,7 @@ def check_scheduler(globals_, named, events):
                     GROUP_JOINED="category:number, partyGUID:WOWGUID", GROUP_LEFT="category:number, partyGUID:WOWGUID",
                     FACTION_STANDING_CHANGED="factionID:number, updatedStanding:number",
                     CONFIRM_SUMMON="summonReason:number, skippingStartExperience:bool")
-    source = (ROOT / "addon/PolestarCompletionist/Scheduler.lua").read_text()
+    source = (ROOT / "addon/PolestarCompanion/Scheduler.lua").read_text()
     listeners = source.split("local events = {")[1].split("}")[0]
     names = re.findall(r"\b([A-Z][A-Z_]+)\s*=", listeners)
     if len(set(names)) != len(names) or set(names) != set(expected):
@@ -107,6 +107,8 @@ def check_scheduler(globals_, named, events):
 def check_character(globals_, named, events):
     """Audit the shipped listener and reads beyond the Phase 02 matrix."""
     for path, inputs, outputs in (
+            ("C_AddOns.DoesAddOnExist", "name:uiAddon", "exists:bool"),
+            ("C_AddOns.IsAddOnLoaded", "name:uiAddon", "loadedOrLoading:bool, loaded:bool"),
             ("C_Timer.After", "seconds:number, callback:TimerCallback", ""),
             ("C_Container.GetContainerNumFreeSlots", "bagIndex:BagIndex", "numFreeSlots:number, bagFamily:number?"),
             ("GetMoney", "", "result:number"),
@@ -130,7 +132,7 @@ def check_character(globals_, named, events):
         signatures = [(fields(f["arguments"]), fields(f["returns"])) for _, f, _ in named.get(path, ())]
         if not inventory(globals_, path) or signatures != [(inputs, outputs)]:
             raise ValueError(f"unverified character API {path}")
-    source = (ROOT / "addon/PolestarCompletionist/Character.lua").read_text()
+    source = (ROOT / "addon/PolestarCompanion/Character.lua").read_text()
     listeners = source.split("local signals = {")[1].split("local questEvents")[0]
     names = re.findall(r"\b([A-Z][A-Z_]+)\s*=", listeners)
     if not names or len(set(names)) != len(names) or set(names) - events.keys():

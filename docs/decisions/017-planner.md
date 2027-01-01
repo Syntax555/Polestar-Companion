@@ -18,7 +18,7 @@ REUSE [character observations](010-character-state.md), [ledger classification](
 
 ## Interface and failure behavior
 
-IMPLEMENT [Planner.lua](../../addon/PolestarCompletionist/Planner.lua) as a Lua 5.1 module without events, persistent state or actions. All calls are internal.
+IMPLEMENT [Planner.lua](../../addon/PolestarCompanion/Planner.lua) as a Lua 5.1 module without events, persistent state or actions. All calls are internal.
 
 - `ns.Planner.New(expected, rules, observe)` takes an independent count of 1–8,192 distinct quest IDs, a trusted rule reader and the ledger observation reader. One instance covers one character and catalog revision. The caller must validate membership and completeness against a manifest. A count alone cannot detect a substituted ID. Rebuild on a scope change. Invalid arguments return `nil, "scope"`.
 - `p:Refresh(q, fact)` evaluates the ledger once. `book:Refresh(q)` also returns the exact rule used as its second result. Keep the first result read-only. An invalid ID or extra row fails with `scope`. A provider exception returns `provider` and permanently invalidates the instance. Supply normalized rules with bounded direct references.

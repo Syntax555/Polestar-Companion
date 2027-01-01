@@ -64,7 +64,7 @@ end
 local function setup(suffix, dungeon)
     local c, f, e, ledger, ns = fixture(suffix)
     f:login()
-    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    f.settings = e.SlashCmdList.POLESTARCOMPANIONSETTINGS
     f.level, f.class, f.race, f.items, f.finished = 60, 2, 1, {}, {}
     e.C_QuestLog.IsOnQuest = function(q) return f.log[q] == true end
     e.C_QuestLog.IsQuestDisabledForSession = function() return false end

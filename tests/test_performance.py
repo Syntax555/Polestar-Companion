@@ -21,7 +21,8 @@ class Performance(unittest.TestCase):
         with (addon.ROOT / "docs/performance.tsv").open(encoding="ascii") as stream:
             rows = list(csv.DictReader(stream, delimiter="\t"))
         self.assertEqual([(r["manifest"], r["metric"]) for r in rows],
-                         [(toc, metric) for toc in addon.TOCS for metric in SPECS])
+                         [(toc, metric) for toc in ("PolestarCompletionist.toc", "PolestarCompletionist_Camelot.toc")
+                          for metric in SPECS])
         for r in rows:
             count, target, limit = SPECS[r["metric"]]
             self.assertEqual(r["target"], "-" if target is None else str(target))

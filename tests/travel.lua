@@ -50,7 +50,7 @@ end
 local function setup(suffix)
     local c, f, e, ledger, ns = fixture(suffix)
     f:login()
-    f.settings = e.SlashCmdList.POLESTARCOMPLETIONISTSETTINGS
+    f.settings = e.SlashCmdList.POLESTARCOMPANIONSETTINGS
     f.settings("ah on")
     f.map, f.level, f.cash, f.bind = westfall, 27, 200, inn
     f.items, f.finished, f.skillRank = { [6948] = 1, [17031] = 1 }, {}, 50

@@ -18,7 +18,7 @@ The [Atraeau reference](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758
 
 ## Internal interface
 
-IMPLEMENT [Objectives.lua](../../addon/PolestarCompletionist/Objectives.lua). The caller supplies immutable plain data for one owner, location and catalog revision. Replace the visit on a scope change. The [global planner](017-planner.md) retains coverage outside the shortlist.
+IMPLEMENT [Objectives.lua](../../addon/PolestarCompanion/Objectives.lua). The caller supplies immutable plain data for one owner, location and catalog revision. Replace the visit on a scope change. The [global planner](017-planner.md) retains coverage outside the shortlist.
 
 1. `ns.Objectives.New(area, work)` takes an area key and a dense list of up to 16 distinct `quest` and `slot` pairs. Use a one-based slot through 64, `kind` and a typed numeric `target`. Kill and interaction targets are NPCs. Drop targets are items. An object target is an object unless `item = true` identifies the item recovered from it. Exploration has no target ID and uses zero. Preserve `conflict` for disputed mappings.
 2. `visit:Begin(scene, inspect)` accepts the same `area` and the `serial, at` pair from `Character.Stamp()`. Supply `inside` as a verified cave ID or zero for outdoors. Supply up to eight distinct numbered `camps`. Call the returned function once per scheduler step. It returns false for more work, a complete report at the end or nil and a failure reason. A subsequent begin, event or server second invalidates a partial batch. No partial result may be committed. `visit:Review(scene, inspect)` drains the steps synchronously for short reviews and tests.

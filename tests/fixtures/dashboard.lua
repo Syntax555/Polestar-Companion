@@ -101,7 +101,7 @@ return function(e)
         end
         assert(n == #ids and before == self.made and #self.rows == 8)
     end
-    ui.toggle = assert(e.SlashCmdList.POLESTARCOMPLETIONISTDASH)
+    ui.toggle = assert(e.SlashCmdList.POLESTARCOMPANIONDASH)
     e.debugprofilestop = function() return os.clock() * 1000 end
     return ui
 end

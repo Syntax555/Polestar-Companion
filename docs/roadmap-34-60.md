@@ -1,10 +1,10 @@
 # Polestar Companion • conditional roadmap, Phases 34–60
 
-Phases 34 and 35 follow the supplied briefs. Numbers from 36 onward are a proposed sequence for planning. Reconcile each with the owner's next brief before work begins. Every row depends on the preceding gate or an explicitly recorded independent-work exception. The [contract](../AGENTS.md), [policy decision](decisions/030-companion.md) and [EX requirements](REQUIREMENTS.md) apply throughout.
+Phases 34–36 follow the supplied briefs. Numbers from 37 onward are a proposed sequence for planning. Reconcile each with the owner's next brief before work begins. Every row depends on the preceding gate or an explicitly recorded independent-work exception. The [contract](../AGENTS.md), [policy decision](decisions/030-companion.md) and [EX requirements](REQUIREMENTS.md) apply throughout.
 
-## Phase 35 prerequisites
+## Prerequisites for further work
 
-Start with the [Phase 34 report](phases/34.md) and [implementation inventory](handoff-34.md). Recheck the branch, working changes, repository identity, owner-supplied link, manifests and reader digests. Require a reproducible package and green Completionist baseline. Preserve the existing addon ID, both TOCs, commands and per-character storage until migration, rollback and single-install behavior are proven. No project ID, supported build or release license is established. These unknowns permit independent design and offline tests only.
+Start with the [Phase 36 report](phases/36.md), [storage decision](decisions/032-companion-identity.md) and [implementation inventory](handoff-34.md). Keep [one active policy](decisions/030-companion.md) with shared facts and invariants. Recheck the branch, working changes, repository identity, owner-supplied link, manifests and reader digests. Require a reproducible package and green Completionist baseline. Preserve the new loader ID, both TOCs and existing command and guide identities. Require live verification of migration, rollback and single-install behavior before general adoption. No project ID, supported build or release license is established. These unknowns permit independent design and offline tests only.
 
 Keep the following evidence gaps visible from the start. The references for client, QuestDB, Codex and Forge have different build evidence. Quest 2607 lacks XP in the regional sources. Simulated external XP, flat reputation gains, costs, level 60 and arrival assumptions do not establish live behavior. Hold missing rewards, dependencies, objectives, access and confidence as unknown. Do not copy upstream datasets into the addon.
 
@@ -13,8 +13,8 @@ Keep the following evidence gaps visible from the start. The references for clie
 | Phase | Deliverable | Evidence needed to proceed |
 |---|---|---|
 | 34 | Handoff and regression baseline | Reproduce Phase 33, both TOCs and AM01–AM07. |
-| 35 | [Completionist live readiness and integration gate](phases/35.md) | Verify AN01–AN07 offline. AN08 remains open. Defer changes to install identity and storage. Stop here. |
-| 36 | Two-policy contract | Specify one active policy, shared facts and invariants. Require unchanged Completionist selection on the baseline. |
+| 35 | [Completionist live readiness and integration gate](phases/35.md) | Verify AN01–AN07 offline. AN08 remains open. Preserve install identity and storage. |
+| 36 | [Polestar Companion branding and upgrades](phases/36.md) | Verify AO01–AO07 offline. Use `PolestarCompanion`, preserve Completionist decisions and keep AO08 pending. Stop here pending the next brief. |
 | 37 | XP and cap audit | Check Polestar, Forge and native signatures, rate modifiers, source builds, missing fields and collection rights. |
 | 38 | Character observations | Gate level, XP, target and readiness updates by capability, freshness and identity. Exercise invalidation and reload. |
 | 39 | Reward estimates | Distinguish observed, modelled, disputed and absent XP, reputation and unlocks. Check cap and boundary levels. |

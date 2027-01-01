@@ -21,7 +21,7 @@ REUSE the [character adapter](010-character-state.md), [quest ledger](011-ledger
 
 ## Request and result
 
-[Actions.lua](../../addon/PolestarCompletionist/Actions.lua) implements `ns.Actions.Check(request, inspect, token)`. A request is a plain table with a `kind` and exactly the listed fields. IDs are positive integers through 2,147,483,647. Objective indexes are 1–64 under the existing adapter bound. Unknown verbs, extra fields, executable payloads, metatables and malformed values are invalid.
+[Actions.lua](../../addon/PolestarCompanion/Actions.lua) implements `ns.Actions.Check(request, inspect, token)`. A request is a plain table with a `kind` and exactly the listed fields. IDs are positive integers through 2,147,483,647. Objective indexes are 1–64 under the existing adapter bound. Unknown verbs, extra fields, executable payloads, metatables and malformed values are invalid.
 
 | Kind | Other fields | Additional prerequisites and possible effects |
 |---|---|---|

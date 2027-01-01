@@ -21,7 +21,7 @@ local messages = {
         log = "Check the quest IDs in your active log. No partial list was sent.",
         stale = "No current checked action. Use /pcguide track with active quest IDs or check the log manually.",
         paused = "Wait until out of combat and able to resume. Check the quest log manually.",
-        title = "Completionist", objective = "Quest %d • Objective %d", quest = "Quest %d",
+        title = "Polestar Companion • Completionist", objective = "Quest %d • Objective %d", quest = "Quest %d",
         travel = "Map %d (%.2f, %.2f)",
         wait = "Wait %.8g seconds and recheck.", npc = "NPC %d", object = "Object %d", item = "Item %d",
         manual = "Manual step", check = "Recheck the quest log before acting. A tick records only your checklist.",
@@ -52,7 +52,7 @@ local messages = {
         log = "Prüfe die Quest-IDs im aktiven Questlog. Es wurde keine Teilliste gesendet.",
         stale = "Keine aktuelle geprüfte Aktion. Nutze /pcguide track mit aktiven Quest-IDs oder prüfe das Questlog selbst.",
         paused = "Warte bis zum Kampfende und prüfe das Questlog, bevor du fortfährst.",
-        title = "Completionist", objective = "Quest %d • Ziel %d", quest = "Quest %d",
+        title = "Polestar Companion • Completionist", objective = "Quest %d • Ziel %d", quest = "Quest %d",
         travel = "Karte %d (%.2f, %.2f)",
         wait = "Warte %.8g Sekunden und prüfe erneut.", npc = "NSC %d", object = "Objekt %d", item = "Gegenstand %d",
         manual = "Manueller Schritt", check = "Prüfe zuerst das Questlog. Ein Häkchen gilt nur für die Checkliste.",
@@ -305,12 +305,11 @@ command = function(input, retry, silent)
     local t = messages[check.locale]
     local ok, reason = pcall(run, input, check, t, retry)
     if not ok then reason = "failed" end
-    if not silent then print("Polestar Completionist — " .. (t[reason] or t.failed)) end
+    if not silent then print("Polestar Companion — " .. (t[reason] or t.failed)) end
     return reason
 end
 
 -- An internal worker may refresh the same chapter after publishing a plan.
 -- Only a player command can switch chapters or restore a previous guide.
 function guide.Update() return command("update", nil, true) end
-_G.SLASH_POLESTARCOMPLETIONISTGUIDE1 = "/pcguide"
-_G.SlashCmdList.POLESTARCOMPLETIONISTGUIDE = function(input) command(input) end
+ns.Bind("GUIDE", "/pcguide", function(input) command(input) end)

@@ -19,7 +19,7 @@ The [Forever reference](https://github.com/Atraeau/WoW-Addons/tree/3ac333828e758
 
 ## Reader contract
 
-[Character.lua](../../addon/PolestarCompletionist/Character.lua) exposes `ns.Character.Read(kind[, key, ...])` and `ns.Character.Current(result)` to companion modules. [Observations.lua](../../addon/PolestarCompletionist/Observations.lua) handles the following queries. Numeric IDs are positive integers through 2147483647. Row and slot numbers start at one. Use zero for the backpack.
+[Character.lua](../../addon/PolestarCompanion/Character.lua) exposes `ns.Character.Read(kind[, key, ...])` and `ns.Character.Current(result)` to companion modules. [Observations.lua](../../addon/PolestarCompanion/Observations.lua) handles the following queries. Numeric IDs are positive integers through 2147483647. Row and slot numbers start at one. Use zero for the backpack.
 
 | Query | Reading and interpretation |
 |---|---|
@@ -46,7 +46,7 @@ Watch updates and faction changes invalidate a single ID where possible. After 1
 
 ## Storage and rollback
 
-Both manifests declare `SavedVariablesPerCharacter: PolestarCompletionistCharDB`. Schema 2 stores `owner`, `version`, `turnedIn[questID] = serverTime` and `bank[itemID] = {count, at}`. Only `QUEST_TURNED_IN` writes hand-in evidence. Bank samples update on request. At 128 keys new items remain readable without persistence. Existing samples can still refresh. Keep the GUID and file private. No roster, location, recipe list or Polestar data is persisted.
+Both Phase 14 manifests declared `SavedVariablesPerCharacter: PolestarCompletionistCharDB`. [Decision 032](032-companion-identity.md) changes the file and global names while keeping the v2 record. Schema 2 stores `owner`, `version`, `turnedIn[questID] = serverTime` and `bank[itemID] = {count, at}`. Only `QUEST_TURNED_IN` writes hand-in evidence. Bank samples update on request. At 128 keys new items remain readable without persistence. Existing samples can still refresh. Keep the GUID and file private. No roster, location, recipe list or Polestar data is persisted.
 
 The version 1 input is a test migration shape with `owner`, `version`, one `bankAt` and numeric counts by item. Phase 13 shipped no store. Validate the complete bounded bank before replacing the root. Reject other owners, unsupported versions, malformed bank samples and future timestamps. Validate individual hand-in timestamps on read. Failed migration leaves the original root in place. Live reads can continue without persistence.
 

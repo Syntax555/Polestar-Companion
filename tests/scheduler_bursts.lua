@@ -1,5 +1,5 @@
 -- Both packaged TOCs. Synthetic events and deterministic elapsed milliseconds.
-local addon, folder = "PolestarCompletionist", arg[1] .. "/"
+local addon, folder = "PolestarCompanion", arg[1] .. "/"
 
 local function exercise(suffix)
     local ns, frame, events = {}, {}, {}
@@ -15,7 +15,7 @@ local function exercise(suffix)
     end
     local env = {
         assert = assert, type = type, pairs = pairs, ipairs = ipairs, next = next, pcall = pcall,
-        math = math, table = table, SlashCmdList = {},
+        math = math, table = table, SlashCmdList = {}, C_AddOns = dofile("tests/fixtures/loader.lua")(),
         CreateFrame = function(kind)
             assert(kind == "Frame")
             created = created + 1

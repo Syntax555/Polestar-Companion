@@ -4,7 +4,7 @@ local messages = {
         character = "Level %s, class ID %s, race ID %s. Quests %s, standard cap %s. Copper %s. Storage %s.",
         item = "Item %s. Carried %s. Character bank %s (%s). Storage %s.",
         live = "current", stale = "historical", ready = "enabled", unavailable = "unavailable",
-        summary = "Polestar Completionist (dev) — Client %s. Guide API %s. Travel estimates %s. QuestDB %s. Quest coverage unknown.",
+        summary = "Polestar Companion (dev) — Client %s. Guide API %s. Travel estimates %s. QuestDB %s. Quest coverage unknown.",
         data = { ready = "ready", loading = "loading", unloaded = "not loaded", disabled = "disabled",
             missing = "unavailable", incompatible = "incompatible", unknown = "unknown" },
         match = "matches build 70790", different = "differs from build 70790", unknown = "unknown",
@@ -14,7 +14,7 @@ local messages = {
         character = "Stufe %s, Klassen-ID %s, Volks-ID %s. Quests %s, Standardlimit %s. Kupfer %s. Speicher %s.",
         item = "Gegenstand %s. Mitgeführt %s. Charakterbank %s (%s). Speicher %s.",
         live = "aktuell", stale = "früherer Stand", ready = "aktiv", unavailable = "nicht verfügbar",
-        summary = "Polestar Completionist (Test) — Client %s. Guide-API %s. Reisezeitschätzung %s. QuestDB %s. Questabdeckung unbekannt.",
+        summary = "Polestar Companion (Test) — Client %s. Guide-API %s. Reisezeitschätzung %s. QuestDB %s. Questabdeckung unbekannt.",
         data = { ready = "bereit", loading = "wird geladen", unloaded = "nicht geladen", disabled = "deaktiviert",
             missing = "nicht verfügbar", incompatible = "inkompatibel", unknown = "unbekannt" },
         match = "entspricht Build 70790", different = "weicht von Build 70790 ab", unknown = "unbekannt",
@@ -49,5 +49,4 @@ local function status(message)
         text.data[ns.QuestData.Status()]))
 end
 
-_G.SLASH_POLESTARCOMPLETIONIST1 = "/pcstatus"
-_G.SlashCmdList.POLESTARCOMPLETIONIST = status
+ns.Bind("", "/pcstatus", status)
