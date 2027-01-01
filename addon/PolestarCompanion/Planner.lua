@@ -56,24 +56,6 @@ local function put(h, key, value)
     h[i], pos[item.key] = item, i
 end
 
-local function immediate(a, b)
-    if a.tier ~= b.tier then return a.tier < b.tier end
-    if a.cost.total ~= b.cost.total then return a.cost.total < b.cost.total end
-    if a.unlocks ~= b.unlocks then return a.unlocks > b.unlocks end
-    return a.quest < b.quest
-end
-
-local function oldest(a, b)
-    if (a.tier == 3) ~= (b.tier == 3) then return a.tier ~= 3 end
-    if a.since ~= b.since then return a.since < b.since end
-    return a.quest < b.quest
-end
-
-local function cheaper(a, b)
-    if a.after.total ~= b.after.total then return a.after.total < b.after.total end
-    return a.quest < b.quest
-end
-
 local function lower(a, b) return a < b end
 
 local levels = { "region", "zone", "area" }
@@ -82,7 +64,7 @@ local function place(h, row, value, depth)
     if not field then return put(h, row.quest, value) end
     local key = row[field]
     h.children = h.children or {}
-    local child = h.children[key] or heap(immediate)
+    local child = h.children[key] or heap(h.before)
     place(child, row, value, depth + 1)
     h.children[key] = child[1] and child or nil
     put(h, key, child[1] and child[1].value)
@@ -141,17 +123,6 @@ local function edges(index, key, q, value, before)
     index[key] = h[1] and h or nil
 end
 
-local function choose(a, b)
-    if (a.tier == 3) ~= (b.tier == 3) then return a.tier ~= 3 end
-    if a.overdue ~= b.overdue then return a.overdue end
-    if a.overdue and a.age ~= b.age then return a.age > b.age end
-    if a.overdue then return a.quest < b.quest end
-    if a.tier ~= b.tier then return a.tier < b.tier end
-    if a.mean ~= b.mean then return a.mean < b.mean end
-    if a.unlocks ~= b.unlocks then return a.unlocks > b.unlocks end
-    return immediate(a, b)
-end
-
 -- Refine only with paired, independently cleared quotes for the SAME
 -- two tasks. Never compare a single task against a two-task total.
 local function quote(price, first, second)
@@ -184,29 +155,87 @@ local function refine(choices, price)
     end
 end
 
-function planner.New(expected, rules, observe)
+-- Optional versioned identity supplied by the observation adapter. The
+-- legacy simulator supplies scoped reads only and cannot bind a live job.
+local function capture(who, observe)
+    if who == nil then return function() end, observe end
+    if not plain(who) or not id(who.serial) or not id(who.at)
+        or (who.level ~= nil and not id(who.level))
+        or (who.side ~= nil and who.side ~= "A" and who.side ~= "H")
+        or (who.classBit ~= nil and type(who.classBit) ~= "number")
+        or (who.raceBit ~= nil and type(who.raceBit) ~= "number") then return end
+    local serial, at, level, side = who.serial, who.at, who.level, who.side
+    local class, race = who.classBit, who.raceBit
+    local identity = { level = level, side = side, classBit = class, raceBit = race }
+    return function() return serial, at, level, side, class, race end, function(kind, key)
+        if kind == "identity" then return identity end
+        return observe(kind, key)
+    end
+end
+
+function planner.New(expected, rules, observe, requested, who)
     if not id(expected) or expected > 8192 or type(rules) ~= "function" or type(observe) ~= "function" then
         return nil, "scope"
     end
+    local read, provider = capture(who, observe)
+    if not read then return nil, "snapshot" end
+    local serial, at = read()
     local settingsRevision = ns.Settings.Revision()
-    local book = ns.Ledger.New(rules, observe)
-    local tree, fair = heap(immediate), heap(oldest)
+    local book = ns.Ledger.New(rules, provider)
+    local policy, fallback = ns.Policies.Resolve(requested)
+    local revision, rebuilding, cursor = 1
     local rows, risks, windows, following, dirty = {}, {}, {}, {}, {}
     local clock, version, pending, issued, broken = 0, 0, 0
     local owner = {}
     local plan = {}
+
+    local function decide(a, b, before)
+        if before ~= nil then return before end
+        return policy.Tie(a.quest, b.quest)
+    end
+    local function immediate(a, b)
+        return decide(a, b, policy.Retain(a.tier, a.cost.total, a.unlocks, b.tier, b.cost.total, b.unlocks))
+    end
+    local function oldest(a, b)
+        return decide(a, b, policy.Rescue(a.tier, a.since, b.tier, b.since))
+    end
+    local function cheaper(a, b)
+        if a.forecast ~= b.forecast then return a.forecast < b.forecast end
+        return policy.Tie(a.quest, b.quest)
+    end
+    local function choose(a, b)
+        return decide(a, b, policy.Prefer(a.tier, a.overdue and a.age or nil, a.mean, a.unlocks, a.cost.total,
+            b.tier, b.overdue and b.age or nil, b.mean, b.unlocks, b.cost.total))
+    end
+    local tree, fair = heap(immediate), heap(oldest)
+
+    local function forecast(child)
+        local q = child.quest
+        child.forecast = nil
+        if child.after and not risks[q] and not windows[q] then
+            child.forecast = policy.Forecast(read, q, book.rows[q].ever == true, child.after.total)
+        end
+        edges(following, child.parent, q, child.forecast and child or nil, cheaper)
+    end
 
     -- An update touches the row, the completions it could be lost to,
     -- and their immediate predecessors. Never chase a cycle recursively.
     local function rank(q)
         local r = rows[q]
         if not r then return end
-        local nexts = following[q]
-        if r.cost and not risks[q] and (not windows[q] or r.pickupOnly) then
-            -- Both heaps can borrow the same private row. An indexed row
-            -- always has an unlock count, including zero. Review copies it.
-            r.since = r.since or clock
-            r.unlocks = not r.pickupOnly and nexts and #nexts or 0
+        local nexts, keep = following[q], windows[q]
+        local unlocks = not r.pickupOnly and nexts and #nexts or 0
+        r.tier, r.hold = nil, nil
+        if r.cost and not risks[q] and (not keep or r.pickupOnly) then
+            if policy.Guard(read, q, r.pickupOnly == true, keep and keep[1].value) == true then
+                r.tier = policy.Evaluate(read, q, r.urgent == true, book.rows[q].ever == true, r.cost.total, unlocks)
+                if not r.tier then r.hold = "deferred" end
+            else
+                r.hold = "guard"
+            end
+        end
+        if r.tier then
+            r.since, r.unlocks = r.since or clock, unlocks
             place(tree, r, r, 1)
             put(fair, q, r)
         else
@@ -214,7 +243,9 @@ function planner.New(expected, rules, observe)
                 place(tree, r, nil, 1)
                 put(fair, q, nil)
             end
-            r.unlocks, r.since = nil, nil
+            r.unlocks = nil
+            -- A policy veto is temporary. Only lost eligibility clears age.
+            if not r.hold then r.since = nil end
         end
     end
 
@@ -225,10 +256,10 @@ function planner.New(expected, rules, observe)
         r.reason = evidence(r, entry, rule, fact)
         local affected, parents = { [q] = true }, {}
         if old then
+            r.since = old.since
             if old.unlocks then
                 place(tree, old, nil, 1)
                 put(fair, q, nil)
-                r.since = old.since
             end
             if old.parent then
                 edges(following, old.parent, q, nil, cheaper)
@@ -256,14 +287,10 @@ function planner.New(expected, rules, observe)
             if rule.parent then protect(rule.parent, windows) end
             if rule.active then protect(rule.active, windows) end
         end
-        -- A closure blocks its cause globally. Only actual urgency
-        -- justifies rushing the protected quest ahead of other safe work.
-        r.tier = entry.ever and 3 or r.urgent and 1 or 2
         for other in pairs(affected) do
             local child = rows[other]
             if child and child.parent then
-                local eligible = child.after and not risks[other] and not windows[other] and child.tier ~= 3
-                edges(following, child.parent, other, eligible and child or nil, cheaper)
+                forecast(child)
                 parents[child.parent] = true
             end
         end
@@ -273,7 +300,47 @@ function planner.New(expected, rules, observe)
         return entry
     end
 
+    function plan.Stamp()
+        if broken then return end
+        return policy.id, policy.version, revision, serial, at, settingsRevision, version
+    end
+
+    -- Drop the policy indexes in constant work. Retain the same observations,
+    -- book, reverse guards and waiting ages. Never expose a partial rebuild.
+    function plan.Switch(_, requestedID)
+        if broken then return nil, "invalidated" end
+        if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
+        local selected, why = ns.Policies.Resolve(requestedID)
+        if selected.id ~= policy.id or selected.version ~= policy.version then
+            policy, revision, version, issued = selected, revision + 1, version + 1, nil
+            tree, fair, following = heap(immediate), heap(oldest), {}
+            rebuilding, cursor = next(rows) and "forecast" or nil, nil
+            if ns.Scheduler then ns.Scheduler.PolicyChanged(plan) end
+        end
+        return policy.id, why
+    end
+
+    -- One row per call, forecasts first so retention sees every unlock.
+    -- No insertion/deletion in rows during either pass.
+    function plan.Reindex()
+        if broken then return nil, "invalidated" end
+        if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
+        if not rebuilding then return true end
+        local q, r = next(rows, cursor)
+        if rebuilding == "forecast" then
+            if r.parent then forecast(r) end
+        else
+            rank(q)
+        end
+        cursor = q
+        if not next(rows, cursor) then
+            rebuilding, cursor = rebuilding == "forecast" and "rank" or nil, nil
+        end
+        return rebuilding == nil
+    end
+
     function plan.Refresh(_, q, fact)
+        if rebuilding then return nil, "reindex" end
         if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if broken then return nil, "invalidated" end
         if not id(q) or (not rows[q] and book.totals.total >= expected) then return nil, "scope" end
@@ -306,12 +373,12 @@ function planner.New(expected, rules, observe)
 
     function plan.Explain(_, q)
         local r, entry = rows[q], book.rows[q]
-        if not r or broken or ns.Settings.Revision() ~= settingsRevision then return nil end
+        if not r or broken or rebuilding or ns.Settings.Revision() ~= settingsRevision then return nil end
         local risk = risks[q] and risks[q][1].value
         local keep = windows[q] and windows[q][1].value
         local explanation = { quest = q, current = entry.current, lifetime = entry.lifetime, gate = entry.reason,
             reason = dirty[q] and "stale" or risk and "loss"
-                or keep and not r.pickupOnly and "keepActive" or r.reason or "candidate",
+                or keep and not r.pickupOnly and "keepActive" or r.reason or r.hold or "candidate",
             risk = risk, keep = keep, prerequisite = r.parent, region = r.region, zone = r.zone, area = r.area }
         ns.Diagnostics.Explained(explanation.reason)
         return explanation
@@ -322,36 +389,40 @@ function planner.New(expected, rules, observe)
         local start = version
         if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if broken then return nil, "invalidated" end
+        if rebuilding then return nil, "reindex" end
         if book.totals.total ~= expected then return nil, "coverage" end
         if pending > 0 then return nil, "stale" end
+        local terminal = policy.Terminal(read, expected, book.totals.credited)
         local choices, seen = {}, {}
         local function add(c)
             if seen[c.quest] then return end
             seen[c.quest] = true
             local age = clock - c.since
             local option = { quest = c.quest, region = c.region, zone = c.zone, area = c.area, tier = c.tier,
-                age = age, overdue = age >= 4, unlocks = c.unlocks, cost = cost(c.cost), mean = c.cost.total }
+                age = age, overdue = age >= policy.rescueAfter, unlocks = c.unlocks, cost = cost(c.cost) }
             option.pickupOnly = c.pickupOnly
             local nexts = not c.pickupOnly and following[c.quest]
             if nexts then
                 local step = nexts[1].value
                 option.preview = { quest = step.quest, region = step.region, zone = step.zone,
                     area = step.area, cost = cost(step.after), conditional = true }
-                option.mean = option.mean / 2 + step.after.total / 2
             end
-            option.reason = option.overdue and "age" or c.tier == 1 and "protect"
-                or c.tier == 3 and "repeat" or nexts and "unlock" or "coverage"
+            option.mean = policy.Lookahead(c.cost.total, option.preview and option.preview.cost.total)
+            option.reason = policy.Explain(c.tier, option.overdue, option.preview ~= nil)
             choices[#choices + 1] = option
         end
-        shortlist(tree, add)
-        if fair[1] and clock - fair[1].value.since >= 4 then add(fair[1].value) end
-        table.sort(choices, choose)
-        refine(choices, price)
+        if not terminal then
+            shortlist(tree, add)
+            if fair[1] and clock - fair[1].value.since >= policy.rescueAfter then add(fair[1].value) end
+            table.sort(choices, choose)
+            if policy.comparePairs then refine(choices, price) end
+        end
         if ns.Settings.Revision() ~= settingsRevision then return nil, "settings" end
         if start ~= version then return nil, "changed" end
         local selected = choices[1]
         issued = selected and selected.quest
         return { state = selected and "feasible" or "held", mode = "advisory", version = version, owner = owner,
+            policy = policy.id, policyVersion = policy.version, policyRevision = revision, terminal = terminal,
             total = expected, available = #fair, held = expected - #fair, limited = #fair > #choices,
             selected = selected, candidates = choices }
     end
@@ -375,5 +446,5 @@ function planner.New(expected, rules, observe)
         put(fair, c.quest, c)
         return true
     end
-    return plan
+    return plan, fallback
 end

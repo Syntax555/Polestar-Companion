@@ -1,5 +1,18 @@
 # Capability matrix and provenance
 
+**Phase 37** • The [shared planning engine](decisions/034-shared-engine.md) supports a second policy in [offline tests](phases/37.md). Completionist remains the only production definition. [Decision 033](decisions/033-native-presentation.md#capability-audit) separates public, optional and private host surfaces.
+
+| Capability | Decision | Evidence and boundary |
+|---|---|---|
+| Observation, quest credit, evidence and feasibility | REUSE | Character, QuestData, Ledger, Settings, Actions and Recovery keep existing authority. No estimate, skip or suggestion grants credit. |
+| Ranking and lookahead | ADAPT | Move existing Completionist comparisons ahead of every shortlist cut. Keep readiness, commitment, loss guards, player settings, bounded quotes and ties. |
+| One planning lane | EXTEND | Bind optional policy, plan, settings, character and observation stamps to the existing scheduler. Retire obsolete drafts on switches. No automatic start. |
+| Offline integration | IMPLEMENT | [One test worker](../tests/policies.lua) uses three feasible rows, a toy policy, the original ledger and a read-only sink on both manifests. Record [costs](phase37-performance.md). |
+| Additional data | OPTIONAL SUPPLEMENT | No new field gap. No ForeverDB access, copied database, reward source or runtime dependency. |
+| Native guide shell | REUSE | Preserve existing manual guide and selection ownership. [Proposal](native-menu-proposal.md) is local design only. |
+| Picker and Free Mode placement, Speed Leveling, deployment | BLOCKED | No documented menu hook on either revision. Require verified cost and XP evidence, installed-client checks, migration, frame measurements and distribution rights. |
+
+
 **Phase 36** • [Polestar Companion](phases/36.md) uses a new loader ID and a validated per-character transfer. The [identity inventory](decisions/032-companion-identity.md) explains why. Use the [upgrade procedure](upgrade.md) for a single installation.
 
 **Phase 35** • The [integration gate](phases/35.md) separates the tested development package from [pending installed-client checks](integration.md). [Decision 031](decisions/031-integration-gate.md) covers guide ownership, combat, contradictory observations and reload.

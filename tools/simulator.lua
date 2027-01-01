@@ -3,7 +3,7 @@
 local sim = { xp = { 400, 900, 1400 }, policies = { "planner", "nearest", "accepted-only" } }
 local folder = (...) or "addon/PolestarCompanion"
 local ns, env = { Bind = function() end }, setmetatable({ _G = { SlashCmdList = {} } }, { __index = _G })
-for _, name in ipairs({ "Ledger", "Settings", "Planner", "Diagnostics" }) do
+for _, name in ipairs({ "Ledger", "Settings", "Policies", "Planner", "Diagnostics" }) do
     setfenv(assert(loadfile(folder .. "/" .. name .. ".lua")), env)("PolestarCompanion", ns)
 end
 ns.Settings.Load({})

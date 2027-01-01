@@ -25,6 +25,10 @@ At `de3fa2baaae4f9af316b923494f1379f0dbf56e6`, [Planner.lua](../../addon/Polesta
 
 Reuse the [release and reader checks](008-runtime-access.md). QuestDB has no build stamp. Codex 70888, Forge 71346 and the API reference differ. Preserve source, build, locale, confidence and freshness for each observation or estimate. Historical simulated reputation, synthetic extra XP and missing rewards cannot establish actual rates. Keep absent facts unknown. [License limits](../LICENSING.md) cover GPL-3.0-only code and separate data rights. No new dependency, database or supplement.
 
+## Implementation record
+
+[Decision 034](034-shared-engine.md) implements policy selection before retention and a bounded offline job in Phase 37. [Decision 033](033-native-presentation.md) records the presentation and consent design. Use `:Switch` on a single planner for an ephemeral policy change. `Settings.Revision()` and `Character.InvalidateReviews()` still protect actual settings changes. No stored mode, production worker or Speed provider has been added. The following table records the original expansion plan.
+
 ## Minimum future changes
 
 | Boundary in `addon/PolestarCompanion/` | Required change and invariants |

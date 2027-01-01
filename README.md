@@ -4,6 +4,8 @@ An independent WoW Forever addon for use with Polestar. **Completionist** helps 
 
 **Before upgrading** close the game and [back up and transfer each character’s saved data](docs/upgrade.md). Move `PolestarCompletionist` out of AddOns before installing `PolestarCompanion`. A folder rename alone cannot transfer your saves. The [offline migration tests](docs/phases/36.md) passed. [Live verification](docs/integration.md#phase-36-test-session) is pending.
 
+[Phase 37](docs/phases/37.md) tests switching planning policies offline. The development addon still runs with its planner stopped. It adds no mode control, automatic guide changes or new saved preferences.
+
 The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
 
 The [worldwide audit](docs/phases/32.md) tracks 6,593 known quest IDs for 76 simulated characters, including [396 IDs without primary records](docs/world/unresolved.tsv). Personal completion remains unknown.
@@ -27,7 +29,7 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 ## Try the companion
 
 1. Follow the [install and upgrade guide](docs/upgrade.md). The [development build](#development) produces `dist/PolestarCompanion.zip`. Both TOCs belong directly inside `Interface/AddOns/PolestarCompanion`.
-2. If the companion reports a conflict, close the game and [check the installation](docs/upgrade.md) before entering commands. Otherwise run `/pcdiag` for `phase=36` and `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
+2. If the companion reports a conflict, close the game and [check the installation](docs/upgrade.md) before entering commands. Otherwise run `/pcdiag` for `phase=37` and `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
 3. Before accepting a quest, try `/pcchoice 555` to see whether another quest could close it. Use `/pcchoice 287 282` to check both directions for a specific pair. In the reviewed Codex, 555 and 7321 exclude each other. Taking 287 may close 282, with no reverse closure listed.
 
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
@@ -355,4 +357,4 @@ This is the local and CI entry point. It runs lint, syntax checks, Python tests 
 - `python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"` checks the known folder names and TOCs without reading saved data.
 - `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` installs into a new directory from the same reviewed sources. With the game closed, supply the existing AddOns directory. It refuses an existing, duplicate or misnamed install. No game path is discovered or recorded.
 
-See [current status](docs/STATUS.md), [architecture](docs/decisions/002-scaffold.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.
+See [current status](docs/STATUS.md), [shared architecture](docs/decisions/034-shared-engine.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.

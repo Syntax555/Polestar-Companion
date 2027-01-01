@@ -8,6 +8,8 @@ For the previous package use the [Phase 35 hashes and instructions](phases/35.md
 
 ## Phase 36 test session
 
+These checks carry forward to [Phase 37](phases/37.md). Expect `phase=36` on the archived Phase 36 package and `phase=37` on this build. The [future presentation design](decisions/033-native-presentation.md) is documentation only.
+
 All installed-client results are **pending**. For AO08 record the actual file location, selected TOC and the probe’s `legacyAtLoad` and `legacyNow` results. Probe timing alone cannot establish what the companion saw. Record its own startup warning or successful command registration separately. Compare a fresh character with two migrated test characters before and after logout and reload. Check separate ownership, hand-ins, positive flags, bank history, settings, guide ticks and skips. Rehearse [rollback](upgrade.md#roll-back-with-the-game-closed) on a copy. Keep unobserved values unknown.
 
 **Stop before entering commands on any loader conflict.** The old addon can still write. Never intentionally start both versions with real saves.
@@ -16,7 +18,7 @@ This build offers manual playback. The planning worker is stopped. Use the exist
 
 1. Compare [archive hashes](phases/36.md#development-artifacts). With the game closed follow the [backup and install procedure](upgrade.md). Extract `PolestarCompanion.zip`. Check that the only companion folder is `Interface/AddOns/PolestarCompanion/` and both TOCs are directly inside. Expect **Polestar Companion** in the addon list. Leave Polestar unmodified.
 2. Install the separate `PolestarCompanionProbe.zip` the same way for one diagnostic session. Keep the two folders separate. With Polestar disabled, enable the companion and probe. Log in, wait for world entry and type `/pcprobe`. Wait several frames, then `/reload`. Follow the [probe procedure](probe.md) for the selected TOC, Lua, build, locale, missing calls and event counts. Never send a complete save or character identifier.
-3. Run `/pcdiag` and `/pcstatus character`. Require `phase=36` and `scheduler=stopped` in diagnostics. Record the displayed storage and event status. Try `/pcspike open` and `/pcguide open`. With Polestar absent, both should refuse, with no tab or pin change and no error. If the addon was rejected at load, stop here and record the loader message.
+3. Run `/pcdiag` and `/pcstatus character`. Require `phase=37` and `scheduler=stopped` in diagnostics. Record the displayed storage and event status. Try `/pcspike open` and `/pcguide open`. With Polestar absent, both should refuse, with no tab or pin change and no error. If the addon was rejected at load, stop here and record the loader message.
 4. Enable unmodified Polestar and its ordinary guide pack at character selection, log in again and repeat the probe. Record the actual Polestar version and pack revisions. Run `/pcstatus` and `/pcdiag`. Require a matching client 1.60.1 / 70790 / 16001, callable guide and navigation v1 and an observed ordinary guide before exercising switches. On mismatch, missing APIs or a failed read, record the refusal and skip the dependent steps. Never assume that the companion selected the probe's TOC.
 5. For each profile below, compare `/pcstatus character` with the sheet and log. Use `/pcledger Q` and `/pcstatus recovery Q`, replacing `Q` with the numeric ID being inspected. Record current and lifetime state separately. Inspect actual quests and never manufacture flags.
 
@@ -192,7 +194,7 @@ Pending on the target build. [The planner](decisions/015-materials.md) has no li
 
 ## Scheduler checks for a future worker
 
-The [scheduler](decisions/009-scheduler.md) has no production planning worker in the Phase 36 build. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
+The [scheduler](decisions/009-scheduler.md) has no production planning worker in the Phase 37 build. The following checks remain pending until an instrumented client build runs a worker. No slash command starts one.
 
 - [ ] Check event registration, quest argument order and `debugprofilestop()` units on the recorded build. Verify no scheduler callback runs before work or after completion, cancellation or stop.
 - [ ] Record frame count, median, p95, maximum and counts over 0.75 and 1 ms for representative quest bursts, including a busy zone. Include GC pauses. Check movement and party kills cause no catalog scan.
