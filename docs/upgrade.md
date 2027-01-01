@@ -18,7 +18,7 @@ The expected directory is `WTF/Account/<account>/<realm>/<character>/SavedVariab
 | Table assigned inside it | `PolestarCompletionistCharDB` | `PolestarCompanionCharDB` |
 | Record format | Character v2, settings v1 | Same fields, values and versions |
 
-Use [the offline tool](../tools/migrate.py) from a Phase 36 source checkout with Python 3.12 or later. No need to install Python for ordinary addon use. Run the first command in a terminal after replacing the example directory. At the private prompt enter the expected GUID for that test character, checked against your own trusted records. Compare it with `owner` in a plain-text view of the backup. If you cannot establish ownership, stop. Never run a save as Lua.
+Use [the offline tool](../tools/migrate.py) from this source checkout with Python 3.12 or later. No need to install Python for ordinary addon use. Run the first command in a terminal after replacing the example directory. At the private prompt enter the expected GUID for that test character, checked against your own trusted records. Compare it with `owner` in a plain-text view of the backup. If you cannot establish ownership, stop. Never run a save as Lua.
 
 ```sh
 python3 -B tools/migrate.py "/path/to/character/SavedVariables"
@@ -38,13 +38,13 @@ python3 -B tools/migrate.py "/path/to/character/SavedVariables" --apply
 
 ## Install and check
 
-Extract the [development package](phases/36.md#development-artifacts) `PolestarCompanion.zip` directly into `Interface/AddOns`. Keep only one companion directory. Both manifests must be directly inside it.
+Extract the [development package](phases/37.md#development-artifacts) `PolestarCompanion.zip` directly into `Interface/AddOns`. Keep only one companion directory. Both manifests must be directly inside it.
 
 ```text
 Interface/AddOns/PolestarCompanion/
     PolestarCompanion.toc
     PolestarCompanion_Camelot.toc
-    … 23 Lua files
+    … 24 Lua files
 ```
 
 From the source checkout an optional read-only check prints the single matching folder, reports no known installation or refuses a conflicting layout.
@@ -55,7 +55,7 @@ python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"
 
 This checks known folder names and TOC filenames. Arbitrary renames, unrelated addons and actual loader behavior need separate verification. If the game reports two copies, an incompatible version, a paused companion or a Lua error, stop. The new addon refuses control when it cannot rule out the previous addon. **The old version can still handle commands.** Close the client and resolve the installation before using any `/pc…` commands.
 
-On a test character check the title **Polestar Companion** and `/pcdiag` for `phase=36`, healthy storage and `scheduler=stopped`. Compare `/pcsettings`, `/pcledger Q` for a known completed quest, `/pcstatus item 733` if previously sampled and known manual marks in Polestar. Old bank counts may be historical. A guide mark never grants quest credit. Repeat after `/reload` and a full logout and login. Check a second character independently. Follow the [live checklist](integration.md#phase-36-test-session). If progress differs, stop before repair, reset or new guide changes.
+On a test character check the title **Polestar Companion** and `/pcdiag` for `phase=37`, healthy storage and `scheduler=stopped`. Compare `/pcsettings`, `/pcledger Q` for a known completed quest, `/pcstatus item 733` if previously sampled and known manual marks in Polestar. Old bank counts may be historical. A guide mark never grants quest credit. Repeat after `/reload` and a full logout and login. Check a second character independently. Follow the [live checklist](integration.md#phase-36-test-session). If progress differs, stop before repair, reset or new guide changes.
 
 ## Roll back with the game closed
 

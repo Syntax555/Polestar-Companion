@@ -20,18 +20,47 @@ local events = {
     PLAYER_REGEN_DISABLED = "pause", PLAYER_REGEN_ENABLED = "resume",
 }
 
-local frame, worker, inspect, armed, running, combat
+local frame, worker, inspect, context, armed, running, combat
 local pending, job, published
 local generation, state = 0, "stopped"
 local lastSteps, lastMs, refusal = 0, nil, nil
 local slices, steps, overruns, peak = 0, 0, 0, nil
 
+-- A new job cannot make a stale planner snapshot current. Keep this binding
+-- private until publication, outside the worker's mutable draft.
+local function policyStamp(binding)
+    local serial, at = ns.Character.Stamp()
+    local id, version, revision, observed, when, settings, planVersion = context:Stamp()
+    if not serial or observed ~= serial or not at or when ~= at or settings ~= ns.Settings.Revision() then
+        return false
+    end
+    if binding then
+        return serial == binding.serial and at == binding.at and settings == binding.settingsRevision
+            and id == binding.policy and version == binding.policyVersion and revision == binding.policyRevision
+            and planVersion == binding.planVersion
+    end
+    if type(id) ~= "string" or id == ""
+        or type(version) ~= "number" or version < 1 or version % 1 ~= 0
+        or type(revision) ~= "number" or revision < 0 or revision % 1 ~= 0
+        or (planVersion ~= nil and (type(planVersion) ~= "number" or planVersion < 0 or planVersion % 1 ~= 0)) then
+        return false
+    end
+    return { policy = id, policyVersion = version, policyRevision = revision,
+        settingsRevision = settings, serial = serial, at = at, planVersion = planVersion }
+end
+
 -- Borrowed read-only result. The old plan remains visible during work as stale.
 function scheduler.Plan()
-    if not published then return nil, nil, false end
-    local current = published.token == generation
-    if current and published.plan.action then current = ns.Recovery.Current(published.plan.action) end
-    return published.plan, published.token, current
+    local result = published
+    if not result then return nil, nil, false end
+    local current = result.token == generation
+    if current and result.plan.action then current = ns.Recovery.Current(result.plan.action) end
+    if current and context then
+        local ok, fresh = pcall(policyStamp, result.plan)
+        current = ok and fresh
+    end
+    if result ~= published then return nil, nil, false end
+    return result.plan, result.token, current and result.token == generation
 end
 
 function scheduler.Status()
@@ -79,6 +108,24 @@ local function discard(reason)
     sleep(reason)
 end
 
+-- Policy switches retire even a complete advisory. Retain the dirty batch
+-- and the one listener set, but wait for an explicit restart.
+function scheduler.PolicyChanged(planner)
+    if not context or planner ~= context then return false end
+    published = nil
+    discard(pending and "cancelled" or "idle")
+    return true
+end
+
+local function fresh(token)
+    if token ~= generation then return false end
+    if job.binding and not policyStamp(job.binding) then
+        if token == generation then discard("stale") end
+        return false
+    end
+    return token == generation
+end
+
 local function snapshot()
     local quests = {}
     for id in pairs(pending.ids) do quests[#quests + 1] = id end
@@ -100,13 +147,18 @@ local function slice(token)
     local timed, start = pcall(stamp)
     if not timed or not start then return sleep("clockUnknown") end
     if generation ~= token then return end
-    if not job then job = { changes = snapshot(), draft = {} } end
+    if not job then
+        local binding = context and policyStamp()
+        if generation ~= token then return end
+        if context and not binding then return discard("stale") end
+        job = { changes = snapshot(), draft = {}, binding = binding }
+    elseif not fresh(token) then return end
     local previous = start
     local target, limit = ns.Settings.Limits()
     for i = 1, limit do
         local success, done = pcall(worker, job.changes, job.draft, token)
         -- Even the final step can cancel itself, stop, or invalidate another ID.
-        if generation ~= token then return end
+        if not fresh(token) then return end
         lastSteps = i
         if not success then return discard("workerError") end
         -- Only one immediate action can be supported by this observation.
@@ -126,7 +178,7 @@ local function slice(token)
             end
         end
         local measured, now = pcall(stamp)
-        if generation ~= token then return end
+        if not fresh(token) then return end
         if not measured or not now or now < previous then
             lastMs = nil
             return discard("clockUnknown")
@@ -135,7 +187,15 @@ local function slice(token)
         if not peak or lastMs > peak then peak = lastMs end
         if lastMs > target then overruns = overruns + 1 end
         if done ~= false then
-            published = { plan = checked and { action = checked } or job.draft, token = token }
+            local plan = job.draft
+            if checked then
+                plan = job.binding or {}
+                if job.binding and (plan.serial ~= checked.serial or plan.at ~= checked.at) then
+                    return discard("stale")
+                end
+                plan.action = checked
+            end
+            published = { plan = plan, token = token }
             job, pending = nil, nil
             return sleep("idle")
         end
@@ -221,8 +281,11 @@ local function detach()
     end
 end
 
-function scheduler.Start(step, inspectAction)
+function scheduler.Start(step, inspectAction, planner)
     if ns.PrivateDisabled or worker or type(step) ~= "function" or (inspectAction ~= nil and type(inspectAction) ~= "function") then
+        return false
+    end
+    if planner ~= nil and (not inspectAction or type(planner) ~= "table" or type(planner.Stamp) ~= "function") then
         return false
     end
     local ok, ready = pcall(listen)
@@ -231,7 +294,7 @@ function scheduler.Start(step, inspectAction)
         state = "eventsUnknown"
         return false
     end
-    worker, inspect, state, combat = step, inspectAction, "idle", false
+    worker, inspect, context, state, combat = step, inspectAction, planner, "idle", false
     lastSteps, lastMs, refusal = 0, nil, nil
     return true
 end
@@ -264,7 +327,7 @@ end
 
 function scheduler.Stop()
     if not worker then return end
-    worker, inspect, pending, published, refusal = nil, nil, nil, nil, nil
+    worker, inspect, context, pending, published, refusal = nil, nil, nil, nil, nil, nil
     discard("stopped")
     detach()
 end

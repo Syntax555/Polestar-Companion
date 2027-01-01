@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 36 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 37 • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Shared policies](phases/37.md) | Original Lua changes, tests and aggregate measurements. Keep harnesses, local host sources, toy ranking, generated replay data and the proposed menu API out of the addon. No new data source or distribution grant. |
 | [Polestar Companion](phases/36.md) | Same addon and probe boundaries under the new public name. Keep the optional probe and original offline transfer tool separate. Keep all save files private. No release, affiliation or platform approval follows from the rename. |
 | [Integration gate](phases/35.md) | Original guards, diagnostics and regression tests. Run Polestar engine code with upstream stubs locally. Keep generated save fixtures, packs, engines and probe out of the addon ZIP. No distribution or deployment authorization inferred. |
 | [Completionist baseline](phases/34.md) | Original fixtures, reduced numeric gates, synthetic decisions and aggregate timings only. Keep source records and private replays local. Public project naming grants no affiliation, redistribution or release rights. The addon ZIP is unchanged. |

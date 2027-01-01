@@ -64,14 +64,14 @@ end
 local decision, reason = "notRun", "none"
 function diag.Decision(state, why)
     decision = code(state, "feasible held refused")
-    reason = code(why, "age protect repeat unlock coverage order noCandidate settings invalidated scope stale changed provider")
+    reason = code(why, "age protect repeat unlock coverage order noCandidate settings invalidated scope stale changed provider reindex")
 end
 
 local explained = "none"
 function diag.Explained(why)
     -- Parameterized ledger gates can contain IDs. Keep only the category.
     local key = type(why) == "string" and why:match("^(%a+)/%d+$") or why
-    explained = code(key, "candidate loss keepActive stale choice coverage conflict evidence safety feasibility place "
+    explained = code(key, "candidate loss keepActive stale choice coverage conflict evidence safety feasibility place guard deferred "
         .. "settings scope pvpDeferred groupDeferred auctionDisabled budget prerequisite eligibility pickup cost "
         .. "unresolved offer log logState flag history recurrence prior level maximum class race faction profession "
         .. "rank reputation all any proxy held closedBy server session specialization spell holiday dispute reset")
@@ -124,7 +124,7 @@ end
 local api = "missing incomplete unsupported present"
 local data = "ready disabled unloaded loading missing incompatible"
 local states = "stopped idle scheduled combat combatUnknown clockUnknown workerError incomplete invalidAction "
-    .. "blockedAction unknownAction frameUnknown eventsUnknown cancelled superseded"
+    .. "blockedAction unknownAction frameUnknown eventsUnknown cancelled superseded stale"
 local refusals = "shape offline evidence stale inputs invalid time unreadable unavailable loss logFull logCap logScope "
     .. "active removed disabled eligibility notActive failed notReady conflict target objective objectiveType finished "
     .. "inTransit groupReady groupSize rank recipe profession stock items stack slots bagsFull budget money price deadline "
@@ -154,7 +154,7 @@ local function report(t)
     local state = code(s.state, states)
     local refusal = s.refusal == nil and "none" or code(s.refusal, refusals)
     local lines = {
-        ("Polestar Companion %s  report=1  phase=36  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
+        ("Polestar Companion %s  report=1  phase=37  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
         ("client=%s build=%s interface=%s target=1.60.1/70790/16001"):format(client, build, interface),
         ("Polestar=%s targetPack=0.5.1"):format(probe(hostVersion) or "unknown"),
         ("guideV1=%s estimateV1=%s readers=%s"):format(guides, nav, ns.PrivateDisabled and "off" or "on"),
