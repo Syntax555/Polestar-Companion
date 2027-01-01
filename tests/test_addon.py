@@ -33,9 +33,9 @@ class Scaffold(unittest.TestCase):
         self.assertEqual(addon.package(self.source), archive)
         with ZipFile(BytesIO(archive)) as z:
             self.assertIsNone(z.testzip())
-            reviewed = ["Actions.lua", "Adapters.lua", "Character.lua", "Choices.lua", "City.lua", "Dashboard.lua", "Diagnostics.lua", "Dungeons.lua", "Future.lua", "Guide.lua", "Ledger.lua",
+            reviewed = ["Actions.lua", "Adapters.lua", "Alpha.lua", "Character.lua", "Choices.lua", "City.lua", "Controls.lua", "Dashboard.lua", "Diagnostics.lua", "Dungeons.lua", "Future.lua", "Guide.lua", "Ledger.lua",
                         "Materials.lua", "Objectives.lua", "Observations.lua", "Planner.lua", "PolestarCompanion.toc",
-                        "PolestarCompanion_Camelot.toc", "Policies.lua", "QuestData.lua", "Readiness.lua", "Recovery.lua", "Scheduler.lua", "Settings.lua",
+                        "PolestarCompanion_Camelot.toc", "Policies.lua", "Provider.lua", "QuestData.lua", "Readiness.lua", "Recovery.lua", "Scheduler.lua", "Settings.lua",
                         "Spike.lua", "Status.lua", "Travel.lua"]
             self.assertEqual(z.namelist(), [f"PolestarCompanion/{f}" for f in reviewed])
             for name in z.namelist():

@@ -119,7 +119,7 @@ function ns.Inspect()
     }
 end
 
--- The spike and normal playback share one v1 listener. A late host must
+-- The spike, commands and opt-in guide share one v1 listener. A late host must
 -- show an ordinary guide before we know where to return the player.
 local session
 local function observe(host)
@@ -128,9 +128,25 @@ local function observe(host)
     local s = { host = host, selection = 0 }
     s.handle = host.On("GUIDE_CHANGED", function(active)
         local id = type(active) == "string" and active or nil
+        if session == s and id and id == s.active and id ~= s.expected and s.route and s.route.alpha then
+            local chapter = s.route.alpha[id]
+            if chapter then chapter.changed = true end
+        end
         if id ~= s.active then
             s.selection = s.selection + 1
             s.active, s.pending, s.refresh = id, nil, nil
+        end
+        -- A confirmed SetGuide or replacement fires exactly one notification.
+        -- An unexpected same-ID event could be another writer. Revoke even if
+        -- the player returns to the old guide before the next worker callback.
+        if session == s and s.alpha then
+            if id and id == s.expected then
+                s.expected = nil
+                s.alpha.active, s.alpha.selection = id, s.selection
+            else
+                s.alpha = nil
+                ns.Alpha.Selection()
+            end
         end
     end)
     if not s.handle then return end

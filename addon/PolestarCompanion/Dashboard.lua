@@ -481,7 +481,7 @@ function ns.CloseDashboard()
     if window then window.frame:Hide() end
 end
 
-ns.Bind("DASH", "/pcdash", function()
+function ns.ToggleDashboard()
     if window and window.frame:IsShown() then return window.frame:Hide() end
     local ok = pcall(function()
         window = window or create()
@@ -492,4 +492,6 @@ ns.Bind("DASH", "/pcdash", function()
         if window then window.frame:Hide() end
         print("Polestar Companion  /pcstatus")
     end
-end)
+end
+
+ns.Bind("DASH", "/pcdash", ns.ToggleDashboard)

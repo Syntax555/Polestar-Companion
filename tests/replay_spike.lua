@@ -3,6 +3,7 @@
 local folder, pin = assert(arg[1]), assert(arg[2])
 local toc, reload = assert(arg[3]), arg[4] == "reload"
 local duplicate = arg[4] == "duplicate"
+local alpha = arg[4] == "alpha"
 local addon = assert(toc:match("^(%a+)"))
 local legacy = addon == "PolestarCompletionist"
 assert(legacy or addon == "PolestarCompanion")
@@ -28,6 +29,7 @@ if not legacy or duplicate then
             local present = duplicate and loaded(name)
             return present, present
         end
+        if alpha and name == "Polestar_QuestDB" then return loaded(name), loaded(name) end
         return loaded(name)
     end
 end
@@ -51,12 +53,22 @@ _G.IsLoggedIn = function() return stub.loggedIn == true end
 stub.world.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 stub.world.moveTo(1429, 20, 80)
 
+-- Same synthetic metadata on both pins isolates the additional private
+-- QuestDB feature on next. No packs are loaded or patched.
+if alpha then stub.addonMeta.Polestar = { Version = "0.5.1" } end
 local host = {}
 for _, section in ipairs({ "Core", "Nav", "Lookup" }) do
     local dir = "addon/Polestar/" .. section .. "/"
     for line in io.lines(dir .. section .. ".xml") do
         local file = line:match('<Script file="([^"]+)"')
         if file then assert(loadfile(dir .. file))("Polestar", host) end
+    end
+end
+if alpha then
+    -- Test the real reader shape and the selector's entry model. No UI
+    -- rendering or client menu registration is implied by these stubs.
+    for _, file in ipairs({ "Quests/QuestDB", "Theme/House", "Theme/Theme", "Theme/Widgets", "UI/UI", "UI/Picker" }) do
+        assert(loadfile("addon/Polestar/" .. file .. ".lua"))("Polestar", host)
     end
 end
 stub.addonLoaded("Polestar")
@@ -208,7 +220,27 @@ stub.advance(0.25)
 local function normalProgress()
     assert(active() == normal and engine.GetLiveStep() == 2 and engine.GetStepView(1).status == "done")
 end
+-- Start the actual on-demand Free Mode against an empty Codex. The exclusion
+-- uses a verified catalog ID from docs/research/release.md, with no quest data.
+local function startFree()
+    dofile("addon/Polestar_FreeMode/Order.lua")
+    dofile("addon/Polestar_FreeMode/Free.lua")
+    stub.addonLoaded("Polestar_FreeMode")
+    host.Codex.Register("meta", {})
+    local free = host.Free
+    free.State().out[86752] = true
+    assert(free.Start())
+    stub.advance(0.5)
+    assert(active() == free.GUIDE and free.State().from == normal and free.State().out[86752])
+    return free, stub.serialize(free.State()), host.Guides.Get(free.GUIDE)
+end
 normalProgress()
+if alpha then
+    trackerStubs()
+    local tests = assert(arg[5])
+    return assert(loadfile(tests .. "/replay_alpha.lua"))(
+        companion, host, stub, normal, active, normalProgress, report, pin, tests, startFree)
+end
 assert(type(slash("dash")) == "function")
 assert(companion.Scheduler.Status().state == "stopped")
 report(pin, "PASS: ordinary guide advanced without opening dashboard (stub client)")
@@ -388,19 +420,8 @@ command("open")
 assert(progress() == after)
 report(pin, "PASS: native quest tracking, tick and skip reorder, busy retry, waypoint and pin, version drift and return (stub client)")
 
--- Start the actual on-demand Free Mode against an empty Codex. The exclusion
--- uses a verified catalog ID from docs/research/release.md, with no quest data.
-dofile("addon/Polestar_FreeMode/Order.lua")
-dofile("addon/Polestar_FreeMode/Free.lua")
-stub.addonLoaded("Polestar_FreeMode")
-host.Codex.Register("meta", {})
-local free = host.Free
-free.State().out[86752] = true
-assert(free.Start())
-stub.advance(0.5)
-assert(active() == free.GUIDE and free.State().from == normal and free.State().out[86752])
-local state = stub.serialize(free.State())
-local plan, original = host.Guides.Get(free.GUIDE), host.Guides.Get(spike)
+local free, state, plan = startFree()
+local original = host.Guides.Get(spike)
 for _, message in ipairs({ "open", "back", "update" }) do
     command(message)
     assert(active() == free.GUIDE and host.Guides.Get(free.GUIDE) == plan, message)

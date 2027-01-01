@@ -1,4 +1,4 @@
-"""Replay a clean install, reload and optional Phase 35 upgrade using Polestar's client stubs."""
+"""Exercise the packaged worker, saves and optional Phase 35 upgrade on both pinned engines."""
 import argparse
 import hashlib
 from io import BytesIO
@@ -17,7 +17,9 @@ from verify_upstreams import NEXT, RELEASE
 PHASE35 = "542e531cb39ad19f6e948ecfe5469a272606a54ba780faa4b7feacc76a4ae1f8"
 INPUTS = (
     "tests/lua/wow_stub.lua", "tests/lua/stub_world.lua",
-    "addon/Polestar/Core", "addon/Polestar/Nav", "addon/Polestar/Lookup",
+    "addon/Polestar/Core", "addon/Polestar/Nav", "addon/Polestar/Lookup", "addon/Polestar/Quests/QuestDB.lua",
+    "addon/Polestar/Theme/House.lua", "addon/Polestar/Theme/Theme.lua", "addon/Polestar/Theme/Widgets.lua",
+    "addon/Polestar/UI/UI.lua", "addon/Polestar/UI/Picker.lua",
     "addon/Polestar_FreeMode/Order.lua", "addon/Polestar_FreeMode/Free.lua",
 )
 
@@ -28,6 +30,8 @@ def round_trip(work, label, candidate, previous, toc):
         args = ["lua5.1", ROOT / "tests/replay_spike.lua", folder, f"{label}/{scenario}", folder.name + suffix, action]
         if second:
             args.extend([second, second.name + suffix])
+        elif action == "alpha":
+            args.append(ROOT / "tests")
         subprocess.run(args, cwd=work, check=True)
 
     saves = work / "SavedVariables"
@@ -38,6 +42,9 @@ def round_trip(work, label, candidate, previous, toc):
     if previous is None:
         session(current, "reload", "save")
         session(current, "reload", "reload")
+        # Do not mix the simulated authority or reader doubles with the
+        # save/upgrade exercises, or carry session consent into another run.
+        session(current, "worker", "alpha")
         return
 
     # Each upgrade process loads a single writer. The pre-upgrade host snapshot

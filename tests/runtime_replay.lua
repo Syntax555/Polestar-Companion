@@ -1,5 +1,6 @@
 -- Run only through verify_runtime.py with verified files. No I/O inside host or addon chunks.
-local folder, toc = arg[1] .. "/", arg[2]
+-- The alpha client fixture takes the addon path first and the pack root last.
+local folder, toc = (arg[3] == "alpha" and arg[4] or arg[1]) .. "/", arg[2]
 local pack, name = "Polestar_QuestDB", "PolestarCompanion"
 local function memory()
     collectgarbage("collect")
@@ -147,6 +148,7 @@ local function hostReplay()
             run(namePart .. ".lua", "Polestar", host)
         end
         if arg[3] == "world" then return dofile("tools/world.lua")(ns, folder, q, toc:find("Camelot")) end
+        if arg[3] == "alpha" then return dofile("tests/alpha_packs.lua")(ns, folder, toc, env) end
         if arg[3] == "performance" then
             local function emit(metric, value) print("PC33", metric, ("%.6f"):format(value)) end
             emit("idleKiB", idle - base)

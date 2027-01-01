@@ -1,5 +1,16 @@
 # Capability matrix and provenance
 
+**Phase 37A** • [Decision 035](decisions/035-completionist-worker.md) connects one default-off worker. See the [development report](phases/37A.md) for proof boundaries.
+
+| Capability | Decision | Evidence and boundary |
+|---|---|---|
+| Identity, log, current objective, retained credit, map and travel state | REUSE | Character reads, recovery and readiness checks. [Alternate and dungeon controls](../tests/alpha_dungeons.lua) keep independent route and entry evidence. |
+| One ordinary objective | ADAPT | [Guarded Codex reader](../addon/PolestarCompanion/Choices.lua) and [released packs](../tests/verify_alpha.py). Require both primary rows and independent local review. |
+| Dirty scope, lifecycle and presentation | EXTEND | One existing planner, scheduler, event frame, guide adapter and settings revision. [Both engine replays](host-replay-37A.md) exercise public playback. |
+| Worker session and clickable controls | IMPLEMENT | [Status and settings](controls-37A.md), explicit consent and guarded updates. Test-only approval, access and cost. |
+| Additional data | OPTIONAL SUPPLEMENT | None used. A missing fact withholds the suggestion. |
+| Supported live profile and distribution | BLOCKED | No certified build and pack combination, rights clearance or live frame evidence. [37B checks](integration.md#phase-37b-evidence-needed) remain pending. |
+
 **Phase 37** • The [shared planning engine](decisions/034-shared-engine.md) supports a second policy in [offline tests](phases/37.md). Completionist remains the only production definition. [Decision 033](decisions/033-native-presentation.md#capability-audit) separates public, optional and private host surfaces.
 
 | Capability | Decision | Evidence and boundary |

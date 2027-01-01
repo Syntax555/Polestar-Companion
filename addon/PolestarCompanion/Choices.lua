@@ -160,6 +160,19 @@ function ns.CodexGates(id)
     if ok then return row end
 end
 
+-- Only the reviewed, single ordinary kill shape. The caller must still
+-- supply independent access, mechanic, cost and objective evidence.
+function ns.CodexKill(id)
+    local ok, actor, count = pcall(function()
+        local q = ns.CodexSource().Quest(id)
+        if q.id ~= id or next(q.objectives) ~= 1 or next(q.objectives, 1) then return end
+        local o = q.objectives[1]
+        if o.reagent or o.summonItem or o.useItem then return end
+        if o.type == "kill" and valid(o.id) and valid(o.count) then return o.id, o.count end
+    end)
+    if ok then return actor, count end
+end
+
 local function report(text, first, second)
     local read = reader()
     local q = read(first)

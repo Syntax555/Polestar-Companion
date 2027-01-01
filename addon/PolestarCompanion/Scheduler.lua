@@ -21,7 +21,7 @@ local events = {
 }
 
 local frame, worker, inspect, context, armed, running, combat
-local pending, job, published
+local pending, job, published, driver, delivery
 local generation, state = 0, "stopped"
 local lastSteps, lastMs, refusal = 0, nil, nil
 local slices, steps, overruns, peak = 0, 0, 0, nil
@@ -103,7 +103,7 @@ end
 -- Keep the union of invalidations until successful publication. An interrupted
 -- worker may already have consumed part of the batch in its private draft.
 local function discard(reason)
-    job = nil
+    job, delivery = nil, nil
     generation = generation + 1
     sleep(reason)
 end
@@ -147,7 +147,25 @@ local function slice(token)
     local timed, start = pcall(stamp)
     if not timed or not start then return sleep("clockUnknown") end
     if generation ~= token then return end
+    if delivery then
+        -- Native publication runs in its own callback, outside host dispatch.
+        -- Detach before the writer can cause a new observation or Stop.
+        delivery = nil
+        sleep("idle")
+        driver.Finish(token, "idle")
+        local now = stamp()
+        if now and now >= start then
+            lastMs = now - start
+            if not peak or lastMs > peak then peak = lastMs end
+            if lastMs > ns.Settings.Limits() then overruns = overruns + 1 end
+        end
+        return
+    end
     if not job then
+        if driver then
+            driver.Begin(token)
+            if generation ~= token then return end
+        end
         local binding = context and policyStamp()
         if generation ~= token then return end
         if context and not binding then return discard("stale") end
@@ -156,11 +174,22 @@ local function slice(token)
     local previous = start
     local target, limit = ns.Settings.Limits()
     for i = 1, limit do
-        local success, done = pcall(worker, job.changes, job.draft, token)
+        local success, done
+        if job.ready then success, done = true, "reconciled"
+        else success, done = pcall(worker, job.changes, job.draft, token) end
         -- Even the final step can cancel itself, stop, or invalidate another ID.
         if not fresh(token) then return end
         lastSteps = i
         if not success then return discard("workerError") end
+        if driver and done == "held" then
+            refusal = job.draft.reason
+            return discard("held")
+        end
+        -- The bridged worker also pays for a fresh independent action check.
+        -- Yield before this indivisible step, then again before native delivery.
+        if driver and done == "reconciled" and not job.ready then
+            job.ready, done = true, false
+        end
         -- Only one immediate action can be supported by this observation.
         -- Check it after the last worker step, inside the timed slice.
         local checked
@@ -169,7 +198,7 @@ local function slice(token)
             if pending.reconcile and done ~= "reconciled" then return discard("incomplete") end
             if job.draft.actions ~= nil then return discard("invalidAction") end
             if inspect or job.draft.action ~= nil then
-                checked = ns.Actions.Check(job.draft.action, inspect, token)
+                checked = ns.Actions.Check(job.draft.action, inspect, token, driver and driver.Certified)
                 if generation ~= token then return end
                 if checked.state ~= "feasible" then
                     refusal = checked.reason
@@ -197,9 +226,13 @@ local function slice(token)
             end
             published = { plan = plan, token = token }
             job, pending = nil, nil
+            if driver then
+                delivery, state = true, "delivering"
+                return
+            end
             return sleep("idle")
         end
-        if lastMs >= target then break end
+        if job.ready or lastMs >= target then break end
     end
 end
 
@@ -211,11 +244,15 @@ local function wake()
     local token = generation
     local function tick()
         if running or armed ~= tick or token ~= generation then return end
+        local listener = driver
         running = true
         local ok = pcall(slice, token)
         slices, steps = slices + 1, steps + lastSteps
         running = false
         if not ok and generation == token then discard("unknown") end
+        if listener and listener == driver and not armed and state ~= "idle" and state ~= "superseded" then
+            pcall(listener.Finish, token, state, refusal)
+        end
     end
     state, armed = "scheduled", tick
     if not pcall(frame.SetScript, frame, "OnUpdate", tick) then
@@ -224,6 +261,7 @@ local function wake()
 end
 
 local function mark(kind, id)
+    if delivery then discard("superseded") end
     if not pending then
         generation = generation + 1
         pending = { ids = {}, count = 0 }
@@ -261,8 +299,10 @@ local function onEvent(_, event, id)
     end
 end
 
-local function listen()
+local function listen(bridged)
     frame = frame or _G.CreateFrame("Frame")
+    -- The character adapter already tracks the scoped worker's signals.
+    if bridged then return true end
     frame:SetScript("OnEvent", onEvent)
     for event in pairs(events) do
         local registered = frame:RegisterEvent(event)
@@ -281,20 +321,23 @@ local function detach()
     end
 end
 
-function scheduler.Start(step, inspectAction, planner)
+function scheduler.Start(step, inspectAction, planner, callbacks)
     if ns.PrivateDisabled or worker or type(step) ~= "function" or (inspectAction ~= nil and type(inspectAction) ~= "function") then
         return false
     end
     if planner ~= nil and (not inspectAction or type(planner) ~= "table" or type(planner.Stamp) ~= "function") then
         return false
     end
-    local ok, ready = pcall(listen)
+    if callbacks and (not planner or type(callbacks) ~= "table" or type(callbacks.Begin) ~= "function"
+        or type(callbacks.Finish) ~= "function") then return false end
+    local ok, ready = pcall(listen, callbacks)
     if not ok or not ready then
         detach()
         state = "eventsUnknown"
         return false
     end
     worker, inspect, context, state, combat = step, inspectAction, planner, "idle", false
+    driver = callbacks
     lastSteps, lastMs, refusal = 0, nil, nil
     return true
 end
@@ -327,6 +370,7 @@ end
 
 function scheduler.Stop()
     if not worker then return end
+    driver = nil
     worker, inspect, context, pending, published, refusal = nil, nil, nil, nil, nil, nil
     discard("stopped")
     detach()

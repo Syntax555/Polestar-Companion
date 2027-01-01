@@ -1,4 +1,4 @@
--- Native advisory playback. Only an explicit command may select a guide.
+-- Native advisory playback. Only an explicit player request may select a guide.
 local _, ns = ...
 local guide = {}
 ns.Guide = guide
@@ -138,7 +138,8 @@ local function project(input, t)
     if op == "open" then
         local plan, generation, current = ns.Scheduler.Plan()
         local action = plan and plan.action
-        if not current or not action or action.state ~= "feasible" or action.mode ~= "advisory"
+        -- Bound worker plans belong exclusively to the consent controller.
+        if not current or not action or plan.policy or action.state ~= "feasible" or action.mode ~= "advisory"
             or not ns.Recovery.Current(action) then return nil, "stale" end
         a, needs, token = ns.Actions.Request(action.request), action.requires, generation
         if not a or not needs then return nil, "stale" end
@@ -309,7 +310,181 @@ command = function(input, retry, silent)
     return reason
 end
 
--- An internal worker may refresh the same chapter after publishing a plan.
--- Only a player command can switch chapters or restore a previous guide.
+-- Keep the existing manual chapter refresh independent of Start and Follow.
 function guide.Update() return command("update", nil, true) end
 ns.Bind("GUIDE", "/pcguide", function(input) command(input) end)
+
+-- Start captures a particular host, observed selection and return point.
+-- The controller owns consent and checks the character and data gates via
+-- valid(). Only this module holds the authority to change the guide.
+local function currentSession(ticket)
+    local s, api = ticket.session, ticket.nav
+    local h = s.host
+    if ns.PrivateDisabled or s.alpha ~= ticket or _G.Polestar ~= h or api.Active ~= ticket.checkNav
+        or api.Target ~= ticket.target then return "changed" end
+    if not clear(api, ticket.point) then return "occupied" end
+    if not ns.GuideCurrent(s, api, ticket.selection) or s.alpha ~= ticket or s.active ~= ticket.active
+        or h.API ~= ticket.api or h.API.ReplaceSteps ~= ticket.replace or h.Engine.SetGuide ~= ticket.select
+        or h.Lookup.RegisterPlanner ~= ticket.planner or h.Lookup.BuildGuide ~= ticket.build
+        or h.RegisterGuide ~= ticket.register or h.On ~= ticket.on or h.Off ~= ticket.off
+        or ns.PrivateDisabled or api.Active ~= ticket.checkNav or api.Target ~= ticket.target then return "changed" end
+end
+
+-- Revocation only changes our private session, never the active host tab.
+function guide.Forget(ticket)
+    local s = ticket and ticket.session
+    if s and s.alpha == ticket then s.alpha, s.expected = nil, nil end
+end
+
+function guide.Current(ticket)
+    local ok, reason = pcall(currentSession, ticket)
+    if not ok then return false, "unavailable" end
+    return reason == nil, reason
+end
+
+local function begin(s, api, selection)
+    local prior, active, h = s.alpha, s.active, s.host
+    if ns.PrivateDisabled or not active or not active:find("%S") then return "select" end
+    local owned = prior and prior.id == active and prior.selection == selection
+    if not owned and active:match("^lookup/") then return "select" end
+    if owned and currentSession(prior) then return "changed" end
+    if not owned and not clear(api) then return "occupied" end
+    if not ns.GuideCurrent(s, api, selection) then return "changed" end
+    local ticket = {
+        session = s, nav = api, active = active, selection = selection,
+        previous = owned and prior.previous or active, id = owned and active or nil,
+        point = owned and prior.point or nil, api = h.API, replace = h.API.ReplaceSteps,
+        select = h.Engine.SetGuide, planner = h.Lookup.RegisterPlanner, build = h.Lookup.BuildGuide,
+        register = h.RegisterGuide, on = h.On, off = h.Off, checkNav = api.Active, target = api.Target,
+    }
+    s.alpha = ticket
+    return ticket
+end
+
+local function invoke(fn, ...)
+    local ok, result = pcall(ns.GuideCommand, ns.Inspect(), fn, ...)
+    if ok then return result end
+    return "failed"
+end
+
+function guide.Begin()
+    local ticket = invoke(begin)
+    if type(ticket) == "table" then return ticket end
+    return nil, ticket
+end
+
+-- v1 ignores task text, objective slot and coordinates when matching marks.
+-- One quest per chapter. The pickup task has no other goal. Pair the manual
+-- hand-in with the observed complete goal so they have distinct signatures.
+-- Never emit accept/turnin verbs, which can run host automation.
+local function projectAlpha(action, t)
+    local a = ns.Actions.Request(action.request)
+    if not a or not action.requires then return end
+    local k, q = a.kind, a.quest
+    if k ~= "accept" and k ~= "turnIn" and k ~= "kill" and k ~= "loot"
+        and k ~= "travel" and not (k == "interact" and a.targetKind == "object") then return end
+    local step = translate(t, a, action.requires)
+    if not step then return end
+    local key = "alpha-" .. (q or identity(a))
+    local stage = k == "turnIn" and 3 or a.objective and 2 or 1
+    if k == "turnIn" then
+        step.goals[2] = { t = "complete", quest = q, title = t.quest:format(q) }
+    elseif a.objective and a.objective ~= 1 then
+        key = key .. "-objective-" .. a.objective
+    end
+    -- A changed quantity for the same item does not change the native goal.
+    -- The current session must never transfer a tick to a different target.
+    a.quantity = nil
+    local semantic = identity(a)
+    return { key = key, id = prefix .. key, steps = { step }, point = k == "travel" and a or nil,
+        stage = stage, objective = a.objective and semantic or nil,
+        revision = table.concat({ t.title, semantic, action.requires.objectiveTotal or action.requires.limit or 0 }, "/") }
+end
+
+-- Only a synchronous, observed notification confirms the exact mutation.
+-- The listener only invalidates intent. It never schedules or publishes.
+local function write(ticket, id, fn, ...)
+    local s = ticket.session
+    s.expected = id
+    local ok, accepted, why = pcall(fn, id, ...)
+    local observed = s.expected == nil
+    s.expected = nil
+    if s.alpha ~= ticket then return "changed" end
+    if not ok or observed ~= (accepted == true) or (observed and s.active ~= id) then
+        -- The host may have mutated without confirmation. Require a new
+        -- ordinary selection before another Start. Never attempt to undo it.
+        s.active, s.alpha, s.selection = nil, nil, s.selection + 1
+        return "failed"
+    end
+    if accepted ~= true then return why == "busy" and "busy" or "refused" end
+end
+
+local function apply(s, _, _, ticket, initial, valid)
+    if not ticket or s.alpha ~= ticket or type(initial) ~= "boolean" or initial == (ticket.opened == true) then
+        return "inactive"
+    end
+    local plan, token, fresh = ns.Scheduler.Plan()
+    local action = plan and plan.action
+    if not fresh or not action or action.state ~= "feasible" or action.mode ~= "advisory"
+        or plan.policy ~= "completionist" or plan.settingsRevision ~= ns.Settings.Revision() then return "stale" end
+    local t = messages[ns.Locale()]
+    local p = projectAlpha(action, t)
+    if not p or (ticket.id and p.id ~= ticket.id) then return "chapter" end
+    local function current()
+        if currentSession(ticket) or valid() ~= true then return false end
+        local latest, generation, ready = ns.Scheduler.Plan()
+        return ready and latest == plan and generation == token and s.alpha == ticket
+    end
+    if not current() then return "changed" end
+    s.route = s.route or { applied = {}, points = {}, count = 0 }
+    local state = s.route
+    state.alpha = state.alpha or {}
+    local before = state.alpha[p.id]
+    -- A paused or restarted worker cannot reinterpret a regression as
+    -- permission to repeat a previously completed stage of this chapter.
+    if before and before.changed then return "changed" end
+    if before and before.stage > p.stage then return "stale" end
+    if before and before.objective and p.objective and before.objective ~= p.objective then return "chapter" end
+    if not before then
+        if not initial or ticket.id then return "inactive" end
+        local err = register(s, state, p, t, current)
+        if err then return err end
+        state.alpha[p.id] = { revision = p.revision, stage = p.stage, objective = p.objective }
+    elseif before.revision ~= p.revision then
+        -- Never replace under a different tab, even on an explicit restart.
+        if ticket.id ~= p.id or s.active ~= p.id then return "chapter" end
+        local err = write(ticket, p.id, ticket.replace, p.steps)
+        if err then return err end
+        state.alpha[p.id] = { revision = p.revision, stage = p.stage, objective = p.objective or before.objective }
+    end
+    if not ticket.id then
+        if not initial or not current() then return "changed" end
+        local err = write(ticket, p.id, ticket.select)
+        if err then return err end
+        ticket.id, ticket.point = p.id, p.point
+    end
+    if not current() then return "changed" end
+    ticket.opened = true
+    if initial then return "opened" end
+    return before.revision == p.revision and "same" or "updated"
+end
+
+function guide.Publish(ticket, initial, valid)
+    local result = invoke(apply, ticket, initial, valid)
+    return result == "opened" or result == "updated" or result == "same", result
+end
+
+local function restore(s, _, _, ticket, valid)
+    if s.alpha ~= ticket or not ticket.id or s.active ~= ticket.id then return "inactive" end
+    if currentSession(ticket) or valid() ~= true or s.alpha ~= ticket
+        or s.active ~= ticket.id or s.selection ~= ticket.selection then return "changed" end
+    local err = write(ticket, ticket.previous, ticket.select)
+    if err then return err end
+    s.alpha = nil
+    return "back"
+end
+
+function guide.Return(ticket, valid)
+    local result = invoke(restore, ticket, valid)
+    return result == "back", result
+end
