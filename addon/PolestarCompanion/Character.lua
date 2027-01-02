@@ -4,6 +4,7 @@ local character, readers = {}, {}
 ns.Character = character
 local LIMIT = 128
 local owner, store, storage, bankCount, bankOpen, savesAt, gossipOpen
+local bankRoot, handIns, completions
 local serial, epoch, changes, keyed, registrations = 0, 0, {}, {}, false
 local untracked = {}
 local active, session = false, {}
@@ -39,6 +40,29 @@ local function player()
     if type(guid) == "string" and guid ~= "" then return guid end
 end
 
+local function plain(value)
+    return type(value) == "table" and getmetatable(value) == nil
+end
+
+-- A successful login cannot authorize later reads or writes after an
+-- installation conflict, an unreadable build or a replaced save.
+local function supported()
+    return active and ns.Owned() and ns.ClientBuild() == "match"
+end
+
+local function mounted()
+    return store and store == _G.PolestarCompanionCharDB
+        and store.owner == owner and store.version == 2 and ns.Settings.Mounted(store)
+        and store.bank == bankRoot and store.turnedIn == handIns and store.completedAt == completions
+end
+
+-- A frozen read-only snapshot can still be inspected. Never write through
+-- an unexpected metatable or through a replaced nested history table.
+local function writable()
+    return store and player() == owner and plain(store) and plain(bankRoot) and plain(handIns)
+        and (not completions or plain(completions)) and mounted()
+end
+
 -- v1 is a migration fixture for a single timestamp shared by the bank.
 -- Validate the whole bounded input before changing the SavedVariables root.
 local function sampleValid(item, sample, now)
@@ -47,14 +71,15 @@ local function sampleValid(item, sample, now)
 end
 
 local function mount(guid, now, replacement)
-    local old = replacement or _G.PolestarCompanionCharDB
+    local root = _G.PolestarCompanionCharDB
+    local old = replacement or root
     if old == nil then
         old = { version = 2, owner = guid, bank = {}, turnedIn = {} }
     end
-    if type(old) ~= "table" or getmetatable(old) ~= nil then return nil, "unsupported" end
+    if not plain(old) then return nil, "unsupported" end
     if old.owner ~= guid then return nil, "owner" end
     if old.version ~= 1 and old.version ~= 2 then return nil, "version" end
-    if type(old.bank) ~= "table" then return nil, "invalid" end
+    if not plain(old.bank) then return nil, "invalid" end
     local legacy = old.version == 1
     if legacy then
         for field in pairs(old) do
@@ -63,8 +88,9 @@ local function mount(guid, now, replacement)
             end
         end
     end
-    if not legacy and type(old.turnedIn) ~= "table" then return nil, "invalid" end
-    if old.completedAt ~= nil and type(old.completedAt) ~= "table" then return nil, "invalid" end
+    if not legacy and not plain(old.turnedIn) then return nil, "invalid" end
+    if old.completedAt ~= nil and not plain(old.completedAt) then return nil, "invalid" end
+    local initialVersion = root and root.version
     local count, migrated = 0, {}
     for item, sample in pairs(old.bank) do
         count = count + 1
@@ -75,7 +101,14 @@ local function mount(guid, now, replacement)
     if legacy then
         old = { version = 2, owner = guid, bank = migrated, turnedIn = {} }
     end
+    -- Sample validation and migration can cross client callbacks. Check the
+    -- original destination again immediately before installing the result.
+    if player() ~= guid or not supported() or guid ~= owner or _G.PolestarCompanionCharDB ~= root
+        or (root and (not plain(root) or root.owner ~= guid or root.version ~= initialVersion)) then
+        return nil, "unavailable"
+    end
     _G.PolestarCompanionCharDB = old
+    bankRoot, handIns, completions = old.bank, old.turnedIn, old.completedAt
     bankCount = count
     return old, "ready"
 end
@@ -91,6 +124,7 @@ local function reset()
     serial = serial + 1
     epoch, changes, keyed = serial, {}, {}
     owner, store, storage, bankCount, bankOpen, savesAt = nil, nil, "unavailable", 0, false, nil
+    bankRoot, handIns, completions = nil, nil, nil
 end
 
 local function connect()
@@ -100,8 +134,9 @@ local function connect()
     if not guid then return nil, "identity" end
     local now = clock()
     if not now then return nil, "time" end
+    if not supported() then return nil, "build" end
+    if store and not mounted() then return nil, "changed" end
     if not owner then
-        if ns.ClientBuild() ~= "match" then return nil, "build" end
         owner = guid
         local ok, db, reason = pcall(mount, guid, now)
         if ok then store, storage = db, reason else storage = "invalid" end
@@ -217,7 +252,7 @@ local function handle(event, arg)
     elseif event == "QUEST_TURNED_IN" then
         local q, now = id(arg), connect()
         if removed[q] then removed[q], removedCount = nil, removedCount - 1 end
-        if q and now and store then store.turnedIn[q] = now end
+        if q and now and writable() then handIns[q] = now end
     elseif event == "BANKFRAME_OPENED" then
         bankOpen = connect() ~= nil
     elseif event == "BANKFRAME_CLOSED" then
@@ -277,7 +312,21 @@ local function read(kind, key, a, b)
     local result = { kind = kind, key = key, revision = rev, session = session, at = now, source = "native",
         scope = "character", storage = storage, events = registrations and not untracked[spec.domain] }
     spec.read(result, key, a, b)
-    if rev ~= revision(spec.domain, key) or player() ~= owner then return unknown("changed") end
+    local persist = store and ((kind == "bank" and result.count and not result.state)
+        or ((kind == "flags" or kind == "quest") and result.completed == true))
+    if persist then
+        if not supported() or not writable() then return unknown("changed") end
+    elseif player() ~= owner then return unknown("changed") end
+    if result.session ~= session or rev ~= revision(spec.domain, key) then return unknown("changed") end
+    -- Persist the bank sample only after the same post-read checks as flags.
+    if kind == "bank" and persist then
+        if bankRoot[key] or bankCount < LIMIT then
+            if not bankRoot[key] then bankCount = bankCount + 1 end
+            bankRoot[key] = { at = result.at, count = result.count }
+        else
+            result.storage = "full"
+        end
+    end
     -- Only a fresh, successful read may tighten the deadline. Removal is
     -- ambiguous. Only observed acceptance starts a new attempt in this session.
     if kind == "timer" and result.deadline then
@@ -295,8 +344,11 @@ local function read(kind, key, a, b)
     -- never a fabricated hand-in event, account flag or current reset window.
     if (kind == "flags" or kind == "quest") and store then
         if result.completed == true then
-            store.completedAt = store.completedAt or {}
-            store.completedAt[key] = now
+            if not completions then
+                completions = {}
+                store.completedAt = completions
+            end
+            completions[key] = now
         end
         local at = store.completedAt and integer(store.completedAt[key], 1)
         if at and at <= now then
@@ -346,8 +398,7 @@ end
 
 -- An opaque session reference invalidated on owner drift or lifecycle reset.
 function character.Session()
-    if character.Stamp() and storage == "ready" and store == _G.PolestarCompanionCharDB
-        and store.owner == owner and store.version == 2 then return session end
+    if character.Stamp() and storage == "ready" and writable() then return session end
 end
 
 -- Diagnostic reads never connect, mount or retrieve character fields.
@@ -400,7 +451,8 @@ function character.Repair()
             if sampleValid(item, sample, now) then copy.bank[item] = { at = sample.at, count = sample.count } end
         end
     end
-    if player() ~= owner or serial ~= serialBefore or _G.PolestarCompanionCharDB ~= old then return false end
+    if player() ~= owner or serial ~= serialBefore or _G.PolestarCompanionCharDB ~= old
+        or not plain(old) or old.owner ~= owner or old.version ~= (legacy and 1 or 2) then return false end
     store, storage = mount(owner, now, copy)
     if not store then return false end
     rejected = nil
@@ -412,9 +464,9 @@ end
 -- Replace only the preference section. Settings changes invalidate the
 -- active snapshot, checked action, pending work and older route decisions.
 function character.SaveSettings(value, expectedSettingsRevision)
-    if not character.Stamp() or not store or store ~= _G.PolestarCompanionCharDB
+    if not character.Stamp() or not writable()
         or (expectedSettingsRevision and expectedSettingsRevision ~= ns.Settings.Revision())
-        or store.owner ~= owner or store.version ~= 2 or not ns.Settings.Replace(store, value) then return false end
+        or not ns.Settings.Replace(store, value) then return false end
     character.InvalidateReviews()
     return true
 end
@@ -432,14 +484,6 @@ end
 local function bank(result, item, count)
     if count ~= nil then
         result.count = count
-        if store and player() == owner and result.revision == revision("bank", item) then
-            if store.bank[item] or bankCount < LIMIT then
-                if not store.bank[item] then bankCount = bankCount + 1 end
-                store.bank[item] = { at = result.at, count = count }
-            else
-                result.storage = "full"
-            end
-        end
         return
     end
     local sample = store and store.bank[item]

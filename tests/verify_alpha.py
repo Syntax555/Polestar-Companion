@@ -1,10 +1,12 @@
-"""Verify the narrow Phase 37A fixture against the pinned catalogs and both packaged readers."""
+"""Verify the worker fixture and private diagnostic archive with the pinned release readers."""
 import csv
 import json
+from io import BytesIO
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import verify_runtime
@@ -64,6 +66,8 @@ def verify(root, directory):
         temp = Path(work)
         verify_runtime.prepare(root, directory, temp)
         expectations(directory, temp)
+        with ZipFile(BytesIO(addon.package(field=True))) as archive:
+            archive.extractall(temp / "field")
         for toc in addon.TOCS:
             subprocess.run(["lua5.1", "tests/runtime_replay.lua", temp / addon.NAME, toc, "alpha", work],
                            cwd=addon.ROOT, check=True, timeout=300)

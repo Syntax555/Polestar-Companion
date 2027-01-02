@@ -1,5 +1,7 @@
 # Polestar Companion • install, transfer and rollback
 
+**Phase 37B blocks live upgrades.** Start with [F1](field-checks-37B.md). Stop before installation on 71619. Keep the full package offline. The diagnostic archive has no save declaration and cannot migrate a character. Do not mix the two packages. The procedure below is for a future, independently approved trial on copies.
+
 **Development testing only.** Actual Forever loading and persistence are pending. Use an authorized test installation and disposable characters. Keep your normal installation unchanged until those checks pass. No automatic import runs at login.
 
 ## Before opening the game
@@ -55,7 +57,7 @@ python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"
 
 This checks known folder names and TOC filenames. Arbitrary renames, unrelated addons and actual loader behavior need separate verification. If the game reports two copies, an incompatible version, a paused companion or a Lua error, stop. The new addon refuses control when it cannot rule out the previous addon. **The old version can still handle commands.** Close the client and resolve the installation before using any `/pc…` commands.
 
-On a test character check the title **Polestar Companion** and `/pcdiag` for `phase=37A`, healthy storage and `scheduler=stopped`. Compare `/pcsettings`, `/pcledger Q` for a known completed quest, `/pcstatus item 733` if previously sampled and known manual marks in Polestar. Old bank counts may be historical. A guide mark never grants quest credit. Repeat after `/reload` and a full logout and login. Check a second character independently. Follow the [live checklist](integration.md#phase-36-test-session). If progress differs, stop before repair, reset or new guide changes.
+On a test character check the title **Polestar Companion** and `/pcdiag` for `phase=37B` and `field=no` for the full Phase 37B build, healthy storage and `scheduler=stopped`. Compare `/pcsettings`, `/pcledger Q` for a known completed quest, `/pcstatus item 733` if previously sampled and known manual marks in Polestar. Old bank counts may be historical. A guide mark never grants quest credit. Repeat after `/reload` and a full logout and login. Check a second character independently. Follow the [live checklist](integration.md#phase-36-test-session). If progress differs, stop before repair, reset or new guide changes.
 
 ## Roll back with the game closed
 

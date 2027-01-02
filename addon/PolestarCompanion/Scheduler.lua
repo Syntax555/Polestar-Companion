@@ -63,6 +63,12 @@ function scheduler.Plan()
     return result.plan, result.token, current and result.token == generation
 end
 
+-- Event dispatch only needs the wake result. Avoid allocating a full
+-- diagnostics table for every member of a coalesced burst.
+function scheduler.Scheduled()
+    return state == "scheduled" and armed ~= nil
+end
+
 function scheduler.Status()
     return {
         state = state, generation = generation, count = pending and pending.count or 0, refusal = refusal,

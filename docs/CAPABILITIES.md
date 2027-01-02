@@ -1,5 +1,16 @@
 # Capability matrix and provenance
 
+**Phase 37B** • [No playable alpha](phases/37B.md). Evidence covers local checks only.
+
+| Capability | Decision | Evidence and boundary |
+|---|---|---|
+| Host, packs, APIs and loader | REUSE | [Build matrix](build-matrix-37B.md) pins the public release independently from the declaration reference and installed state. |
+| Save safety and observation validity | ADAPT | [Drift tests](../tests/gate37b.lua) protect existing character state on both simulated manifests. |
+| Worker cost and cancellation | EXTEND | Reuse a current membership set for the same kill counter only. [Measurements](phase37B-performance.md) include mixed bursts, repeated Stop and idle panels. |
+| Isolated diagnostic ZIP | IMPLEMENT | [Field tests](../tests/field.lua) check distinct markers, one command and no save, planner or guide path. |
+| Supplemental data | OPTIONAL SUPPLEMENT | No new gap requires another provider. No ForeverDB use. |
+| Installed client, migration, player guidance and performance | BLOCKED | [Live card](field-checks-37B.md) requires actual authorization and a verified scope. No Speed, preview or 37C. |
+
 **Phase 37A** • [Decision 035](decisions/035-completionist-worker.md) connects one default-off worker. See the [development report](phases/37A.md) for proof boundaries.
 
 | Capability | Decision | Evidence and boundary |

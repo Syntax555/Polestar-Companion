@@ -41,9 +41,34 @@ local function sessions(toc, env)
     end
 end
 
+-- Exercise the isolated diagnostic ZIP in its own command environment,
+-- using the same already-loaded QuestDB and Codex as the worker test.
+local function field(folder, toc, env)
+    local name, ns, lines = "PolestarCompanion", {}, {}
+    local root = folder .. "field/" .. name .. "/"
+    local client = setmetatable({
+        SlashCmdList = {}, GetBuildInfo = function() return "1.60.1", "70790", nil, 16001 end,
+        print = function(line) lines[#lines + 1] = line end,
+    }, { __index = env })
+    client._G = client
+    -- Do not inherit the full package's existing slash binding.
+    client.SLASH_POLESTARCOMPANIONDIAG1 = false
+    for file in io.lines(root .. toc) do
+        if file:match("%.lua$") then setfenv(assert(loadfile(root .. file)), client)(name, ns) end
+    end
+    client.SlashCmdList.POLESTARCOMPANIONDIAG("")
+    local report = table.concat(lines, "\n")
+    local variant = toc:find("Camelot") and "Camelot" or "standard"
+    assert(report:find("alpha=blocked field=yes variant=" .. variant, 1, true), report)
+    assert(report:find("QuestDB=ready Codex=ready", 1, true), report)
+    assert(report:find("storage=omitted scheduler=omitted", 1, true), report)
+    print("PASS Phase 37B diagnostic ZIP with both loaded release readers", variant)
+end
+
 -- verify_alpha.py supplies the independent inventory projection.
 return function(ns, folder, toc, env)
     assert(ns.AlphaProfile() == nil and ns.QuestData.Status() == "ready" and ns.CodexStatus() == "ready")
+    field(folder, toc, env)
     local play = sessions(toc, env)
     local mock = { QuestData = {}, Character = { Stamp = function() return 1, 1 end } }
     local profile = dofile("tests/fixtures/alpha.lua")(mock, {})

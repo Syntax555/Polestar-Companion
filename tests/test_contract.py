@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 EXPECTED = {f"{group}{n:02}" for group, count in
-            dict(P=15, I=12, S=5, W=7, D=9, R=7, C=6, A=8, T=6, Q=6, G=6, M=6, H=7, L=6, J=6, K=6, N=6, B=6, V=8, E=8, F=7, U=7, X=7, Y=7, Z=7, O=7, AA=7, AB=7, AC=7, AD=7, AE=7, AF=7, AG=7, AH=7, AI=7, AJ=7, AK=7, AL=7, AM=7, AN=8, AO=8, AP=8, AQ=8, EX=10).items()
+            dict(P=15, I=12, S=5, W=7, D=9, R=7, C=6, A=8, T=6, Q=6, G=6, M=6, H=7, L=6, J=6, K=6, N=6, B=6, V=8, E=8, F=7, U=7, X=7, Y=7, Z=7, O=7, AA=7, AB=7, AC=7, AD=7, AE=7, AF=7, AG=7, AH=7, AI=7, AJ=7, AK=7, AL=7, AM=7, AN=8, AO=8, AP=8, AQ=8, AR=8, EX=10).items()
             for n in range(1, count+1)}
 TABLE = Path("docs/REQUIREMENTS.md").read_text().splitlines()
 
@@ -31,7 +31,7 @@ class Contract(unittest.TestCase):
         self.assertEqual({k for k, v in results.items() if v == "VERIFIED"},
                          {k for k in EXPECTED if k[:-2] in ("D", "R", "C", "A", "T", "Q", "G", "M", "H", "L", "J", "K", "N", "B", "V", "E", "F", "U", "X", "Y", "Z", "O", "AA", "AB", "AC", "AD", "AE", "AF", "AG", "AH", "AI", "AJ", "AK", "AL", "AM", "AP", "AQ")
                           or k in {"S03", "S05", "I05", "I08"}
-                          or (k.startswith(("AN", "AO")) and not k.endswith("08"))})
+                          or (k.startswith(("AN", "AO", "AR")) and not k.endswith("08"))})
 
     def test_invalid_rows(self):
         rest = [line for line in TABLE if not line.startswith("| P01 ")]
@@ -45,6 +45,7 @@ class Contract(unittest.TestCase):
     def test_live_gate_pending(self):
         self.assertEqual(validate(TABLE)["AN08"], "UNKNOWN")
         self.assertEqual(validate(TABLE)["AO08"], "UNKNOWN")
+        self.assertEqual(validate(TABLE)["AR08"], "UNKNOWN")
 
     def test_original(self):
         original = Path("AGENTS-template.md").read_bytes()

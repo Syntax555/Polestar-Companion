@@ -198,7 +198,9 @@ function provider.New(gate, activation)
         if partial or not prior or prior.kind ~= "kill" or batch.zone or batch.position or batch.bags
             or batch.recovery or batch.reconcile or snap.count ~= prior.count then return end
         for _, q in ipairs(batch.quests) do if q ~= committed then return end end
-        for q in pairs(snap.inLog) do if not prior.inLog[q] then return end end
+        if snap.inLog ~= prior.inLog then
+            for q in pairs(snap.inLog) do if not prior.inLog[q] then return end end
+        end
         for _, key in ipairs({ "level", "raceBit", "classBit", "side" }) do
             if snap.who[key] ~= prior.who[key] then return end
         end
@@ -227,6 +229,21 @@ function provider.New(gate, activation)
             local log = observed("log")
             if not log or log.state ~= "known" or log.shown > 128 then return held(draft, "evidence") end
             snap.log, snap.index = log, 1
+            -- A watch counter alone cannot change membership. Borrow a
+            -- current log only for the unchanged native goal. Every stage
+            -- transition or new recommendation still walks the actual log.
+            if prior and prior.kind == "kill" and not batch.log and #batch.quests == 1
+                and batch.quests[1] == committed and log.shown == prior.log.shown
+                and log.quests == prior.count and character.Current(prior.log) then
+                if not provider.Gate(gate) then return held(draft, "reader") end
+                snap.inLog, snap.count = prior.inLog, prior.count
+                if continuing(batch) then
+                    snap.review = { selected = prior.selected }
+                    draft.action = actions[committed]
+                    return "reconciled"
+                end
+                snap.inLog, snap.count = {}, 0
+            end
             return false
         end
         if snap.index <= snap.log.shown then
@@ -294,6 +311,11 @@ function provider.New(gate, activation)
         local current = candidate(source, snap, q, rules[q])
         if not current or current.request.kind ~= request.kind or current.request.npc ~= request.npc
             or selected.cost.total ~= current.facts.seconds then return end
+        -- Even simultaneous changes to the pack and log cannot silently
+        -- redefine a committed target within an approved revision.
+        if prior and prior.kind == "kill" and (not current.progress
+            or current.progress.objectives[1].need ~= prior.total
+            or (request.kind == "kill" and request.npc ~= prior.npc)) then return end
         local progress = ns.Ledger.Lookup(q, binding.Certified)
         if not progress or progress.bucket ~= "goal" or not binding.Certified(q) then return end
         if request.kind ~= "accept" and (progress.current ~= "active" or #progress.reasons ~= 1
@@ -306,8 +328,14 @@ function provider.New(gate, activation)
 
     function binding.Unchanged(action)
         local a = action.request
-        return prior and committed == a.quest and prior.kind == a.kind and prior.npc == a.npc
+        local same = prior and committed == a.quest and prior.kind == a.kind and prior.npc == a.npc
             and prior.total == action.requires.objectiveTotal
+        if same and snap.index > snap.log.shown then
+            -- Only a full walk may renew the log receipt and its age.
+            prior.log, prior.inLog, prior.count = snap.log, snap.inLog, snap.count
+            prior.who, prior.selected, prior.map = snap.who, snap.review.selected, snap.map.uiMapID
+        end
+        return same
     end
 
     function binding.Commit(action)
@@ -315,7 +343,7 @@ function provider.New(gate, activation)
         committed = quest
         prior = { kind = action.request.kind, npc = action.request.npc, total = action.requires.objectiveTotal,
             selected = snap.review.selected, who = snap.who,
-            count = snap.count, inLog = snap.inLog, map = snap.map.uiMapID }
+            count = snap.count, inLog = snap.inLog, log = snap.log, map = snap.map.uiMapID }
         plan:Acknowledge(snap.review)
     end
     return binding

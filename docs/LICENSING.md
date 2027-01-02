@@ -1,9 +1,10 @@
 # License review and exclusions
 
-**Phase 37A • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 37B • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
 
 | Material | Basis and disposition |
 |---|---|
+| [Private diagnostics](phases/37B.md) | Generated TOC markers and four existing Companion modules. Keep the optional local probe separate. No player data or upstream archives in either build. Source integration grants no approval for a preview or a playable download. |
 | [Worker and controls](phases/37A.md) | Original Lua, localized interface and reduced numeric test cases. The addon ZIP excludes upstream source, catalogs, client stubs, simulated approvals, prices and test tools. Verify licenses, platform terms, attribution, privacy and package integrity before any prerelease. |
 | [Shared policies](phases/37.md) | Original Lua changes, tests and aggregate measurements. Keep harnesses, local host sources, toy ranking, generated replay data and the proposed menu API out of the addon. No new data source or distribution grant. |
 | [Polestar Companion](phases/36.md) | Same addon and probe boundaries under the new public name. Keep the optional probe and original offline transfer tool separate. Keep all save files private. No release, affiliation or platform approval follows from the rename. |

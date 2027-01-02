@@ -8,6 +8,7 @@ local VERSION = "0.22.0-dev"
 local messages = {
     enUS = {
         help = "/pcdiag   •   export   •   disable   •   enable   •   repair",
+        field = "Read-only diagnostics. Use /pcdiag or /pcdiag export. Player alpha blocked.",
         copy = "Copy with Ctrl+C. Share only this report and steps to reproduce.",
         close = "Close",
         fallback = "Copy window unavailable. Local report follows.",
@@ -31,6 +32,7 @@ local messages = {
     },
     deDE = {
         help = "/pcdiag   •   export   •   disable   •   enable   •   repair",
+        field = "Nur Diagnose mit /pcdiag oder /pcdiag export. Spieltest gesperrt.",
         copy = "Mit Strg+C kopieren. Nur Bericht und Schritte zur Reproduktion teilen.",
         close = "Schließen",
         fallback = "Kopierfenster nicht verfügbar. Lokaler Bericht folgt.",
@@ -140,6 +142,27 @@ local function report(t)
     local build = type(info.build) == "string" and info.build:match("^%d%d%d%d%d%d?$") or "?"
     local interface = type(info.interface) == "number" and info.interface < 1000000 and count(info.interface) or "?"
     local guides, nav = code(info.guides, api), code(info.estimates, api)
+    local field = ns.FieldReadOnly
+    local lines = {
+        ("Polestar Companion %s  report=1  phase=37B  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
+        "alpha=blocked field=" .. (field and "yes variant=" .. code(field, "standard Camelot") or "no"),
+        ("client=%s build=%s interface=%s target=1.60.1/70790/16001"):format(client, build, interface),
+        ("Polestar=%s targetPack=0.5.1"):format(probe(hostVersion) or "unknown"),
+        ("guideV1=%s estimateV1=%s readers=%s"):format(guides, nav, ns.PrivateDisabled and "off" or "on"),
+    }
+    -- The diagnostic-only archive contains no character, UI, scheduler or
+    -- guide modules. Never call private pack methods on a client mismatch.
+    if field then
+        local db, codex = "skipped", "skipped"
+        if client == "match" then
+            db, codex = code(probe(ns.QuestData.Status), data), code(probe(ns.CodexStatus), data)
+        end
+        lines[#lines + 1] = ("QuestDB=%s Codex=%s"):format(db, codex)
+        lines[#lines + 1] = "storage=omitted scheduler=omitted"
+        if client ~= "match" then lines[#lines + 1] = t.build end
+        lines[#lines + 1] = t.field
+        return lines
+    end
     local db = code(probe(ns.QuestData.Status), data)
     local status, sources = probe(ns.CodexStatus)
     local codex = code(status, data)
@@ -153,11 +176,7 @@ local function report(t)
     local s = probe(ns.Scheduler.Status) or {}
     local state = code(s.state, states)
     local refusal = s.refusal == nil and "none" or code(s.refusal, refusals)
-    local lines = {
-        ("Polestar Companion %s  report=1  phase=37A  locale=%s"):format(VERSION, code(info.locale, "enUS deDE")),
-        ("client=%s build=%s interface=%s target=1.60.1/70790/16001"):format(client, build, interface),
-        ("Polestar=%s targetPack=0.5.1"):format(probe(hostVersion) or "unknown"),
-        ("guideV1=%s estimateV1=%s readers=%s"):format(guides, nav, ns.PrivateDisabled and "off" or "on"),
+    local details = {
         ("QuestDB=%s Codex=%s"):format(db, codex),
         ("catalog=%s itemIndex=%s tips=%s sources=%s"):format(feature(features.catalog), feature(features.items),
             feature(features.tips), feature(sources)),
@@ -166,6 +185,7 @@ local function report(t)
         ("lastReview=%s reason=%s scheduler=%s refusal=%s"):format(decision, reason, state, refusal),
         ("lastExplain=%s queue=%s steps=%s %s"):format(explained, count(s.count), count(s.totalSteps), timing(s)),
     }
+    for _, line in ipairs(details) do lines[#lines + 1] = line end
     for _, key in ipairs({ "dashboard", "materials" }) do
         local r = timings[key]
         lines[#lines + 1] = ("%s %s errors=%s"):format(key, timing(r), count(r.errors))
@@ -227,9 +247,10 @@ local function create(t)
 end
 
 local function show(t, lines)
+    if ns.ClientBuild() ~= "match" then return false end
     local combat = _G.UnitAffectingCombat("player")
     if _G.issecretvalue and _G.issecretvalue(combat) ~= false then return false end
-    if ns.ClientBuild() ~= "match" or combat ~= false then return false end
+    if combat ~= false then return false end
     panel = panel or create(t)
     panel.text = table.concat(lines, "\n")
     panel.box:SetText(panel.text)
@@ -240,6 +261,7 @@ local function show(t, lines)
 end
 
 local function run(input, t)
+    if ns.FieldReadOnly and input ~= "" and input ~= "export" then return print(t.field) end
     if input == "disable" or input == "enable" then
         local off = input == "disable"
         if off ~= (ns.PrivateDisabled == true) then
@@ -263,7 +285,7 @@ local function run(input, t)
         print(t.fallback)
     end
     for _, line in ipairs(lines) do print(line) end
-    if input == "" then print(t.help) end
+    if input == "" and not ns.FieldReadOnly then print(t.help) end
 end
 
 ns.Bind("DIAG", "/pcdiag", function(input)
