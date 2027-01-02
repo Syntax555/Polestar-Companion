@@ -165,11 +165,12 @@ local function exercise(suffix)
     assert(f.replacements == 6 and f.guide.steps[2].title ~= original[2].title)
 
     -- Only explicit, valid fractions and an available estimate may set a target.
-    for _, args in ipairs({ "nav", "nav1429 0 1", "nav 0 0 1", "nav 1429 30 80", "nav 1429 -1 0", "nav 1429 0.1 1 x" }) do
+    for _, args in ipairs({ "nav", "nav1429 0 1", "nav 0 0 1", "nav 1429 30 80", "nav 1429 -1 0",
+        "nav 1429 0.1 1 x", "nav 1429 0,,3 0.8", "  nav 1429 1,5 0  " }) do
         run(args, "/pcspike")
     end
     assert(not f.estimated)
-    local point = "nav 1429 0.3 0.8"
+    local point = "  nav 1429 0,3 0,8  "
     run(point, "No reliable")
     f.reason = "busy"
     run(point, "busy")

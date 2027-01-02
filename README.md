@@ -131,13 +131,13 @@ On the [reference build](docs/research/forever-api.md), sign in with Polestar en
 | Command | What it does |
 |---|---|
 | `/pcguide track 287 151` | Replace the example numbers with up to eight distinct active quest IDs in your preferred order. Polestar tracks the objectives. An unavailable row holds the entire update. |
-| `/pcguide point 1429 0.3 0.8` | Use your own UI map ID and decimal coordinates from 0 to 1. This example means 30%, 80%. Polestar supplies the arrow and pin. Verify the destination yourself. |
+| `/pcguide point 1429 0.3 0.8` | Use your own UI map ID and decimal coordinates from 0 to 1. A comma is accepted in place of a dot. This example means 30%, 80%. Polestar supplies the arrow and pin. Verify the destination yourself. |
 | `/pcguide update` | Refresh the current chapter. Repeat `track` with a different order to move quests. |
 | `/pcguide back` | Return to the ordinary guide observed before opening the Completionist guide. The return point expires at reload. |
 
 `/pcguide open` requires a current action from the internal planner. This development build starts no planning worker. Use `track` or `point` independently. A manual tick in Polestar records checklist progress only. Confirm actual credit with `/pcledger`. The adapter leaves active Free Mode, other Lookup guides and unrelated navigation alone. Finish or clear an ambiguous target in Polestar first.
 
-**Deutsch** · Wähle einen normalen Guide ohne aktives Navigationsziel. Mit `/pcguide track` und bis zu acht aktiven Quest-IDs legst du die Reihenfolge fest. `/pcguide point` erwartet eine Karten-ID und Koordinaten zwischen 0 und 1. Mit `/pcguide back` kehrst du zurück. Ein Häkchen allein bestätigt keinen Questabschluss.
+**Deutsch** · Wähle einen normalen Guide ohne aktives Navigationsziel. Mit `/pcguide track` und bis zu acht aktiven Quest-IDs legst du die Reihenfolge fest. `/pcguide point` erwartet eine Karten-ID und Koordinaten zwischen 0 und 1. Ein Komma ist wie ein Punkt zulässig. Mit `/pcguide back` kehrst du zurück. Ein Häkchen allein bestätigt keinen Questabschluss.
 
 See the [Phase 24 report](docs/phases/24.md) and [live checklist](docs/integration.md) for limits, tests and instructions after a reload.
 
@@ -149,7 +149,7 @@ The test requires the [reference client](docs/research/forever-api.md) 1.60.1 bu
 |---|---|
 | `/pcspike open` | Open the test guide from a known normal guide. Active Lookup guides including Free Mode are protected. |
 | `/pcspike update` | After you check task one, update the second task to revision 2 in place. |
-| `/pcspike nav <uiMapID> <x> <y>` | Request an estimate, then a test target if navigation is idle. Use fractions from 0 to 1. |
+| `/pcspike nav <uiMapID> <x> <y>` | Request an estimate, then a test target if navigation is idle. Use fractions from 0 to 1. A comma is accepted in place of a dot. |
 | `/pcspike cancel` | Clear only the target set by this test. |
 | `/pcspike back` | Return to your previously observed guide while the test is active and navigation is idle. |
 

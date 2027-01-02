@@ -36,6 +36,10 @@ local function fresh(suffix)
     assert(c.Read("identity").state == "partial" and not c.Read("identity").raceID)
     e.SlashCmdList.POLESTARCOMPANION("character")
     assert(f.captures[1]:find("Level ?", 1, true))
+    f.captures = {}
+    e.SlashCmdList.POLESTARCOMPANION("  character  ")
+    e.SlashCmdList.POLESTARCOMPANION(" item 733 ")
+    assert(f.captures[1]:find("Level ?", 1, true) and f.captures[2]:find("Item 733", 1, true))
     local reads = f.reads
     for _ = 1, 2000 do
         f:fire("PLAYER_STARTED_MOVING")

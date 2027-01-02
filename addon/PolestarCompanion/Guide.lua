@@ -147,8 +147,10 @@ local function project(input, t)
         a, needs = ns.Settings.Get("destination"), {}
         if not a then return nil, "destination" end
     elseif op == "point" then
-        local map, x, y = args:match("^(%d+)%s+([%d.]+)%s+([%d.]+)$")
-        a = ns.Actions.Request({ kind = "travel", map = tonumber(map), x = tonumber(x), y = tonumber(y) })
+        local map, xs, ys = args:match("^(%d+)%s+([%d.,]+)%s+([%d.,]+)$")
+        local x = xs and tonumber((xs:gsub(",", ".")))
+        local y = ys and tonumber((ys:gsub(",", ".")))
+        a = ns.Actions.Request({ kind = "travel", map = tonumber(map), x = x, y = y })
         if not a then return nil, "help" end
         args, needs = "", {}
     elseif op ~= "track" then return nil, "help" end
