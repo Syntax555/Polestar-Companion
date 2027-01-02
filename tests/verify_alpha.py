@@ -1,4 +1,5 @@
 """Verify the worker fixture and private diagnostic archive with the pinned release readers."""
+import argparse
 import csv
 import json
 from io import BytesIO
@@ -61,12 +62,17 @@ def expectations(directory, temp):
             print(q, zone, codex["logArea"], before or 0, target["id"], target["count"], sep="\t", file=output)
 
 
-def verify(root, directory):
+def verify(root, directory, candidate=None):
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)
         verify_runtime.prepare(root, directory, temp)
         expectations(directory, temp)
-        with ZipFile(BytesIO(addon.package(field=True))) as archive:
+        if candidate is None:
+            data = addon.package(field=True)
+        else:
+            from tools import preview
+            data = preview.verify(candidate)
+        with ZipFile(BytesIO(data)) as archive:
             archive.extractall(temp / "field")
         for toc in addon.TOCS:
             subprocess.run(["lua5.1", "tests/runtime_replay.lua", temp / addon.NAME, toc, "alpha", work],
@@ -74,6 +80,9 @@ def verify(root, directory):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("usage: python3 -B tests/verify_alpha.py UPSTREAM_ROOT PHASE05")
-    verify(Path(sys.argv[1]), Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("upstream", type=Path)
+    parser.add_argument("phase05", type=Path)
+    parser.add_argument("--preview", type=Path, help="replay the verified private preview as the diagnostic ZIP")
+    args = parser.parse_args()
+    verify(args.upstream, args.phase05, args.preview)

@@ -2,6 +2,8 @@
 
 An independent WoW Forever addon for use with Polestar. **Completionist** helps you track quests, spot choices that could close off other quests and review supplies. Live route recommendations remain disabled. [Speed Leveling](docs/roadmap-34-60.md) is planned.
 
+**[Phase 37C](docs/phases/37C.md) · Private Developer Preview** · The candidate `0.22.0-preview.1` offers local diagnostics only. It has no character saves, migration, guide controls or Speed Leveling. There is no public download. Keep it offline. See the [English and German test guide](docs/preview-37C.md), [draft notes](docs/release-notes-37C.md) and [release decisions](docs/release-37C.md).
+
 **[Phase 37B](docs/phases/37B.md) · Player alpha blocked.** The [public build](docs/build-matrix-37B.md) is 71619. The only API reference is 70790. Neither has passed live testing. Keep the full development ZIP offline. For an authorized private check, start with the [diagnostic test card](docs/field-checks-37B.md) and stop before installation on 71619 or any uncertain build.
 
 **For a future authorized upgrade**, close the game and [back up and transfer each character’s saved data](docs/upgrade.md). Move `PolestarCompletionist` out of AddOns before installing `PolestarCompanion`. A folder rename alone cannot transfer your saves. The [offline migration tests](docs/phases/36.md) passed. [Live verification](docs/integration.md#phase-36-test-session) is pending.
@@ -357,9 +359,14 @@ python3 -B tools/addon.py check
 
 This is the local and CI entry point. It runs lint, syntax checks, Python tests and the probe simulation, builds the ZIP, then loads each packaged TOC under simulated client conditions. Tests use disposable directories. To replay the packaged addon against both real Polestar engines under their WoW stubs, see the [pinned integration replay](docs/phases/04.md). The optional [source replay](docs/phases/01.md) and [client matrix comparison](docs/phases/02.md) require the separately pinned inputs.
 
+- `python3 -B -m tools.preview build` reproduces the separate private review ZIP from the exact Phase 37B field input. Run `python3 -B -m tools.preview verify dist/PolestarCompanion-0.22.0-preview.1.zip` to check it against the [review manifest](docs/preview-37C.json). The source ZIP is unsuitable for installation. No upload or deployment occurs.
 - `python3 -B tools/addon.py field` creates the separate `dist/PolestarCompanion-Field.zip`. Verify `phase=37B`, `alpha=blocked field=yes` and the selected manifest marker. See [field checks](docs/field-checks-37B.md) for restrictions and [offline performance](docs/phase37B-performance.md) for timings.
 - `python3 -B tools/addon.py build` rebuilds only `dist/PolestarCompanion.zip`. Fixed file order, timestamps, permissions and uncompressed bytes make identical sources reproducible.
 - `python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"` checks the known folder names and TOCs without reading saved data.
 - `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` installs the full build into a new directory for offline tests. With the game closed, supply the existing AddOns directory. It refuses an existing, duplicate or misnamed install. No game path is discovered or recorded.
 
 See [current status](docs/STATUS.md), [shared architecture](docs/decisions/034-shared-engine.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.
+
+## License
+
+Polestar Companion's original source code is licensed under the [GNU General Public License, version 3 only](LICENSE) (SPDX `GPL-3.0-only`). There is no warranty. Third-party code, data, artwork and trademarks remain subject to their own terms. See the [license review](docs/LICENSING.md) for exclusions.

@@ -1,6 +1,26 @@
 # License review and exclusions
 
-**Phase 37B • local development only.** No project license has been selected. The owner must decide licensing and approve distribution before publication. No distribution rights are inferred from a public repository. No third-party data or implementation is included in the addon.
+**Phase 37C • official release blocked.** The owner approved source integration and selected [GPL version 3 only](../LICENSE) for original Companion source (SPDX `GPL-3.0-only`). The [Polestar release license](https://github.com/Polestar-Guides/polestar/blob/79cbcf04f8bce5496ad9e2faecb8aca1255f2cab/LICENSE) specifies the same GPL version. The reviewed implementation uses separate host interfaces and bundles no host implementation or data packs. No incompatible terms were identified for the original source. No upstream exception is claimed. Both historical author identities link to Syntax555 on GitHub.
+
+This source license does not grant rights over third-party materials. The hold on project releases is an operational decision and adds no restriction to the GPL. Before any official ZIP distribution, supply the license, appropriate notices and corresponding source, recheck third-party obligations and retest the revised package. The private eight-file archive remains unchanged.
+
+## Phase 37C release review
+
+| Check | Finding and remaining action |
+|---|---|
+| Companion authorship and terms | **Source terms selected.** Reconfirm scope for any additional material before a release. Document required notices and source availability. Review current game, platform and naming rules. Present Companion as independent of Polestar. |
+| Host code and artwork | **EXCLUDED.** Checked the [Polestar 0.5.1 source](https://github.com/Polestar-Guides/polestar/tree/79cbcf04f8bce5496ad9e2faecb8aca1255f2cab), including `LICENSE`, `LICENSE-EXCEPTION.md`, `THIRD_PARTY.md` and `docs/API.md`. The Polestar authors license the host under GPL-3.0-only. Additional permissions cover specified compiler outputs and Skin API addons. Neither grants general Companion distribution rights. Keep the host separately installed. Review compatibility of the private readers and any future guide integration before distribution. No copied UI, fonts, game imagery or host implementation in the candidate. |
+| Data and attribution | **EXCLUDED.** Rechecked both `Polestar_QuestDB/LICENSE-DATA.txt` and `Polestar_Codex/LICENSE-DATA.txt` in the [pinned release archive](build-matrix-37B.md). They identify pfQuest (MIT), Blizzard game data and QuestieDB facts with restricted reuse, among other inputs. Polestar's permissions do not transfer to Companion. The preview checks loaded pack status locally. Exclude all catalogs, corrections, generated indexes, names, pack text and private caches. Keep [both runtime data gates](runtime-manifest.json) false. |
+| Recipient approval | **PENDING.** After rights and security clearance, obtain a separate owner decision on the exact artifact, notes, tag and recipients. A selected-tester handoff needs its own scope. Any change to files or required notices needs a fresh review, rebuild, manifest and tests. The [37B live gate](phases/37B.md) still blocks a playable alpha. |
+
+### Package and privacy checks
+
+- **Archive integrity passed offline.** The 48,409-byte ZIP matched the [preview manifest](preview-37C.json) and all eight file hashes. One root contains two TOCs, two variant markers and four Companion modules. Changes from the 37B field ZIP are limited to the titles, version, diagnostic phase and a guard in `Adapters.lua`. Simulating a missing marker blocked command registration on both variants. No links, extra bytes, comments, probe, transfer tool, tests, clones, caches or saved data were present. The [builder tests](../tests/test_addon.py) cover extra files, links, TOC drift and ignored private paths.
+- **Content review passed for these bytes.** No whole-file match against Polestar 0.5.1 Lua or TOC files. Text checks found no private-key headers, common GitHub, AWS, Slack or API token patterns, credential assignments, URLs, local account paths, file execution or message-sending calls. Pattern checks cannot prove authorship or rule out every secret. Recheck the approved bytes with `python3 -B -m tools.preview verify dist/PolestarCompanion-0.22.0-preview.1.zip`.
+- [Field diagnostics](../tests/field.lua) expose only `/pcdiag` and `/pcdiag export`. The preview declares no SavedVariables. The legacy conflict check tests for a prior global's presence. The report limits output to version, build, interface, locale, variant and capability or refusal labels. Export presents local text for deliberate copying and can fall back to local chat. Never request an entire chat log, names, GUIDs, account paths, coordinates, screenshots with identifying details or save files.
+- The separate development build stores an owner GUID, hand-in and positive flag times, bank observations and preferences including an optional destination in `PolestarCompanionCharDB`. Keep it and all backup copies private. [Copy and fault tests](../tests/diagnostics.lua) check redaction under stubs. Repeat the privacy and [transfer review](upgrade.md) before approving any build that persists data.
+
+## Earlier material and provenance
 
 | Material | Basis and disposition |
 |---|---|

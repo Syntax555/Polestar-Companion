@@ -62,7 +62,7 @@ local function field(folder, toc, env)
     assert(report:find("alpha=blocked field=yes variant=" .. variant, 1, true), report)
     assert(report:find("QuestDB=ready Codex=ready", 1, true), report)
     assert(report:find("storage=omitted scheduler=omitted", 1, true), report)
-    print("PASS Phase 37B diagnostic ZIP with both loaded release readers", variant)
+    print("PASS diagnostic ZIP with both loaded release readers", variant)
 end
 
 -- verify_alpha.py supplies the independent inventory projection.
