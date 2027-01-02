@@ -10,7 +10,7 @@ The [37B live gate](phases/37B.md), including real [migration and rollback](upgr
 
 Source integration under [GPL-3.0-only](LICENSING.md) is authorized. The owner confirmed the [installed client and host versions](build-matrix-37B.md#owner-observation) with Companion disabled. This establishes a baseline only. Keep both preview distribution and gameplay blocked until live checks pass and the exact release is approved.
 
-`/pcstatus` and `/pcdiag` ignore surrounding spaces, so a trailing space cannot skip a character report, an export or reader isolation. `/pcguide point` and `/pcspike nav` accept the same comma decimals as `/pcsettings destination`. Live gates are unchanged.
+`/pcstatus` ignores surrounding spaces, so a trailing space cannot skip a character report. `/pcguide point` and `/pcspike nav` accept the same comma decimals as `/pcsettings destination`. `/pcdiag` stays exact because it is part of the pinned diagnostic package. Live gates are unchanged.
 
 ## What changes the design
 

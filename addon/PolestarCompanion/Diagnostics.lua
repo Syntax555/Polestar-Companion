@@ -261,7 +261,6 @@ local function show(t, lines)
 end
 
 local function run(input, t)
-    if type(input) == "string" then input = input:match("^%s*(.-)%s*$") end
     if ns.FieldReadOnly and input ~= "" and input ~= "export" then return print(t.field) end
     if input == "disable" or input == "enable" then
         local off = input == "disable"
