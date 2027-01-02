@@ -217,6 +217,8 @@ local function boundaries(suffix)
     d.run("point 1429 0.3 0.8", "Guide open")
     local point = d.steps()[1].goals[1]
     assert(point.t == "goto" and point.map == 1429 and point.x == 30 and point.y == 80)
+    d.run("point 1429 0,3 0,8", "already current")
+    assert(d.steps()[1].goals[1].x == 30 and d.steps()[1].goals[1].y == 80)
     local old = d.active
     d.occupied = true
     d.run("back", "current navigation")

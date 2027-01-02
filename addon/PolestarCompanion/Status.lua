@@ -23,6 +23,7 @@ local messages = {
 }
 
 local function status(message)
+    if type(message) == "string" then message = message:match("^%s*(.-)%s*$") end
     local result = ns.Inspect()
     local text = messages[result.locale]
     local q = type(message) == "string" and message:match("^recovery%s+(%d+)$")

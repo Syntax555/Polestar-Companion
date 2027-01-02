@@ -115,8 +115,10 @@ end
 local function navigate(s, api, selection, args, text)
     if type(api.Estimate) ~= "function" or type(api.Navigate) ~= "function"
             or type(api.Cancel) ~= "function" then return "nav" end
-    local map, x, y = args:match("^(%d+)%s+([%d.]+)%s+([%d.]+)$")
-    map, x, y = tonumber(map), tonumber(x), tonumber(y)
+    local map, xs, ys = args:match("^(%d+)%s+([%d.,]+)%s+([%d.,]+)$")
+    map = tonumber(map)
+    local x = xs and tonumber((xs:gsub(",", ".")))
+    local y = ys and tonumber((ys:gsub(",", ".")))
     if not map or map < 1 or map >= 2147483648 or not x or x > 1 or not y or y > 1 then return "help" end
     local seconds, why = ns.EstimateTravel(map, x, y)
     if why == "busy" then return "busy" end
