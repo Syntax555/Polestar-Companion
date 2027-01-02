@@ -1,0 +1,81 @@
+{
+  "asset": {
+    "bytes": 48409,
+    "files": {
+      "PolestarCompanion/Adapters.lua": {
+        "bytes": 8220,
+        "sha256": "9e829702a21b0f0de1085d803e0f0f81f563805a3ff80e257c06d1fa6d92168b"
+      },
+      "PolestarCompanion/Choices.lua": {
+        "bytes": 12741,
+        "sha256": "d7493518029ebecf8dc435d38fc90d8e7c5b7011110f775e9dccc0d9de4bee73"
+      },
+      "PolestarCompanion/Diagnostics.lua": {
+        "bytes": 16098,
+        "sha256": "322b8451e7b9928bbc898dff93acaca844c15d02748910b9e99651de74917c47"
+      },
+      "PolestarCompanion/Field_Camelot.lua": {
+        "bytes": 47,
+        "sha256": "e6d920704f9412ae1c659b0c28df7ea6748417f8dde2edd55d67e21b72b17cec"
+      },
+      "PolestarCompanion/Field_standard.lua": {
+        "bytes": 48,
+        "sha256": "886cfea79be771c44fb8801113e7b714882d4c66235fc743ac4aaf5c58a4e704"
+      },
+      "PolestarCompanion/PolestarCompanion.toc": {
+        "bytes": 379,
+        "sha256": "52073079436406ba56fe9f87ce589ed7a0d9d88b915a2123f0ced508ae84f302"
+      },
+      "PolestarCompanion/PolestarCompanion_Camelot.toc": {
+        "bytes": 378,
+        "sha256": "5a8a4ef2e728fba6f687b6191039e9b0972be6bec7bc7dd0956abf208ce960a3"
+      },
+      "PolestarCompanion/QuestData.lua": {
+        "bytes": 9308,
+        "sha256": "467dc75fdeaa0d8c37d9318b4e3f7907fb0d4a8c5d89069e8daf025f19f558bf"
+      }
+    },
+    "name": "PolestarCompanion-0.22.0-preview.1.zip",
+    "sha256": "7ac0e275757238ab3c7583247b5ce8c71afa129da3ddde4104e2671f0d84afab"
+  },
+  "notes": {
+    "bytes": 2023,
+    "path": "docs/release-notes-37C.md",
+    "sha256": "a4cdd44295591520eccb3caa485533d8d8e0d4e1f5dac14f1336ce6dd7a358fa"
+  },
+  "product": "Polestar Companion",
+  "proposedTag": "v0.22.0-preview.1",
+  "referenceOnly": {
+    "build": 70790,
+    "client": "1.60.1",
+    "codexBuild": 70888,
+    "codexSchema": 1,
+    "hostCommit": "79cbcf04f8bce5496ad9e2faecb8aca1255f2cab",
+    "hostZipSha256": "b0e25a8f6e8e354f6c16d5fda062148c34aa00df2f7819ff516dd3918150762b",
+    "interface": 16001,
+    "optionalHost": "Polestar 0.5.1",
+    "questDBSchema": 2
+  },
+  "release": {
+    "developerPreview": "PENDING",
+    "distributionApproved": false,
+    "latest": false,
+    "ownerApproved": false,
+    "playableAlpha": "BLOCKED",
+    "prerelease": true,
+    "published": false,
+    "speed": false,
+    "url": null
+  },
+  "schema": 1,
+  "scope": "Private Developer Preview, read-only diagnostics",
+  "source": {
+    "addonCommit": "43003b08a8643cb7f5c266c3cb2e2657ac8fd6d7",
+    "fieldZipSha256": "4249fa3e6bbf3481652ec040b028f5e05d28ebbd2bde306d727dbfd46e852436",
+    "recipe": "tools/preview.py",
+    "recipeSha256": "8ab57c9a7c7ae3b447954c2cba877f63cf8480729d576acea4051f1b346e95fd",
+    "repository": "https://github.com/Syntax555/PolestarCompanion"
+  },
+  "supportedLiveBuilds": [],
+  "version": "0.22.0-preview.1"
+}

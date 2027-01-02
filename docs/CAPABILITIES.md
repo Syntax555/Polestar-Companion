@@ -1,5 +1,16 @@
 # Capability matrix and provenance
 
+**Phase 37C** • [Private preview](phases/37C.md) and [release decisions](release-37C.md).
+
+| Capability | Decision | Evidence and boundary |
+|---|---|---|
+| Package and support signals | REUSE | Pinned field archive, both TOCs, existing private readers, diagnostic export and single-install checks. |
+| Preview identification | ADAPT | [Offline recipe](../tools/preview.py) labels the archive, version and diagnostic phase. Missing markers block commands and host observation. |
+| Integrity and rollback | EXTEND | [Archive simulation](../tests/test_preview.py) compares exact bytes, layout, restart and synthetic saves, including negative cases. |
+| Release review | IMPLEMENT | [Manifest](preview-37C.json), bilingual [draft](release-notes-37C.md), [tester guide](preview-37C.md), approval and feedback log. |
+| Additional data | OPTIONAL SUPPLEMENT | None. No new provider or redistributed catalog. |
+| Alpha, Speed, tag and distribution | BLOCKED | No live GO, authority over redistribution, exact owner approval or verified public asset. |
+
 **Phase 37B** • [No playable alpha](phases/37B.md). Evidence covers local checks only.
 
 | Capability | Decision | Evidence and boundary |

@@ -1,5 +1,7 @@
 # Polestar Companion • install, transfer and rollback
 
+**The [Phase 37C preview](preview-37C.md) has no character storage.** Do not run migration or login tests with it. Its rollback consists of removing the diagnostic folder with the game closed and restoring the previous folder. Leave every save in place.
+
 **Phase 37B blocks live upgrades.** Start with [F1](field-checks-37B.md). Stop before installation on 71619. Keep the full package offline. The diagnostic archive has no save declaration and cannot migrate a character. Do not mix the two packages. The procedure below is for a future, independently approved trial on copies.
 
 **Development testing only.** Actual Forever loading and persistence are pending. Use an authorized test installation and disposable characters. Keep your normal installation unchanged until those checks pass. No automatic import runs at login.

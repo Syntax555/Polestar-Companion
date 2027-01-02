@@ -52,3 +52,16 @@ sha256sum ../scratch/Polestar-0.5.1.zip ../scratch/WoW-Addons/{types/WowForeverA
 python3 -B tests/verify_client.py ../scratch/WoW-Addons
 python3 -B tests/verify_runtime.py ../scratch generated/phase05
 ```
+
+## Owner observation
+
+After the 37C rehearsal, the owner reported these direct read-only results with Companion disabled. This supersedes the earlier lack of an observed interface for 71619. Only compatibility fields are retained.
+
+| Check | Observed |
+|---|---|
+| GetBuildInfo() and GetLocale() | 1.60.1 / 71619 / Dec 21 2026 / 16001, deDE |
+| Polestar.version, API.version, Nav.API.version | 0.5.1, 1, 1 |
+| C_AddOns.IsAddOnLoaded for Polestar_QuestDB and Polestar_Codex | Both returned true, true |
+| Host UI | German guide picker and ordinary guide visible. Free Mode entry visible. |
+
+The tuple matches the existing 71619 refusal fixture. Matching interface numbers and loader flags do not verify the installed revision, schemas, API behavior, safe persistence or Companion playback. Keep 71619 blocked. No chat transcript, character details or screenshot is included.

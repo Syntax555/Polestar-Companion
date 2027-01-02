@@ -1,8 +1,14 @@
-# Polestar Companion • Phase 37B
+# Polestar Companion • Phase 37C
 
-**PLAYER ALPHA BLOCKED.** The [live and performance gate](phases/37B.md) is pending. The [public channel](build-matrix-37B.md) lists 71619. The only approved declaration reference is 1.60.1 / 70790 / 16001. Neither has passed installed checks. Start with [F1](field-checks-37B.md) and stop before installation on 71619 or uncertainty. The full development archive stays offline. Speed remains disabled. No 37C package or release.
+**Playable alpha BLOCKED. Distribution on hold.** The [private Developer Preview](phases/37C.md) is a diagnostic ZIP for owner review only. No live client is approved. The [build matrix](build-matrix-37B.md) records 71619 on the public channel and a 70790 API reference. Do not install on 71619. No tag, release, upload or public download. Speed remains disabled.
 
-[Polestar Companion](https://github.com/Syntax555/PolestarCompanion) keeps the technical ID `PolestarCompanion`, the per-character table `PolestarCompanionCharDB` and all 21 Completionist decisions. [Transfer and rollback](upgrade.md) await authorized copies and loader tests. Preserve originals. [Requirements](REQUIREMENTS.md) cover 329 obligations, 281 verified within their stated scopes, 44 planned and four unknowns (S02, AN08, AO08 and AR08).
+[Candidate manifest](preview-37C.json) · [English and German instructions](preview-37C.md) · [Draft notes](release-notes-37C.md) · [Blockers and owner decisions](release-37C.md)
+
+The [37B live gate](phases/37B.md), including real [migration and rollback](upgrade.md), is pending. The private preview has no character storage or guide controls. The full development control keeps all 21 Completionist decisions. [Requirements](REQUIREMENTS.md) cover 337 obligations, 287 verified within their stated scopes, 44 planned and six unknowns (S02, AN08, AO08, AR08, AS07 and AS08).
+
+## Owner follow-up
+
+Source integration under [GPL-3.0-only](LICENSING.md) is authorized. The owner confirmed the [installed client and host versions](build-matrix-37B.md#owner-observation) with Companion disabled. This establishes a baseline only. Keep both preview distribution and gameplay blocked until live checks pass and the exact release is approved.
 
 ## What changes the design
 
@@ -299,4 +305,9 @@ Read [AGENTS.md](../AGENTS.md), this status, decisions and relevant tests first.
 
 - Both TOCs passed `python3 -B tools/addon.py check` with 175 Python tests, 443 localization pairs and clean syntax and lint on 96 Lua files. The archived 37A behavior allowed stale writes after drift. The new tests cover changed saves, settings, build, loader, owner, callback races and expiry. Both host replays passed with stub clients. The release readers were checked separately. No live session or actual save transfer took place.
 - Both hard regression runs passed. Stable progress avoided 2,200 entry reads per 100 events. Mixed callback CPU increased 67–70% and the short-log repeat had two delivery callbacks over 8 ms. A separate dashboard scan reached 41.923 ms. Timing and actual play remain blockers.
-- Stop at 37B. Require exact compatibility, real progression and navigation, verified rollback, safe player control and measured responsiveness before reconsidering 37C. Alliance Skyborne in Elwynn remains pending. Only explicitly scoped independent offline Speed work may follow under a separate brief. No approval profile, distribution, tag or preview.
+- The 37B live gate stayed closed. Require exact compatibility, real progression and navigation, verified rollback, safe player control and measured responsiveness before reconsidering 37C. Alliance Skyborne in Elwynn remains pending. Only explicitly scoped independent offline Speed work may follow under a separate brief. No approval profile, distribution, tag or preview.
+
+[Phase 37C](phases/37C.md) started at `43003b08a8643cb7f5c266c3cb2e2657ac8fd6d7`. Added an offline preview recipe, manifest, archive and refusal tests, bilingual guide, owner review, notes and measurements. Updated the release-reader replay, field checks, contract and traceability. The normal addon and host remain unchanged.
+
+- [Clean checks](phases/37C.md#reproduction) passed 179 Python tests, 96 Lua syntax and lint checks and both packaged TOCs. The 48,409-byte private archive has one folder, two TOCs, two markers and four modules. A damaged marker withholds startup. Both variants recognized the released readers in simulation. The full control independently passed 80 host checks and reproduced all 12 Phase 34 worldwide outputs.
+- The [performance comparison](phases/37C.md#performance) retains the full-build regression. No approved client or live save copies, gameplay verification, rights clearance or exact publication authorization. Stop after the local preview. Only a separate brief may start Phase 38 offline on the shared engine.
