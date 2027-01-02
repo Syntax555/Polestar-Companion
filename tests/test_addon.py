@@ -21,6 +21,29 @@ class Scaffold(unittest.TestCase):
         self.addons = self.root / "Interface" / "AddOns"
         self.addons.mkdir(parents=True)
 
+    def test_diagnostic_archive_has_no_gameplay_or_save_declaration(self):
+        blob = addon.package(self.source, field=True)
+        self.assertEqual(blob, addon.package(field=True))
+        self.assertNotEqual(blob, addon.package(self.source))
+        modules = ["Adapters.lua", "QuestData.lua", "Choices.lua", "Diagnostics.lua"]
+        markers = ["Field_standard.lua", "Field_Camelot.lua"]
+        with ZipFile(BytesIO(blob)) as archive:
+            self.assertCountEqual(archive.namelist(), [f"{addon.NAME}/{n}" for n in
+                                  [*addon.TOCS, *markers, *modules]])
+            for toc, marker in zip(addon.TOCS, markers, strict=True):
+                manifest = archive.read(f"{addon.NAME}/{toc}").decode()
+                self.assertNotIn("SavedVariables", manifest)
+                self.assertIn("## Interface: 16001", manifest)
+                self.assertEqual([x for x in manifest.splitlines() if x and not x.startswith("##")],
+                                 [marker, *modules])
+        with patch.object(addon, "DIST", self.root / "dist"):
+            full = addon.build()
+            old = full.read_bytes()
+            special = addon.build(field=True)
+            self.assertEqual(special.name, "PolestarCompanion-Field.zip")
+            self.assertEqual(special.read_bytes(), blob)
+            self.assertEqual(full.read_bytes(), old)
+
     def test_archive_reproducibility_and_exact_scope(self):
         archive = addon.package()
         with patch.object(addon, "DIST", self.root / "dist"):

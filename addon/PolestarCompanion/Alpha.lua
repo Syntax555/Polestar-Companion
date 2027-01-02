@@ -73,6 +73,21 @@ local function current(r)
     return provider.Gate(gate) ~= nil and run == r and r.epoch == epoch
 end
 
+-- A capability check can call back into Pause, Stop or a new Start.
+-- Never suspend the replacement run on behalf of the retired one.
+local function refuse(r, why)
+    if run ~= r then return false, "stale" end
+    return hold(why or "stale")
+end
+
+local function schedule(r, kind, arg)
+    if run ~= r then return false, "stale" end
+    scheduler.Invalidate(kind, arg)
+    if run ~= r then return false, "stale" end
+    if not scheduler.Scheduled() then return hold("provider") end
+    return true
+end
+
 local function finish(r, token, result, refusal)
     if run ~= r then return end
     if result ~= "idle" then
@@ -80,8 +95,9 @@ local function finish(r, token, result, refusal)
         return hold(refusal or (result == "stale" and "stale" or "provider"))
     end
     local ready, why = ns.Guide.Current(ticket)
-    if not ready or not current(r) then return hold(why or "stale") end
+    if not ready or not current(r) then return refuse(r, why) end
     local plan, generation, fresh = scheduler.Plan()
+    if run ~= r then return end
     if not fresh or generation ~= token then return hold("stale") end
     -- A freshly checked but identical goal needs no second inspection or
     -- guide call. The native tracker handles counters on this same target.
@@ -105,12 +121,11 @@ local function finish(r, token, result, refusal)
     if not ok then
         if status == "busy" and not r.retry and valid() then
             r.retry = true
-            scheduler.Invalidate("log")
-            return
+            return schedule(r, "log")
         end
-        return hold(status)
+        return refuse(r, status)
     end
-    if not valid() then return hold("stale") end
+    if not valid() then return refuse(r) end
     local request = checked.request
     if status ~= "same" or r.resume then r.index.Commit(checked) end
     r.initial, r.resume, r.retry = false, false, false
@@ -160,9 +175,7 @@ local function launch(resume)
     end
     run = r
     display("starting")
-    scheduler.Invalidate("log")
-    if scheduler.Status().state ~= "scheduled" then return hold("provider") end
-    return true
+    return schedule(r, "log")
 end
 
 local function guarded(fn, ...)
@@ -178,17 +191,19 @@ function alpha.Resume()
 end
 
 local function follow()
-    if not run or state ~= "ready" then return false, "stale" end
+    local r = run
+    if not r or state ~= "ready" then return false, "stale" end
     local valid, why = ns.Guide.Current(ticket)
-    if not valid or not current(run) then return hold(why or "stale") end
-    run.follow = true
+    if not valid or not current(r) then return refuse(r, why) end
+    r.follow = true
     display("following", reason)
     -- Follow may be clicked another server second after Start.
     if not select(3, scheduler.Plan()) then
+        if run ~= r then return false, "stale" end
         display("starting")
-        scheduler.Invalidate("log")
+        return schedule(r, "log")
     end
-    return true
+    return run == r
 end
 function alpha.Follow() return guarded(follow) end
 
@@ -227,8 +242,8 @@ function alpha.Event(event, arg)
     local kind = changes[event]
     if not kind then return end
     if not run.initial and not run.resume and not run.follow then return alpha.Suspend("stale") end
-    run.retry = false
+    local r = run
+    r.retry = false
     if state ~= "starting" then display("starting") end
-    scheduler.Invalidate(kind, arg)
-    if scheduler.Status().state ~= "scheduled" then hold("provider") end
+    schedule(r, kind, arg)
 end

@@ -40,7 +40,7 @@ end
 ns.Owned()
 
 function ns.Bind(suffix, alias, callback)
-    if ns.blocked then return end
+    if ns.blocked or (ns.FieldReadOnly and suffix ~= "DIAG") then return end
     local key = "POLESTARCOMPANION" .. suffix
     local token = "SLASH_" .. key .. "1"
     if _G[token] or _G.SlashCmdList[key] then return end
@@ -196,7 +196,7 @@ function ns.GuideCommand(check, publish, ...)
     return result, detail
 end
 
-if not ns.blocked and _G.Polestar then
+if not ns.FieldReadOnly and not ns.blocked and _G.Polestar then
     local check = ns.Inspect()
     if check.client == "match" and check.guides == "present" then pcall(observe, _G.Polestar) end
 end

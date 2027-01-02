@@ -77,10 +77,30 @@ def sources(folder):
     return files
 
 
-def package(folder=SOURCE):
+def field_sources(files):
+    """Diagnostic-only subset. No event frame, save declaration, worker or host writer."""
+    modules = ("Adapters.lua", "QuestData.lua", "Choices.lua", "Diagnostics.lua")
+    output = {module: files[module] for module in modules}
+    for toc, variant in zip(TOCS, ("standard", "Camelot"), strict=True):
+        marker = f"Field_{variant}.lua"
+        output[marker] = f'local _, ns = ...\nns.FieldReadOnly = "{variant}"\n'.encode()
+        keep = ("## Interface: ", "## Author: ", "## Version: ", "## OptionalDeps: ")
+        entries = [line for line in files[toc].decode().splitlines() if line.startswith(keep)]
+        entries.extend([f"## Title: {PRODUCT} (Diagnostics only)",
+                        "## Notes: Private read-only check with /pcdiag. No gameplay or character saves.",
+                        "## Notes-deDE: Private Diagnose mit /pcdiag. Kein Spielbetrieb oder Speichern.",
+                        "", marker, *modules, ""])
+        output[toc] = "\n".join(entries).encode()
+    return output
+
+
+def package(folder=SOURCE, *, field=False):
+    files = sources(folder)
+    if field:
+        files = field_sources(files)
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
-        for name, data in sources(folder).items():
+        for name, data in files.items():
             # ZipInfo fixes the timestamp at 1980-01-01. Store without host-specific compression.
             entry = ZipInfo(f"{NAME}/{name}")
             entry.create_system = 3
@@ -89,10 +109,10 @@ def package(folder=SOURCE):
     return buffer.getvalue()
 
 
-def build():
-    data = package()
+def build(*, field=False):
+    data = package(field=field)
     plain(DIST).mkdir(exist_ok=True)
-    target = DIST / (NAME + ".zip")
+    target = DIST / (NAME + ("-Field.zip" if field else ".zip"))
     with tempfile.TemporaryDirectory(dir=DIST) as stage:
         output = Path(stage) / target.name
         output.write_bytes(data)
@@ -144,6 +164,11 @@ def check():
                           for path in sorted((ROOT / parent).rglob("*.lua"))))
     run(sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v")
     run("lua5.1", "tests/client_probe.lua")
+    field = build(field=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        with ZipFile(field) as archive:
+            archive.extractall(tmp)
+        run("lua5.1", "tests/field.lua", str(Path(tmp) / NAME))
     artifact = build()
     with tempfile.TemporaryDirectory() as tmp:
         with ZipFile(artifact) as archive:
@@ -158,6 +183,8 @@ def check():
         run("lua5.1", "tests/guide.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/controls.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/alpha.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/gate37b.lua", str(Path(tmp) / NAME))
+        run("lua5.1", "tests/gate_profile.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/presentation.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/alpha_dungeons.lua", str(Path(tmp) / NAME))
         run("lua5.1", "tests/choices.lua", str(Path(tmp) / NAME))
@@ -187,6 +214,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="lint, test, build and smoke-test the packaged addon")
+    commands.add_parser("field", help="create the private read-only diagnostic ZIP")
     commands.add_parser("build", help="create the development ZIP in dist")
     commands.add_parser("check-install", help="check for duplicate folders and TOC names").add_argument(
         "addons", type=Path)
@@ -198,6 +226,6 @@ if __name__ == "__main__":
         elif args.command == "deploy":
             print(deploy(args.addons))
         else:
-            print(check() if args.command == "check" else build())
+            print(check() if args.command == "check" else build(field=args.command == "field"))
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Failed: {error}")

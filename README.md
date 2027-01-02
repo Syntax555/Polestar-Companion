@@ -2,9 +2,11 @@
 
 An independent WoW Forever addon for use with Polestar. **Completionist** helps you track quests, spot choices that could close off other quests and review supplies. Live route recommendations remain disabled. [Speed Leveling](docs/roadmap-34-60.md) is planned.
 
-**Before upgrading** close the game and [back up and transfer each character’s saved data](docs/upgrade.md). Move `PolestarCompletionist` out of AddOns before installing `PolestarCompanion`. A folder rename alone cannot transfer your saves. The [offline migration tests](docs/phases/36.md) passed. [Live verification](docs/integration.md#phase-36-test-session) is pending.
+**[Phase 37B](docs/phases/37B.md) · Player alpha blocked.** The [public build](docs/build-matrix-37B.md) is 71619. The only API reference is 70790. Neither has passed live testing. Keep the full development ZIP offline. For an authorized private check, start with the [diagnostic test card](docs/field-checks-37B.md) and stop before installation on 71619 or any uncertain build.
 
-[Phase 37A](docs/phases/37A.md) adds [clickable controls](docs/controls-37A.md) and a Completionist worker. On a matching client, look under **Settings → AddOns → Polestar Companion** or use the fallback button if registration fails. You can review settings and see why guidance is on hold. **Live Start is locked pending Phase 37B.** The worker and automatic guide updates run only in offline tests.
+**For a future authorized upgrade**, close the game and [back up and transfer each character’s saved data](docs/upgrade.md). Move `PolestarCompletionist` out of AddOns before installing `PolestarCompanion`. A folder rename alone cannot transfer your saves. The [offline migration tests](docs/phases/36.md) passed. [Live verification](docs/integration.md#phase-36-test-session) is pending.
+
+[Phase 37A](docs/phases/37A.md) adds [clickable controls](docs/controls-37A.md) and a Completionist worker. On a matching client, look under **Settings → AddOns → Polestar Companion** or use the fallback button if registration fails. You can review settings and see why guidance is on hold. **Live Start stays locked.** The worker and automatic guide updates run only in offline tests.
 
 The [performance audit](docs/phases/33.md) covers both manifests. Version `0.22.0-dev` limits pending material work to one callback, keeps the scheduler stopped while private readers are disabled and reduces global planner memory.
 
@@ -28,8 +30,10 @@ The [local objective optimizer](docs/decisions/018-objectives.md) groups objecti
 
 ## Try the companion
 
+The steps below describe the **full development build** for future controlled tests after approval. The private diagnostic package only supports `/pcdiag` and `/pcdiag export`. It omits saved data and guide controls. Both packages use the same addon folder. Never install them together.
+
 1. Follow the [install and upgrade guide](docs/upgrade.md). The [development build](#development) produces `dist/PolestarCompanion.zip`. Both TOCs belong directly inside `Interface/AddOns/PolestarCompanion`.
-2. If the companion reports a conflict, close the game and [check the installation](docs/upgrade.md) before entering commands. Otherwise run `/pcdiag` for `phase=37A` and `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
+2. If the companion reports a conflict, close the game and [check the installation](docs/upgrade.md) before entering commands. Otherwise run `/pcdiag` for `phase=37B` and `field=no` and `/pcstatus` after login. Check the client, guide, travel and QuestDB states. `QuestDB ready` means the loaded reader matches the expected interface. The command never loads a pack. Status works without Polestar. Live compatibility remains unverified.
 3. Before accepting a quest, try `/pcchoice 555` to see whether another quest could close it. Use `/pcchoice 287 282` to check both directions for a specific pair. In the reviewed Codex, 555 and 7321 exclude each other. Taking 287 may close 282, with no reverse closure listed.
 
 **Choice checks are advisory.** One ID checks its listed blockers and required active quests. Two IDs compare only that pair. The check requires the matching Polestar 0.5.1 Codex and any language data to be ready. It reports unknown if the data is unavailable or incompatible. It cannot detect every outgoing risk, check your progress or stop a quest action. A blank result gives no assurance of safety.
@@ -353,8 +357,9 @@ python3 -B tools/addon.py check
 
 This is the local and CI entry point. It runs lint, syntax checks, Python tests and the probe simulation, builds the ZIP, then loads each packaged TOC under simulated client conditions. Tests use disposable directories. To replay the packaged addon against both real Polestar engines under their WoW stubs, see the [pinned integration replay](docs/phases/04.md). The optional [source replay](docs/phases/01.md) and [client matrix comparison](docs/phases/02.md) require the separately pinned inputs.
 
+- `python3 -B tools/addon.py field` creates the separate `dist/PolestarCompanion-Field.zip`. Verify `phase=37B`, `alpha=blocked field=yes` and the selected manifest marker. See [field checks](docs/field-checks-37B.md) for restrictions and [offline performance](docs/phase37B-performance.md) for timings.
 - `python3 -B tools/addon.py build` rebuilds only `dist/PolestarCompanion.zip`. Fixed file order, timestamps, permissions and uncompressed bytes make identical sources reproducible.
 - `python3 -B tools/addon.py check-install "/path/to/Interface/AddOns"` checks the known folder names and TOCs without reading saved data.
-- `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` installs into a new directory from the same reviewed sources. With the game closed, supply the existing AddOns directory. It refuses an existing, duplicate or misnamed install. No game path is discovered or recorded.
+- `python3 -B tools/addon.py deploy "/path/to/Interface/AddOns"` installs the full build into a new directory for offline tests. With the game closed, supply the existing AddOns directory. It refuses an existing, duplicate or misnamed install. No game path is discovered or recorded.
 
 See [current status](docs/STATUS.md), [shared architecture](docs/decisions/034-shared-engine.md), [requirements](docs/REQUIREMENTS.md), [license review](docs/LICENSING.md) and [Phase 04 evidence](docs/phases/04.md). This repository has no automatic publishing or live-client deployment.

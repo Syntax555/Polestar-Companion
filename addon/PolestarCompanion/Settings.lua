@@ -76,7 +76,7 @@ local function validated(value)
     return copy
 end
 
-local active, state, revision = defaults(), "offline", 0
+local active, state, revision, saved = defaults(), "offline", 0, nil
 local function install(value, reason)
     revision = revision + 1
     state, active = reason, value or defaults()
@@ -87,18 +87,34 @@ end
 
 -- Called on login and owner changes, never during file loading.
 function settings.Load(db)
-    if not db then return install(nil, "offline") end
+    if not db then saved = nil return install(nil, "offline") end
     if db.settings == nil then db.settings = defaults() end
-    install(validated(db.settings))
+    saved = db.settings
+    install(validated(saved))
 end
 
 function settings.Replace(db, value)
     local copy = validated(value)
     if not copy or state == "future" or state == "offline" then return false end
     if type(db.settings) == "table" and db.settings.version ~= nil and db.settings.version ~= 1 then return false end
-    db.settings = copy
+    db.settings, saved = copy, copy
     install(validated(copy))
     return true
+end
+
+-- Never let an externally replaced preference section inherit approval.
+-- Compare the fixed set of policy inputs without copying or walking a save.
+-- An initially corrupt section still permits the explicit reset path.
+function settings.Mounted(db)
+    if db.settings ~= saved then return false end
+    if state then return state ~= "offline" end
+    local point, expected = saved.destination, active.destination
+    return saved.version == active.version and saved.budget == active.budget and saved.ah == active.ah
+        and saved.group == active.group and saved.pvp == active.pvp and saved.scope == active.scope
+        and saved.performance == active.performance and saved.stability == active.stability
+        and ((point == nil and expected == nil) or (expected and type(point) == "table"
+            and point.kind == expected.kind and point.map == expected.map
+            and point.x == expected.x and point.y == expected.y))
 end
 
 function settings.Status() return state or "ready" end
